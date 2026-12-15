@@ -30,6 +30,24 @@ export async function reopenTask(task, { silent = false } = {}) {
 }
 
 /**
+ * "Buka lagi" pressed by hand on a finished or skipped task: ask first, because it changes the
+ * history the owner sees. (The "Urungkan" toast buttons call reopenTask directly: they are the undo.)
+ */
+export async function confirmReopenTask(task) {
+    const confirmed = await window.Alpine.store('confirm').ask({
+        title: 'Buka lagi jadwal ini?',
+        message: 'Jadwal kembali jadi "belum dikerjakan" dan muncul lagi di daftar tugas.',
+        confirmText: 'Ya, buka lagi',
+        details: [
+            { label: 'Jadwal', value: task.title },
+            ...(task.animal?.display_name ? [{ label: 'Ternak', value: task.animal.display_name }] : []),
+        ],
+    });
+
+    return confirmed ? reopenTask(task) : null;
+}
+
+/**
  * Undo of "Sudah dikerjakan": re-open the task and remove the follow-up schedule that the
  * completion created (otherwise completing it again would leave two identical schedules).
  */

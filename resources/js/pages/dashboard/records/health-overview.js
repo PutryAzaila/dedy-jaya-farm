@@ -2,7 +2,7 @@ import { api, latest } from '../../../lib/api';
 import * as fmt from '../../../lib/format';
 import { loadErrorMessage } from './shared/compose';
 import { categoryIcon } from './shared/health-form';
-import { openCompleteTask, openSkipTask, registerTaskSheets, reopenTask } from './shared/task-actions';
+import { confirmReopenTask, openCompleteTask, openSkipTask, registerTaskSheets } from './shared/task-actions';
 
 const GROUPS = [
     { key: 'overdue', label: 'Terlambat', tone: 'danger', emptyTitle: 'Tidak ada jadwal yang terlambat', emptyText: 'Semua jadwal sudah dikerjakan tepat waktu. Mantap!' },
@@ -172,7 +172,7 @@ export default function init(Alpine) {
         },
 
         reopen(task) {
-            return reopenTask(task);
+            return confirmReopenTask(task);
         },
     }));
 }

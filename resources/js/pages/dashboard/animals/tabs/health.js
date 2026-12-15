@@ -2,7 +2,7 @@ import { api } from '../../../../lib/api';
 import * as fmt from '../../../../lib/format';
 import { compose, loadErrorMessage, readConfig } from '../../records/shared/compose';
 import { categoryIcon, healthFormPart } from '../../records/shared/health-form';
-import { openCompleteTask, openSkipTask, registerTaskSheets, reopenTask } from '../../records/shared/task-actions';
+import { confirmReopenTask, openCompleteTask, openSkipTask, registerTaskSheets } from '../../records/shared/task-actions';
 
 /**
  * Animal detail → "Kesehatan & Jadwal" tab (records module): upcoming tasks with
@@ -103,7 +103,7 @@ export default function init(Alpine) {
             },
 
             reopen(task) {
-                return reopenTask(task);
+                return confirmReopenTask(task);
             },
 
             due(task) {
