@@ -41,6 +41,11 @@
     $describedBy = trim(($hint ? "{$id}-hint " : '').(($error || $alpineError) ? "{$id}-error" : ''));
 @endphp
 
+@php
+    // Listeners and class/style go on a wrapper outside the control's Alpine scope (see App\Support\FormControlAttributes).
+    [$controlScope, $attributes] = \App\Support\FormControlAttributes::split($attributes);
+@endphp
+<div {{ $controlScope->class(['min-w-0']) }}>
 <div data-form-control="select" x-data="uiSelect({ value: @js($selected), options: @js($normalized), placeholder: @js($placeholder), disabled: @js((bool) $disabled) })"
     x-modelable="value" @keydown.escape="onEscape($event)" @focusout="onFocusOut($event)"
     {{ $attributes->class(['relative min-w-0']) }}>
@@ -93,4 +98,5 @@
     @foreach ($icons as $icon)
         <template x-ref="icon-{{ $icon }}"><x-ui.icon :name="$icon" class="size-5" /></template>
     @endforeach
+</div>
 </div>

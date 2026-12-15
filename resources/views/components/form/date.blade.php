@@ -57,6 +57,11 @@
     $config = ['value' => $initial, 'min' => $min, 'max' => $max, 'defaultToday' => ! $empty, 'clearable' => $clearable, 'disabled' => (bool) $disabled];
 @endphp
 
+@php
+    // Listeners and class/style go on a wrapper outside the control's Alpine scope (see App\Support\FormControlAttributes).
+    [$controlScope, $attributes] = \App\Support\FormControlAttributes::split($attributes);
+@endphp
+<div {{ $controlScope->class(['min-w-0']) }}>
 <div data-form-control="date" x-data="uiDatePicker(@js($config))" x-modelable="value"
     @if ($model) x-init="if ({{ $model }}) { value = {{ $model }} } else { {{ $model }} = value }; $watch('value', (v) => { {{ $model }} = v })" @endif
     @keydown.escape="onEscape($event)" @focusout="onFocusOut($event)"
@@ -158,4 +163,5 @@
             </div>
         </div>
     </x-form.popover>
+</div>
 </div>

@@ -2,6 +2,7 @@ import { api, latest } from '../lib/api';
 import { notify } from '../lib/notify';
 import * as fmt from '../lib/format';
 import { SEARCH_DELAY, createSearch, normalizeTerm } from '../lib/debounce';
+import { closeLayer, closeLayersAbove, closeTopLayer, hasLayerAbove, openLayer } from '../lib/layers';
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -402,18 +403,70 @@ export function registerComponents(Alpine) {
     /**
      * Named modal / bottom sheet. Open from anywhere: $dispatch('open-modal', 'name') / window event.
      * x-data="overlay({ name: 'catat-timbang' })"; template uses x-trap.noscroll.inert="open".
+     * Registers in the overlay layer stack, so backdrop clicks and Esc are ignored while an inner layer
+     * (listbox popover, search suggestions, confirm dialog) is open on top of it.
      */
     Alpine.data('overlay', ({ name, open = false } = {}) => ({
         name,
         open,
         payload: null,
+        backdropPressed: false,
+
+        get layerId() {
+            return `modal:${this.name}`;
+        },
+
+        init() {
+            if (this.open) {
+                openLayer(this.layerId, () => this.close());
+            }
+        },
+
+        destroy() {
+            closeLayer(this.layerId);
+        },
+
         show(payload = null) {
             this.payload = payload;
+            // Another open modal made its siblings inert, including this one's teleported root.
+            document.querySelector(`[data-overlay-root="${CSS.escape(this.name)}"]`)?.removeAttribute('inert');
             this.open = true;
+            openLayer(this.layerId, () => this.close());
         },
         close() {
+            closeLayersAbove(this.layerId);
+            closeLayer(this.layerId);
+
+            if (!this.open) {
+                return;
+            }
+
             this.open = false;
             this.$dispatch('overlay-closed', { name: this.name });
+        },
+        /**
+         * Decide at pointerdown: focus moves (and an inner listbox closes on focusout) before the click arrives,
+         * so the layer check must happen now, not on click.
+         */
+        onBackdropPress() {
+            this.backdropPressed = !hasLayerAbove(this.layerId);
+        },
+        onBackdropClick() {
+            const pressed = this.backdropPressed;
+            this.backdropPressed = false;
+
+            if (pressed && !hasLayerAbove(this.layerId)) {
+                this.close();
+            }
+        },
+        onEscape() {
+            if (hasLayerAbove(this.layerId)) {
+                closeTopLayer();
+
+                return;
+            }
+
+            this.close();
         },
         onOpenEvent(event) {
             const detail = event.detail;

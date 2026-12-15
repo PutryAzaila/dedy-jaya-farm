@@ -89,7 +89,8 @@ export function registerSalesActions(Alpine) {
             this.receiptNote = detail.note ?? '';
             this.form = this.initialForm(detail.action);
             this.active = detail.action;
-            this.$dispatch('open-modal', sheet);
+            // Window events: the element that started the action may sit in a sheet that has just closed (x-if removed it).
+            window.dispatchEvent(new CustomEvent('open-modal', { detail: sheet }));
         },
 
         reset() {
@@ -105,7 +106,7 @@ export function registerSalesActions(Alpine) {
 
         closeSheet() {
             if (this.active) {
-                this.$dispatch('close-modal', SHEETS[this.active]);
+                window.dispatchEvent(new CustomEvent('close-modal', { detail: SHEETS[this.active] }));
             }
         },
 

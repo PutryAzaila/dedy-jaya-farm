@@ -80,6 +80,11 @@
     ];
 @endphp
 
+@php
+    // Listeners and class/style go on a wrapper outside the control's Alpine scope (see App\Support\FormControlAttributes).
+    [$controlScope, $attributes] = \App\Support\FormControlAttributes::split($attributes);
+@endphp
+<div {{ $controlScope->class(['min-w-0']) }}>
 <div data-form-control="combobox" x-data="uiCombobox(@js($config))" x-modelable="value" @focusout="onFocusOut($event)"
     {{ $attributes->class(['relative min-w-0']) }}>
     <x-form.field :label="$label" :for="$id" :hint="$hint" :error="$error ?: null" :alpine-error="$alpineError" :required="$required" :optional="$optional">
@@ -87,7 +92,7 @@
             <x-ui.icon :name="$icon" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
             <input id="{{ $id }}" x-ref="trigger" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false"
                 :aria-expanded="open.toString()" :aria-controls="listId" :aria-activedescendant="activeId"
-                x-model="query" @input="onInput()" @focus="onFocus()" @click="open || show()" @keydown="onKeydown($event)"
+                x-model="query" @input="onInput()" @change.stop @focus="onFocus()" @click="open || show()" @keydown="onKeydown($event)"
                 value="{{ $valueLabel }}" placeholder="{{ $placeholder }}"
                 @if ($required) aria-required="true" @endif
                 @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
@@ -125,7 +130,7 @@
             <div class="relative flex items-center">
                 <x-ui.icon name="search" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
                 <input id="{{ $id }}-sheet" x-ref="sheetInput" type="text" role="combobox" aria-autocomplete="list" autocomplete="off"
-                    :aria-expanded="open.toString()" :aria-controls="listId" :aria-activedescendant="activeId" x-model="query" @input="onInput()" @keydown="onKeydown($event)" placeholder="{{ $placeholder }}"
+                    :aria-expanded="open.toString()" :aria-controls="listId" :aria-activedescendant="activeId" x-model="query" @input="onInput()" @change.stop @keydown="onKeydown($event)" placeholder="{{ $placeholder }}"
                     @mousedown.stop
                     class="min-h-12 w-full rounded-control border-0 bg-cream-50 py-3 pr-4 pl-11 text-base text-ink ring-1 ring-inset ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
             </div>
@@ -161,4 +166,5 @@
             </li>
         </ul>
     </x-form.popover>
+</div>
 </div>

@@ -13,7 +13,7 @@
 @props(['title' => null, 'minWidth' => 0, 'maxHeight' => 352, 'keepFocus' => true])
 
 <div x-show="open && sheet" x-cloak x-transition.opacity.duration.150ms class="fixed inset-0 z-[70] bg-brand-950/45 sm:hidden"
-    @click="closePanel(true)" aria-hidden="true"></div>
+    @click.stop="closePanel(true)" aria-hidden="true"></div>
 <div x-ref="panel" x-show="open" x-cloak :style="panelStyle" data-min-width="{{ (int) $minWidth }}" data-max-height="{{ (int) $maxHeight }}"
     @if ($keepFocus) @mousedown.prevent @endif
     x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none"

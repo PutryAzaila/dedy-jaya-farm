@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import { SEARCH_DELAY, createSearch, debounce, normalizeTerm } from '../lib/debounce';
+import { closeLayer, openLayer } from '../lib/layers';
 import * as fmt from '../lib/format';
 
 /**
@@ -107,6 +108,7 @@ function popover() {
         sheet: false,
         panelStyle: '',
         _reposition: null,
+        _layerId: null,
 
         openPanel() {
             if (this.open || this.disabled) {
@@ -116,6 +118,8 @@ function popover() {
             this.sheet = isMobile();
             this.panelStyle = this.sheet ? '' : 'position:fixed;visibility:hidden;top:0;left:0';
             this.open = true;
+            this._layerId ??= nextId('popover');
+            openLayer(this._layerId, () => this.closePanel());
             this._reposition = () => this.position();
             window.addEventListener('resize', this._reposition);
             window.addEventListener('scroll', this._reposition, true);
@@ -131,6 +135,7 @@ function popover() {
             }
 
             this.open = false;
+            closeLayer(this._layerId);
             window.removeEventListener('resize', this._reposition);
             window.removeEventListener('scroll', this._reposition, true);
 
@@ -170,6 +175,17 @@ function popover() {
             const vertical = flip ? `bottom:${window.innerHeight - rect.top + gap}px` : `top:${rect.bottom + gap}px`;
 
             this.panelStyle = `position:fixed;left:${left}px;width:${width}px;max-height:${maxHeight}px;${vertical}`;
+        },
+
+        /** Leave the layer stack and drop listeners when the control is removed (e.g. x-if in a closing modal). */
+        destroyPopover() {
+            closeLayer(this._layerId);
+            window.removeEventListener('resize', this._reposition);
+            window.removeEventListener('scroll', this._reposition, true);
+        },
+
+        destroy() {
+            this.destroyPopover();
         },
 
         /** Close when focus leaves both the trigger area and the panel. */
@@ -541,6 +557,7 @@ export function registerFormControls(Alpine) {
 
                 destroy() {
                     search?.cancel();
+                    this.destroyPopover();
                 },
 
                 afterOpen() {
@@ -1313,11 +1330,14 @@ export function registerFormControls(Alpine) {
 
                 init() {
                     component = this;
+                    // The suggestion list is a layer: a surrounding modal ignores outside clicks / Esc while it is open.
+                    this.$watch('open', (isOpen) => (isOpen ? openLayer(this.listId, () => (this.open = false)) : closeLayer(this.listId)));
                 },
 
                 destroy() {
                     emitLater.cancel();
                     suggestions?.cancel();
+                    closeLayer(this.listId);
                 },
 
                 get hasSuggestions() {

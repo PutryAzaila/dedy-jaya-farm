@@ -61,6 +61,11 @@
     $tag = $action ? 'form' : 'div';
 @endphp
 
+@php
+    // Listeners and class/style go on a wrapper outside the control's Alpine scope (see App\Support\FormControlAttributes).
+    [$controlScope, $attributes] = \App\Support\FormControlAttributes::split($attributes);
+@endphp
+<div {{ $controlScope->class(['min-w-0']) }}>
 <{{ $tag }} data-form-control="search" x-data="uiSearch(@js($config))" x-modelable="q"
     @if ($action) action="{{ $action }}" method="get" role="search" @else role="search" @endif
     @click.outside="open = false"
@@ -118,3 +123,4 @@
         </div>
     @endif
 </{{ $tag }}>
+</div>

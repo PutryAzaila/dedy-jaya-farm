@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { closeLayer, openLayer } from '../lib/layers';
 
 /**
  * Global Alpine stores:
@@ -125,6 +126,7 @@ export function registerStores(Alpine) {
                 mode,
                 open: true,
             });
+            openLayer('confirm', () => this.cancel());
 
             return new Promise((resolve) => {
                 this.resolver = resolve;
@@ -183,6 +185,7 @@ export function registerStores(Alpine) {
         },
 
         finish(value) {
+            closeLayer('confirm');
             this.open = false;
             const resolve = this.resolver;
             this.resolver = null;

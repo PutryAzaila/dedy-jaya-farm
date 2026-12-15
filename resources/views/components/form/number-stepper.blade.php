@@ -64,6 +64,11 @@
     $button = 'grid shrink-0 place-items-center rounded-control bg-white text-brand-800 shadow-sm ring-1 ring-inset ring-cream-300 transition hover:bg-brand-50 active:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-40 '.($lg ? 'size-16 sm:size-[4.5rem]' : 'size-12');
 @endphp
 
+@php
+    // Listeners and class/style go on a wrapper outside the control's Alpine scope (see App\Support\FormControlAttributes).
+    [$controlScope, $attributes] = \App\Support\FormControlAttributes::split($attributes);
+@endphp
+<div {{ $controlScope->class(['min-w-0']) }}>
 <div data-form-control="number-stepper" x-data="uiNumberStepper(@js($config))" x-modelable="value" {{ $attributes->class(['min-w-0']) }}>
     <x-form.field :label="$label" :for="$id" :hint="$hint" :error="$error ?: null" :alpine-error="$alpineError" :required="$required" :optional="$optional">
         <div class="flex min-w-0 items-stretch gap-2">
@@ -113,4 +118,5 @@
             <input type="hidden" name="{{ $name }}" :value="value ?? ''" value="{{ $initial }}">
         @endif
     </x-form.field>
+</div>
 </div>

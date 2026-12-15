@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import { SEARCH_DELAY, createSearch } from '../lib/debounce';
+import { closeLayer, openLayer } from '../lib/layers';
 
 /**
  * Smart search typeahead (SEARCH module).
@@ -94,10 +95,12 @@ export function registerSearchBox(Alpine) {
 
             init() {
                 component = this;
+                this.$watch('panelVisible', (visible) => (visible ? openLayer(this.panelId, () => this.close()) : closeLayer(this.panelId)));
             },
 
             destroy() {
                 suggestions.cancel();
+                closeLayer(this.panelId);
             },
 
             get trimmed() {

@@ -2,6 +2,9 @@
     Modal dialog / bottom sheet (Alpine `overlay`). Focus-trapped (x-trap.noscroll.inert), Esc & backdrop close,
     teleported to <body>. Open with: $dispatch('open-modal', 'name') or $dispatch('open-modal', { name: 'name', payload: {...} }).
     Close with: $dispatch('close-modal', 'name') or close() inside. `payload` is available inside the slots.
+    Backdrop click / Esc only close the modal when it is the top-most layer (lib/layers.js): a combobox, date picker,
+    search suggestion list or confirm dialog opened inside it closes first, and a press that starts inside the dialog
+    and ends on the backdrop (text selection, drag) never closes it.
 
     @props
       name         string  unique id
@@ -37,19 +40,20 @@
     $titleId = 'modal-'.$name.'-title';
 @endphp
 
+{{-- @overlay-closed listeners sit outside the overlay's Alpine scope so parent handlers keep their own `this`. --}}
+<div {{ $attributes->only(['x-on:overlay-closed', '@overlay-closed']) }}>
 <div x-data="overlay({ name: @js($name), open: @js($show) })"
     x-on:open-modal.window="onOpenEvent($event)"
-    x-on:close-modal.window="onCloseEvent($event)"
-    {{ $attributes->only(['x-on:overlay-closed', '@overlay-closed']) }}>
+    x-on:close-modal.window="onCloseEvent($event)">
     <template x-teleport="body">
-        <div x-show="open" x-cloak class="fixed inset-0 z-[60] flex {{ $sheet ? 'items-end' : 'items-center p-4' }} justify-center sm:items-center sm:p-6"
+        <div x-show="open" x-cloak data-overlay-root="{{ $name }}" class="fixed inset-0 z-[60] flex {{ $sheet ? 'items-end' : 'items-center p-4' }} justify-center sm:items-center sm:p-6"
             role="dialog" aria-modal="true" @if ($title) aria-labelledby="{{ $titleId }}" @endif>
             <div x-show="open" x-transition.opacity.duration.200ms class="absolute inset-0 bg-brand-950/60"
-                @if ($dismissible) @click="close()" @endif aria-hidden="true"></div>
+                @if ($dismissible) @pointerdown.self="onBackdropPress($event)" @click.self="onBackdropClick($event)" @endif aria-hidden="true"></div>
 
             <div x-show="open"
                 x-trap.noscroll.inert="open"
-                @if ($dismissible) @keydown.escape.prevent.stop="close()" @endif
+                @if ($dismissible) @keydown.escape.prevent.stop="onEscape()" @endif
                 x-transition:enter="transition ease-out duration-300 motion-reduce:transition-none"
                 x-transition:enter-start="{{ $sheet ? 'translate-y-full sm:translate-y-4 sm:opacity-0' : 'opacity-0 scale-95' }}"
                 x-transition:enter-end="translate-y-0 opacity-100 scale-100"
@@ -109,4 +113,5 @@
             </div>
         </div>
     </template>
+</div>
 </div>

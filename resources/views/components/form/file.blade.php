@@ -42,6 +42,11 @@
     $preview = $shape === 'wide' ? 'aspect-video' : 'aspect-square';
 @endphp
 
+@php
+    // Listeners and class/style go on a wrapper outside the control's Alpine scope (see App\Support\FormControlAttributes).
+    [$controlScope, $attributes] = \App\Support\FormControlAttributes::split($attributes);
+@endphp
+<div {{ $controlScope->class(['min-w-0']) }}>
 <div data-form-control="file" x-data="uiFilePicker({ multiple: @js((bool) $multiple), maxMb: @js((int) $maxMb), existing: @js($existing) })" {{ $attributes->class(['min-w-0']) }}>
     <x-form.field :label="$label" :for="$id" :hint="$hint" :error="$error ?: null" :alpine-error="$alpineError" :required="$required" :optional="$optional">
         <input id="{{ $id }}" x-ref="input" type="file" name="{{ $multiple ? rtrim($name, '[]').'[]' : $name }}" accept="{{ $accept }}" class="sr-only"
@@ -92,4 +97,5 @@
         @endif
         <p x-show="error" x-cloak class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-ui.icon name="alert" class="mt-0.5 size-4" /><span x-text="error"></span></p>
     </x-form.field>
+</div>
 </div>
