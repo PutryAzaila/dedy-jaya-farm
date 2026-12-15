@@ -71,7 +71,8 @@ export default function init(Alpine, ctx) {
                 }
             }
 
-            if (!animal.cover_photo) {
+            // Only for users who may upload: the photo tab is read-only for everyone else.
+            if (!animal.cover_photo && config.canManagePhotos) {
                 items.push({ text: 'Belum ada foto. Pembeli lebih tertarik pada ternak yang ada fotonya.', action: 'Tambah foto', href: '#foto' });
             }
 

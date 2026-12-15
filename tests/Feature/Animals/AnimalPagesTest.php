@@ -104,6 +104,27 @@ class AnimalPagesTest extends TestCase
             ->assertDontSee('Hapus atau arsipkan');
     }
 
+    /**
+     * QA (revision 3 follow-up): a worker saw the cover "Tambah foto" link, which opens the photo tab where they cannot upload.
+     */
+    public function test_cover_add_photo_link_is_only_for_users_who_may_upload_photos(): void
+    {
+        $animal = Animal::factory()->cow()->create();
+        $coverLink = '<a href="#foto" class="focus-ring absolute inset-0';
+
+        $this->actingAs(User::factory()->worker()->create())
+            ->get("/dashboard/ternak/{$animal->id}")
+            ->assertOk()
+            ->assertDontSee($coverLink, false)
+            ->assertSee('"canManagePhotos":false', false);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get("/dashboard/ternak/{$animal->id}")
+            ->assertOk()
+            ->assertSee($coverLink, false)
+            ->assertSee('"canManagePhotos":true', false);
+    }
+
     public function test_detail_of_trashed_animal_is_404(): void
     {
         $animal = Animal::factory()->cow()->create();

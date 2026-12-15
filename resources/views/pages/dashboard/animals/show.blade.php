@@ -39,6 +39,7 @@
         'listUrl' => route('dashboard.animals.index'),
         'canUpdate' => $user->can('update', $animal),
         'canDelete' => $user->can('delete', $animal),
+        'canManagePhotos' => $user->can('dashboard:animal-photos:manage'),
         'archiveReasons' => $archiveReasons,
     ];
 @endphp
@@ -68,7 +69,7 @@
                         <template x-if="!animal?.cover_photo?.url">
                             <div class="grid size-full place-items-center p-3 text-brand-700/50 sm:p-6">
                                 <x-ui.illustration :name="$animal->species->value === 'goat' ? 'goat' : 'cow'" class="h-full w-auto" />
-                                @if ($config['canUpdate'])
+                                @if ($config['canManagePhotos'])
                                     <a href="#foto" class="focus-ring absolute inset-0 flex items-end"><span class="w-full bg-brand-900/85 py-1 text-center text-xs font-semibold text-white">Tambah foto</span></a>
                                 @endif
                             </div>
