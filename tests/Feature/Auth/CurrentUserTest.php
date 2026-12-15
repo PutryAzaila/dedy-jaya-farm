@@ -57,6 +57,22 @@ class CurrentUserTest extends TestCase
         $this->assertSame('081234567890', $user->fresh()->phone);
     }
 
+    public function test_profile_phone_must_contain_only_digits_and_phone_symbols(): void
+    {
+        $user = User::factory()->worker()->create(['phone' => '081200000000']);
+
+        foreach (['0812-abc-7890', '0812345678901234567890'] as $phone) {
+            $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => $user->name, 'email' => $user->email, 'phone' => $phone])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['phone']);
+        }
+
+        $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => $user->name, 'email' => $user->email, 'phone' => '0812-abc'])
+            ->assertJsonValidationErrors(['phone' => 'Nomor HP hanya boleh berisi angka.']);
+
+        $this->assertSame('081200000000', $user->fresh()->phone);
+    }
+
     public function test_changing_email_requires_the_current_password(): void
     {
         $user = User::factory()->worker()->create(['email' => 'saya@contoh.test']);
