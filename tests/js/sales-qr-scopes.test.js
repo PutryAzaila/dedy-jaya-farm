@@ -194,6 +194,75 @@ describe('sales confirmations (G2)', () => {
     }
 });
 
+describe('returning buyer with a different name (QA follow-up)', () => {
+    /**
+     * A walk-in sale typed "Uji Coba Format Lain" with the WhatsApp of the saved buyer "Pak Uji Coba". The buyer row is
+     * shared by every booking and sale, so saving renames them everywhere; the summary must say so before "Ya".
+     */
+    const savedBuyer = { id: 9, name: 'Pak Uji Coba', whatsapp: '6281234567001', whatsapp_display: '0812-3456-7001', address: null };
+
+    async function sellSheet(confirm) {
+        const { salesActions } = await registered();
+        const sheet = salesActions({});
+        sheet.$store = { confirm };
+        sheet.load({ action: 'sell', animal: { id: 27, display_name: 'Mamat', tag_number: 'DJK-2003' } });
+        sheet.submit = async () => {};
+        Object.assign(sheet.form, { buyer_name: 'Uji Coba Format Lain', buyer_whatsapp: '+62 812-3456-7001', sale_amount: 25000000 });
+
+        return sheet;
+    }
+
+    const asking = () => {
+        const calls = [];
+
+        return { calls, ask: async (options) => (calls.push(options), true) };
+    };
+
+    it('finds the saved buyer by the normalized WhatsApp number', async () => {
+        const requests = [];
+        globalThis.window = { location: { origin: 'http://farm.test', pathname: '/dashboard/penjualan', search: '' } };
+        globalThis.document = { cookie: '' };
+        globalThis.fetch = async (url) => {
+            requests.push(String(url));
+            const data = [{ ...savedBuyer, id: 3, whatsapp: '6281234567001999' }, savedBuyer];
+
+            return { ok: true, status: 200, headers: new Map([['content-type', 'application/json']]), json: async () => ({ data }) };
+        };
+        const { salesActions } = await registered();
+        const sheet = salesActions({});
+
+        assert.equal((await sheet.findBuyerByWhatsapp('+62 812-3456-7001'))?.id, 9);
+        assert.match(requests[0], /sales\/buyers\?search=6281234567001$/);
+        assert.equal(await sheet.findBuyerByWhatsapp('0812'), null, 'Too short: nothing is looked up.');
+        assert.equal(requests.length, 1);
+    });
+
+    it('warns in the summary that the saved name will be replaced', async () => {
+        const confirm = asking();
+        const sheet = await sellSheet(confirm);
+        sheet.findBuyerByWhatsapp = async () => savedBuyer;
+
+        await sheet.save();
+
+        const options = confirm.calls[0];
+        assert.deepEqual(options.details.find((detail) => detail.label === 'Nama pembeli'), { label: 'Nama pembeli', value: 'Diganti dari Pak Uji Coba' });
+        assert.match(options.message, /sudah tercatat atas nama Pak Uji Coba/);
+    });
+
+    it('does not warn when the name matches or the buyer is new', async () => {
+        for (const found of [{ ...savedBuyer, name: 'uji coba format lain ' }, null]) {
+            const confirm = asking();
+            const sheet = await sellSheet(confirm);
+            sheet.findBuyerByWhatsapp = async () => found;
+
+            await sheet.save();
+
+            assert.equal(confirm.calls[0].details.some((detail) => detail.label === 'Nama pembeli'), false);
+            assert.doesNotMatch(confirm.calls[0].message, /sudah tercatat/);
+        }
+    });
+});
+
 describe('QR confirmations (G2)', () => {
     async function pageWith(answer) {
         const { qrPage } = await registered();

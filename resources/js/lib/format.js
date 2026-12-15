@@ -203,6 +203,22 @@ export function quickDateIso(offset, from = null, now = new Date()) {
     return isoDate(start);
 }
 
+/**
+ * WhatsApp number as stored by the server (App\Support\WhatsappNumber::normalize): international digits,
+ * "0812…" / "812…" / "+62 812…" → "62812…"; null when it is not 9–15 digits.
+ */
+export function normalizeWhatsapp(input) {
+    let digits = String(input ?? '').replace(/\D+/g, '');
+
+    if (digits.startsWith('0')) {
+        digits = `62${digits.slice(1)}`;
+    } else if (digits.startsWith('8')) {
+        digits = `62${digits}`;
+    }
+
+    return digits.length >= 9 && digits.length <= 15 ? digits : null;
+}
+
 export function isoDate(date) {
     const value = toDate(date);
 
@@ -373,6 +389,7 @@ export default {
     toDate,
     todayIso,
     quickDateIso,
+    normalizeWhatsapp,
     isoDate,
     formatDate,
     formatDateLong,

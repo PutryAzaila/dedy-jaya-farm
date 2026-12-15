@@ -67,6 +67,8 @@ export function registerSalesActions(Alpine) {
         form: {},
         useOtherBuyer: false,
         noDeadline: false,
+        /** Buyer already saved under the typed WhatsApp number (looked up before the summary), or null. */
+        existingBuyer: null,
 
         get expiryLabel() {
             if (this.noDeadline || !this.form.expires_at) {
@@ -81,6 +83,22 @@ export function registerSalesActions(Alpine) {
         /** The sale goes to the buyer who booked (their DP counts). */
         get sellsToBooker() {
             return Boolean(this.booking) && !this.useOtherBuyer;
+        },
+
+        /** The form asks for the buyer's name and WhatsApp (new booking, or a sale to someone other than the booker). */
+        get needsBuyerFields() {
+            return this.active === 'book' || (this.active === 'sell' && !this.sellsToBooker);
+        },
+
+        /**
+         * The saved buyer's name when the typed WhatsApp belongs to a buyer saved under another name. Saving renames
+         * that buyer in every booking and sale, so the summary says so.
+         */
+        get renamedBuyerFrom() {
+            const saved = String(this.existingBuyer?.name ?? '').trim();
+            const typed = String(this.form.buyer_name ?? '').trim();
+
+            return this.needsBuyerFields && saved !== '' && saved.toLocaleLowerCase('id') !== typed.toLocaleLowerCase('id') ? saved : null;
         },
 
         get remainingAmount() {
@@ -208,12 +226,28 @@ export function registerSalesActions(Alpine) {
             }
         },
 
+        /** The buyer saved under this WhatsApp number (same normalisation as the server), or null. */
+        async findBuyerByWhatsapp(whatsapp) {
+            const normalized = fmt.normalizeWhatsapp(whatsapp);
+
+            if (!normalized) {
+                return null;
+            }
+
+            try {
+                const response = await api.get('sales/buyers', { search: normalized }, { silent: true });
+
+                return (response?.data ?? []).find((buyer) => buyer.whatsapp === normalized) ?? null;
+            } catch {
+                return null;
+            }
+        },
+
         /** Client-side checks before asking / saving (the server validates again). */
         validate() {
             const errors = {};
-            const needsBuyer = this.active === 'book' || (this.active === 'sell' && !this.sellsToBooker);
 
-            if (needsBuyer) {
+            if (this.needsBuyerFields) {
                 if (!String(this.form.buyer_name ?? '').trim()) {
                     errors.buyer_name = 'Nama pembeli wajib diisi.';
                 }
@@ -244,16 +278,22 @@ export function registerSalesActions(Alpine) {
         confirmOptions() {
             const animal = { label: 'Ternak', value: animalText(this.animal) };
             const deadline = { label: 'Batas pelunasan', value: this.expiryLabel };
+            const renamedFrom = this.renamedBuyerFrom;
+            const renameDetail = renamedFrom ? [{ label: 'Nama pembeli', value: `Diganti dari ${renamedFrom}` }] : [];
+            const renameNote = renamedFrom
+                ? ` Nomor WhatsApp ini sudah tercatat atas nama ${renamedFrom}; namanya diganti menjadi ${String(this.form.buyer_name ?? '').trim()} di semua booking dan penjualannya.`
+                : '';
 
             switch (this.active) {
                 case 'book':
                     return {
                         title: 'Simpan booking ini?',
-                        message: 'Status ternak menjadi Sudah dipesan dan pembeli lain tidak bisa memesannya.',
+                        message: `Status ternak menjadi Sudah dipesan dan pembeli lain tidak bisa memesannya.${renameNote}`,
                         confirmText: 'Ya, simpan booking',
                         details: [
                             animal,
                             { label: 'Pembeli', value: String(this.form.buyer_name ?? '').trim() },
+                            ...renameDetail,
                             { label: 'WhatsApp', value: String(this.form.buyer_whatsapp ?? '').trim() },
                             { label: 'Uang muka (DP)', value: fmt.rupiah(this.form.down_payment) },
                             deadline,
@@ -275,6 +315,7 @@ export function registerSalesActions(Alpine) {
                     const details = [
                         animal,
                         { label: 'Pembeli', value: this.sellsToBooker ? (this.booking.buyer?.name ?? '') : String(this.form.buyer_name ?? '').trim() },
+                        ...renameDetail,
                         { label: 'Harga jual', value: fmt.rupiah(this.form.sale_amount) },
                     ];
 
@@ -290,7 +331,7 @@ export function registerSalesActions(Alpine) {
 
                     return {
                         title: 'Tandai ternak ini terjual?',
-                        message: `Pastikan uangnya sudah diterima. Ternak keluar dari katalog dan QR-nya dilepas.${cancelsBooking}`,
+                        message: `Pastikan uangnya sudah diterima. Ternak keluar dari katalog dan QR-nya dilepas.${cancelsBooking}${renameNote}`,
                         confirmText: 'Ya, tandai terjual',
                         details,
                     };
@@ -312,8 +353,12 @@ export function registerSalesActions(Alpine) {
                 return;
             }
 
-            if (CONFIRMED_ACTIONS.includes(this.active) && !(await this.$store.confirm.ask(this.confirmOptions()))) {
-                return;
+            if (CONFIRMED_ACTIONS.includes(this.active)) {
+                this.existingBuyer = this.needsBuyerFields ? await this.findBuyerByWhatsapp(this.form.buyer_whatsapp) : null;
+
+                if (!(await this.$store.confirm.ask(this.confirmOptions()))) {
+                    return;
+                }
             }
 
             await this.submit();
