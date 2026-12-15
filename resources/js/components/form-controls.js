@@ -1194,7 +1194,8 @@ export function registerFormControls(Alpine) {
             },
 
             format(number) {
-                if (number === null || number === undefined || Number.isNaN(number)) {
+                // An optional field's x-model is often '' (empty), which Number() would turn into 0.
+                if (number === null || number === undefined || number === '' || Number.isNaN(Number(number))) {
                     return '';
                 }
 

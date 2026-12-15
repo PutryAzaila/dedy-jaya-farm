@@ -94,3 +94,21 @@ describe('custom controls dispatch change after x-model sync', () => {
         assert.deepEqual(events.map((event) => event.detail.value), [null]);
     });
 });
+
+describe('uiNumberStepper empty value (QA follow-up)', () => {
+    it('shows an empty field, not "0", when the parent model is an empty string', async () => {
+        const { uiNumberStepper } = await controls();
+        const stepper = uiNumberStepper({ value: '', min: 1, step: 0.5 });
+        let watcher = null;
+        Object.assign(stepper, { $watch: (key, callback) => (watcher = callback), $dispatch() {}, $nextTick() {} });
+
+        stepper.init();
+        assert.equal(stepper.text, '');
+
+        stepper.value = '';
+        watcher('');
+        assert.equal(stepper.text, '');
+        assert.equal(stepper.format(''), '');
+        assert.equal(stepper.format(350), '350');
+    });
+});
