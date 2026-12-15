@@ -11,16 +11,7 @@
                     <p class="text-ink-muted"><span x-text="animalName"></span> · jadwal <span x-text="dueText"></span></p>
                 </div>
 
-                <div class="flex flex-col gap-2">
-                    <label for="selesai-tanggal" class="font-semibold text-brand-900">Kapan dikerjakan?</label>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input id="selesai-tanggal" type="date" x-model="done.performed_at" :max="$fmt.todayIso()"
-                            class="nums min-h-12 flex-1 rounded-control border-0 bg-white px-4 shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none">
-                        <button type="button" class="tap rounded-control bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-cream-300" :class="done.performed_at === $fmt.todayIso() && 'bg-brand-50 ring-brand-400'" @click="done.performed_at = $fmt.todayIso()">Hari ini</button>
-                        <button type="button" class="tap rounded-control bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-cream-300" :class="done.performed_at === $fmt.todayIso(-1) && 'bg-brand-50 ring-brand-400'" @click="done.performed_at = $fmt.todayIso(-1)">Kemarin</button>
-                    </div>
-                    <p x-show="errors.performed_at" x-cloak class="text-sm font-semibold text-danger-700" role="alert" x-text="errors.performed_at"></p>
-                </div>
+                <x-form.date name="" id="selesai-tanggal" label="Kapan dikerjakan?" max="today" x-model="done.performed_at" alpine-error="errors.performed_at" />
 
                 <div class="flex flex-col gap-2 rounded-2xl bg-info-50 p-4 ring-1 ring-info-100">
                     <p class="font-semibold text-brand-900">Perlu diulang nanti?</p>

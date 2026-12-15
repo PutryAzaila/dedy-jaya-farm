@@ -35,20 +35,8 @@
     </div>
 
     {{-- Date --}}
-    <div class="flex flex-col gap-2">
-        <label for="{{ $prefix }}-tanggal" class="font-semibold text-brand-900">Tanggal timbang</label>
-        <div class="flex flex-wrap items-center gap-2">
-            <input id="{{ $prefix }}-tanggal" type="date" x-model="wform.weighed_at" :max="$fmt.todayIso()" @change="werrors.weighed_at = null"
-                :aria-invalid="werrors.weighed_at ? 'true' : 'false'"
-                class="nums min-h-12 flex-1 rounded-control border-0 bg-white px-4 text-base shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger-600">
-            <button type="button" class="tap rounded-control bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 hover:bg-brand-50"
-                :class="wform.weighed_at === $fmt.todayIso() && 'bg-brand-50 ring-brand-400'" @click="wform.weighed_at = $fmt.todayIso(); werrors.weighed_at = null">Hari ini</button>
-            <button type="button" class="tap rounded-control bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 hover:bg-brand-50"
-                :class="wform.weighed_at === $fmt.todayIso(-1) && 'bg-brand-50 ring-brand-400'" @click="wform.weighed_at = $fmt.todayIso(-1); werrors.weighed_at = null">Kemarin</button>
-        </div>
-        <p class="text-sm text-ink-muted" x-text="$fmt.formatDateLong(wform.weighed_at, { withDay: true })"></p>
-        <p x-show="werrors.weighed_at" x-cloak class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-icon name="alert" class="mt-0.5 size-4" /><span x-text="werrors.weighed_at"></span></p>
-    </div>
+    <x-form.date name="" id="{{ $prefix }}-tanggal" label="Tanggal timbang" max="today" x-model="wform.weighed_at"
+        @change="werrors.weighed_at = null" alpine-error="werrors.weighed_at" />
 
     {{-- Optional extras --}}
     <div class="rounded-2xl bg-white ring-1 ring-line">

@@ -58,16 +58,8 @@
 
     {{-- Performed date (done records) --}}
     <div class="flex flex-col gap-2" x-show="hediting ? hediting.status.value === 'done' : !isScheduling">
-        <label for="{{ $prefix }}-tanggal-dilakukan" class="font-semibold text-brand-900">Tanggal dilakukan</label>
-        <div class="flex flex-wrap items-center gap-2">
-            <input id="{{ $prefix }}-tanggal-dilakukan" type="date" x-model="hform.performed_at" :max="$fmt.todayIso()" @change="herrors.performed_at = null"
-                :aria-invalid="herrors.performed_at ? 'true' : 'false'"
-                class="nums min-h-12 flex-1 rounded-control border-0 bg-white px-4 shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger-600">
-            <button type="button" class="tap rounded-control bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-cream-300" :class="hform.performed_at === $fmt.todayIso() && 'bg-brand-50 ring-brand-400'" @click="hform.performed_at = $fmt.todayIso()">Hari ini</button>
-            <button type="button" class="tap rounded-control bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-cream-300" :class="hform.performed_at === $fmt.todayIso(-1) && 'bg-brand-50 ring-brand-400'" @click="hform.performed_at = $fmt.todayIso(-1)">Kemarin</button>
-        </div>
-        <p class="text-sm text-ink-muted" x-text="$fmt.formatDateLong(hform.performed_at, { withDay: true })"></p>
-        <p x-show="herrors.performed_at" x-cloak class="text-sm font-semibold text-danger-700" role="alert" x-text="herrors.performed_at"></p>
+        <x-form.date name="" id="{{ $prefix }}-tanggal-dilakukan" label="Tanggal dilakukan" max="today" x-model="hform.performed_at"
+            @change="herrors.performed_at = null" alpine-error="herrors.performed_at" />
     </div>
 
     {{-- Scheduled date (new schedule or open task) --}}
@@ -80,10 +72,8 @@
                     x-text="preset.label"></button>
             </template>
         </div>
-        <input id="{{ $prefix }}-tanggal-jadwal" type="date" x-model="hform.scheduled_for" :min="$fmt.todayIso()" @change="herrors.scheduled_for = null"
-            :aria-invalid="herrors.scheduled_for ? 'true' : 'false'"
-            class="nums min-h-12 rounded-control border-0 bg-white px-4 shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger-600">
-        <p class="text-sm text-ink-muted" x-show="hform.scheduled_for"><span x-text="$fmt.formatDateLong(hform.scheduled_for, { withDay: true })"></span> · <span x-text="$fmt.relativeDays(hform.scheduled_for)"></span></p>
+        <x-form.date name="" id="{{ $prefix }}-tanggal-jadwal" label="Pilih tanggal lain" min="today" :quick="false" empty x-model="hform.scheduled_for"
+            @change="herrors.scheduled_for = null" />
         <p x-show="herrors.scheduled_for" x-cloak class="text-sm font-semibold text-danger-700" role="alert" x-text="herrors.scheduled_for"></p>
     </div>
 
@@ -100,9 +90,8 @@
                     x-text="preset.label"></button>
             </template>
         </div>
-        <label for="{{ $prefix }}-jadwal-berikutnya" class="sr-only">Tanggal jadwal berikutnya</label>
-        <input id="{{ $prefix }}-jadwal-berikutnya" type="date" x-model="hform.next_scheduled_for" :min="$fmt.todayIso(1)"
-            class="nums min-h-12 rounded-control border-0 bg-white px-4 shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none">
+        <x-form.date name="" id="{{ $prefix }}-jadwal-berikutnya" label="Atau pilih tanggal" :min="now()->addDay()->toDateString()" :quick="false" empty clearable
+            placeholder="Belum dijadwalkan" x-model="hform.next_scheduled_for" />
         <p x-show="herrors.next_scheduled_for" x-cloak class="text-sm font-semibold text-danger-700" role="alert" x-text="herrors.next_scheduled_for"></p>
     </div>
 
@@ -144,12 +133,6 @@
     </div>
 
     {{-- Public toggle --}}
-    <label for="{{ $prefix }}-publik" class="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-control bg-white px-4 py-3 shadow-sm ring-1 ring-cream-300 has-[:focus-visible]:shadow-[var(--shadow-focus)]">
-        <span class="flex flex-col">
-            <span class="font-semibold text-brand-900">Tampilkan di website</span>
-            <span class="text-sm text-ink-muted">Pembeli bisa melihat riwayat ini. Biaya tidak pernah ditampilkan.</span>
-        </span>
-        <input type="checkbox" role="switch" id="{{ $prefix }}-publik" x-model="hform.is_public" class="peer sr-only">
-        <span class="relative h-8 w-14 shrink-0 rounded-full bg-cream-300 transition peer-checked:bg-brand-700 after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-6" aria-hidden="true"></span>
-    </label>
+    <x-form.toggle name="" id="{{ $prefix }}-publik" label="Tampilkan di website" description="Pembeli bisa melihat riwayat ini. Biaya tidak pernah ditampilkan."
+        x-model="hform.is_public" />
 </div>
