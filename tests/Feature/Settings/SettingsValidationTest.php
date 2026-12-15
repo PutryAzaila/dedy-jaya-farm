@@ -38,6 +38,9 @@ class SettingsValidationTest extends TestCase
             'old short link' => ['https://goo.gl/maps/xyz'],
             'google.com maps' => ['https://www.google.com/maps/place/Bogor'],
             'maps subdomain' => ['https://maps.google.com/maps?q=-6.5,106.8'],
+            'maps subdomain root with coordinates' => ['https://maps.google.com/?q=-7.55,112.8'],
+            'maps subdomain without a path' => ['https://maps.google.com?q=-7.55,112.8'],
+            'maps subdomain place path' => ['https://maps.google.com/place/Pasuruan'],
             'indonesian maps domain' => ['https://maps.google.co.id/?q=Bogor'],
             'indonesian google maps path' => ['https://www.google.co.id/maps/place/Bogor'],
         ];

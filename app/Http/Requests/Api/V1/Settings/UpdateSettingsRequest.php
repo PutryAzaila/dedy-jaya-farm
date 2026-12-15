@@ -145,10 +145,8 @@ class UpdateSettingsRequest extends ApiFormRequest
             $valid = is_array($parts)
                 && strtolower((string) ($parts['scheme'] ?? '')) === 'https'
                 && (
-                    (in_array($host, ['google.com', 'www.google.com', 'maps.google.com'], true) && str_starts_with($path, '/maps'))
-                    || in_array($host, ['maps.app.goo.gl', 'goo.gl'], true)
-                    || ($host === 'maps.google.co.id')
-                    || ($host === 'www.google.co.id' && str_starts_with($path, '/maps'))
+                    in_array($host, ['maps.google.com', 'maps.google.co.id', 'maps.app.goo.gl', 'goo.gl'], true)
+                    || (in_array($host, ['google.com', 'www.google.com', 'google.co.id', 'www.google.co.id'], true) && str_starts_with($path, '/maps'))
                 );
 
             if (! $valid) {
