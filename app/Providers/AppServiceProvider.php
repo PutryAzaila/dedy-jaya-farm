@@ -85,7 +85,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('day:'.$request->ip()),
         ]);
 
-        RateLimiter::for('login', fn (Request $request): Limit => Limit::perMinute(5)
-            ->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()));
+        RateLimiter::for('login', fn (Request $request): array => [
+            Limit::perMinute(5)->by('account:'.mb_strtolower((string) ($request->input('email') ?? $request->input('owner_email'))).'|'.$request->ip()),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
     }
 }

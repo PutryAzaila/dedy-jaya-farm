@@ -39,6 +39,10 @@
                     <x-form.input name="name" label="Nama" required icon="user" autocomplete="name" x-model="form.name" alpine-error="errors.name" />
                     <x-form.input name="email" type="email" label="Email" required icon="mail" autocomplete="email" inputmode="email" autocapitalize="none"
                         hint="Dipakai untuk masuk dan jika lupa kata sandi." x-model="form.email" alpine-error="errors.email" />
+                    <div x-show="emailChanged" x-cloak>
+                        <x-form.password name="current_password" id="profile-current-password" label="Kata sandi sekarang" required autocomplete="current-password"
+                            hint="Untuk keamanan, ganti email perlu kata sandi Anda." x-model="form.current_password" alpine-error="errors.current_password" />
+                    </div>
                     <x-form.input name="phone" type="tel" label="Nomor HP" optional icon="phone" inputmode="tel" autocomplete="tel"
                         x-model="form.phone" alpine-error="errors.phone" />
                     <x-button type="submit" block icon="check" loading-when="saving">

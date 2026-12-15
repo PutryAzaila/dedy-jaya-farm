@@ -48,13 +48,37 @@ class CurrentUserTest extends TestCase
     {
         $user = User::factory()->worker()->create();
 
-        $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => 'Budi Santoso', 'email' => 'BUDI@contoh.test', 'phone' => '0812 3456 7890'])
+        $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => 'Budi Santoso', 'email' => 'BUDI@contoh.test', 'phone' => '0812 3456 7890', 'current_password' => 'password'])
             ->assertOk()
             ->assertJsonPath('message', 'Profil Anda sudah disimpan.')
             ->assertJsonPath('data.name', 'Budi Santoso')
             ->assertJsonPath('data.email', 'budi@contoh.test');
 
         $this->assertSame('081234567890', $user->fresh()->phone);
+    }
+
+    public function test_changing_email_requires_the_current_password(): void
+    {
+        $user = User::factory()->worker()->create(['email' => 'saya@contoh.test']);
+
+        $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => 'Budi', 'email' => 'baru@contoh.test'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password' => 'Masukkan kata sandi sekarang untuk mengganti email.']);
+
+        $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => 'Budi', 'email' => 'baru@contoh.test', 'current_password' => 'salah-sandi'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['current_password' => 'Kata sandi salah.']);
+
+        $this->assertSame('saya@contoh.test', $user->fresh()->email);
+    }
+
+    public function test_keeping_the_same_email_does_not_need_the_password(): void
+    {
+        $user = User::factory()->worker()->create(['email' => 'saya@contoh.test']);
+
+        $this->actingAs($user)->putJson('/api/v1/me/profile', ['name' => 'Budi Baru', 'email' => 'SAYA@contoh.test'])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Budi Baru');
     }
 
     public function test_profile_email_must_be_unique(): void

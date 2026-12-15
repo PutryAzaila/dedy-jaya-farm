@@ -159,6 +159,15 @@ class LoginTest extends TestCase
             ->assertJsonValidationErrors(['is_owner']);
     }
 
+    public function test_login_is_throttled_per_ip_across_different_emails(): void
+    {
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $this->postJson('/api/v1/auth/login', ['email' => "orang{$attempt}@contoh.test", 'password' => 'salah'])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'lain@contoh.test', 'password' => 'salah'])->assertTooManyRequests();
+    }
+
     public function test_login_is_throttled_after_five_attempts(): void
     {
         $this->makeUser();
@@ -168,7 +177,9 @@ class LoginTest extends TestCase
             $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => 'salah'])->assertUnprocessable();
         }
 
-        $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => self::PASSWORD])->assertTooManyRequests();
+        $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => self::PASSWORD])
+            ->assertTooManyRequests()
+            ->assertJsonPath('message', 'Terlalu banyak percobaan. Coba lagi sebentar lagi.');
         $this->assertGuest();
     }
 }
