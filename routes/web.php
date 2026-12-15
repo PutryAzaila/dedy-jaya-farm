@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\Public\CatalogController;
 use App\Http\Controllers\Web\Public\ContactPageController;
 use App\Http\Controllers\Web\Public\HomeController;
 use App\Http\Controllers\Web\Public\LegacyCatalogRedirectController;
+use App\Http\Controllers\Web\Public\LowercasePathRedirectController;
 use App\Http\Controllers\Web\Public\SoldGalleryController;
 use App\Http\Controllers\Web\Qr\QrDashboardController;
 use App\Http\Controllers\Web\Qr\QrResolveController;
@@ -127,6 +128,12 @@ Route::whereIn('species', ['sapi', 'kambing'])->group(function (): void {
     Route::get('{species}', CatalogController::class)->middleware('throttle:'.SearchServiceProvider::PAGE_RATE_LIMITER)->name('catalog.species');
     Route::get('{species}/{slug}', AnimalPageController::class)->where('slug', '[A-Za-z0-9-]+')->name('animals.show');
 });
+
+/*
+| Mixed-case public paths (/Sapi, /KAMBING, /Kontak/...) 301 to the lowercase path. Last of the
+| public routes, so it only sees paths the lowercase routes above did not match.
+*/
+Route::get('{path}', LowercasePathRedirectController::class)->where('path', LowercasePathRedirectController::PATH_PATTERN)->name('public.lowercase');
 
 /*
 | Local-only design system style guide.
