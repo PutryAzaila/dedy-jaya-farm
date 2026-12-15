@@ -47,7 +47,7 @@
 @section('content')
     <script type="application/json" id="animal-form-config">@json($config)</script>
 
-    <div x-data="animalForm" class="mx-auto flex w-full max-w-2xl scroll-mt-24 flex-col gap-6 pb-32">
+    <div id="animal-form" x-data="animalForm" class="mx-auto flex w-full max-w-2xl scroll-mt-24 flex-col gap-6 pb-32">
         <x-layout.page-header :title="$title"
             :subtitle="$isEdit ? 'Perbaiki data yang salah lalu tekan Simpan perubahan.' : 'Cukup 3 langkah. Semua isian wajib kecuali yang bertanda (boleh kosong).'" />
 

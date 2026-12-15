@@ -287,12 +287,20 @@ export default function init(Alpine) {
             }
         },
 
+        /**
+         * The form's root element. Not `$root`: that magic resolves from the element that ran the handler, and the
+         * save button's <template x-if> is removed once the animal is created, leaving `$root` undefined.
+         */
+        formRoot() {
+            return document.getElementById('animal-form');
+        },
+
         scrollTop() {
-            this.$nextTick(() => this.$root.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+            this.$nextTick(() => this.formRoot()?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
         },
 
         focusFirstError() {
-            this.$nextTick(() => this.$root.querySelector('[aria-invalid="true"], [data-error]:not([hidden])')?.scrollIntoView({ block: 'center' }));
+            this.$nextTick(() => this.formRoot()?.querySelector('[aria-invalid="true"], [data-error]:not([hidden])')?.scrollIntoView({ block: 'center' }));
         },
 
         payload() {
