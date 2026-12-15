@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Requests\Api\V1\Animals;
+
+use App\Enums\Species;
+use App\Models\Animal;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class IndexBreedsRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('viewAny', Animal::class) ?? false;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return ['species' => ['required', Rule::enum(Species::class)]];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'species.required' => 'Pilih jenis ternak dulu.',
+            'species.enum' => 'Jenis ternak tidak dikenal.',
+        ];
+    }
+
+    public function species(): Species
+    {
+        return Species::from($this->validated('species'));
+    }
+}

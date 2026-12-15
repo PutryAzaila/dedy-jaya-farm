@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature\Animals;
+
+use App\Models\Animal;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AnimalPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_is_redirected_away_from_animal_pages(): void
+    {
+        $this->get('/dashboard/ternak')->assertRedirect();
+    }
+
+    public function test_list_page_renders_shell_with_skeleton_and_page_module(): void
+    {
+        $this->actingAs(User::factory()->worker()->create())
+            ->get('/dashboard/ternak')
+            ->assertOk()
+            ->assertSee('data-page="dashboard/animals/index"', false)
+            ->assertSee('aria-busy', false)
+            ->assertSee('Semua aktif')
+            ->assertDontSee('Tambah ternak</span>', false);
+    }
+
+    public function test_owner_sees_add_button_on_list(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ternak')
+            ->assertOk()
+            ->assertSee(route('dashboard.animals.create'), false);
+    }
+
+    public function test_user_without_permission_gets_403(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/dashboard/ternak')->assertForbidden();
+    }
+
+    public function test_create_page_is_for_users_who_may_create(): void
+    {
+        $this->actingAs(User::factory()->worker()->create())->get('/dashboard/ternak/baru')->assertForbidden();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ternak/baru')
+            ->assertOk()
+            ->assertSee('data-page="dashboard/animals/form"', false)
+            ->assertSee('Jenis ternak');
+    }
+
+    public function test_edit_page_embeds_the_animal_id(): void
+    {
+        $animal = Animal::factory()->cow()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get("/dashboard/ternak/{$animal->id}/ubah")
+            ->assertOk()
+            ->assertSee('data-page="dashboard/animals/form"', false)
+            ->assertSee('"animalId":'.$animal->id, false);
+
+        $this->actingAs(User::factory()->worker()->create())->get("/dashboard/ternak/{$animal->id}/ubah")->assertForbidden();
+    }
+
+    public function test_detail_page_renders_tabs_and_owned_partials(): void
+    {
+        $animal = Animal::factory()->cow()->create(['name' => 'Bima']);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get("/dashboard/ternak/{$animal->id}")
+            ->assertOk()
+            ->assertSee('data-page="dashboard/animals/show"', false)
+            ->assertSee('Bima')
+            ->assertSee('Ringkasan')
+            ->assertSee('Zona bahaya');
+    }
+
+    public function test_worker_detail_page_has_no_danger_zone(): void
+    {
+        $animal = Animal::factory()->cow()->create();
+
+        $this->actingAs(User::factory()->worker()->create())
+            ->get("/dashboard/ternak/{$animal->id}")
+            ->assertOk()
+            ->assertDontSee('Zona bahaya');
+    }
+
+    public function test_detail_of_trashed_animal_is_404(): void
+    {
+        $animal = Animal::factory()->cow()->create();
+        $animal->delete();
+
+        $this->actingAs(User::factory()->owner()->create())->get("/dashboard/ternak/{$animal->id}")->assertNotFound();
+    }
+
+    public function test_trash_page(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ternak/sampah')
+            ->assertOk()
+            ->assertSee('data-page="dashboard/animals/trash"', false);
+
+        $this->actingAs(User::factory()->worker()->create())->get('/dashboard/ternak/sampah')->assertForbidden();
+    }
+}
