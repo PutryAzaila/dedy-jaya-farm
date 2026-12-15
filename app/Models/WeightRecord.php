@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use App\Services\Records\WeightPhotoStorage;
 
 /**
  * @property int $id
@@ -50,6 +51,14 @@ class WeightRecord extends Model
     public function prunable(): Builder
     {
         return static::query()->where('deleted_at', '<=', now()->subDays(self::PRUNE_AFTER_DAYS));
+    }
+
+    /**
+     * The photo was kept while the record sat in the trash (for undo); remove it with the record.
+     */
+    protected function pruning(): void
+    {
+        app(WeightPhotoStorage::class)->delete($this->photo_path);
     }
 
     /**

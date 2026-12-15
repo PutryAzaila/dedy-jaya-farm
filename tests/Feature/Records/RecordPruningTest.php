@@ -8,6 +8,7 @@ use App\Models\WeightRecord;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RecordPruningTest extends TestCase
@@ -50,5 +51,23 @@ class RecordPruningTest extends TestCase
         $this->assertDatabaseHas('weight_records', ['id' => $activeWeight->id, 'deleted_at' => null]);
         $this->assertDatabaseMissing('health_records', ['id' => $oldHealth->id]);
         $this->assertDatabaseHas('health_records', ['id' => $recentHealth->id]);
+    }
+
+    public function test_pruning_a_weight_record_deletes_its_photo_file(): void
+    {
+        Storage::fake('public');
+        $animal = Animal::factory()->cow()->create();
+        Storage::disk('public')->put('weights/1/lama-large.webp', 'x');
+        Storage::disk('public')->put('weights/1/baru-large.webp', 'x');
+        $old = WeightRecord::factory()->for($animal)->create(['photo_path' => 'weights/1/lama-large.webp']);
+        $recent = WeightRecord::factory()->for($animal)->create(['photo_path' => 'weights/1/baru-large.webp']);
+        $old->delete();
+        $recent->delete();
+        DB::table('weight_records')->where('id', $old->id)->update(['deleted_at' => now()->subDays(31)]);
+
+        $this->artisan('model:prune', ['--model' => [WeightRecord::class]])->assertSuccessful();
+
+        Storage::disk('public')->assertMissing('weights/1/lama-large.webp');
+        Storage::disk('public')->assertExists('weights/1/baru-large.webp');
     }
 }
