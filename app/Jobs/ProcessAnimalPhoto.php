@@ -10,6 +10,8 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\Attributes\Tries;
+use Intervention\Image\Exceptions\DecoderException;
+use Intervention\Image\Exceptions\InvalidArgumentException as InvalidImageException;
 
 /**
  * Builds the public WebP/OG variants of an uploaded animal photo (orient + strip EXIF).
@@ -29,7 +31,20 @@ class ProcessAnimalPhoto implements ShouldQueue
         $basename = pathinfo($this->photo->path, PATHINFO_FILENAME);
         $previous = $this->photo->variants;
 
-        $variants = $images->makeVariants($this->photo->path, "animals/{$this->photo->animal_id}", $basename);
+        if (! $images->hasOriginal($this->photo->path)) {
+            $photos->markProcessingFailed($this->photo);
+
+            return;
+        }
+
+        try {
+            $variants = $images->makeVariants($this->photo->path, "animals/{$this->photo->animal_id}", $basename);
+        } catch (DecoderException|InvalidImageException) {
+            // A file that cannot be decoded will never succeed: flag it now instead of retrying.
+            $photos->markProcessingFailed($this->photo);
+
+            return;
+        }
 
         if (! $photos->saveVariants($this->photo, $variants)) {
             // The photo was deleted while its variants were being built: do not leave orphan files.

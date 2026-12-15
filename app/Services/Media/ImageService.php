@@ -55,6 +55,11 @@ class ImageService
         );
     }
 
+    public function hasOriginal(string $originalPath): bool
+    {
+        return Storage::disk(self::ORIGINAL_DISK)->exists($originalPath);
+    }
+
     /**
      * Generate public variants of a stored original.
      *
