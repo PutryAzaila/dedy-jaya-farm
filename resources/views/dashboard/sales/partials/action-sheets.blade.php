@@ -10,6 +10,22 @@
 <div x-data="salesActions({ defaultExpiryDays: @js((int) config('farm.booking_default_expiry_days', 7)) })"
     @sales-action.window="start($event.detail)" @overlay-closed.window="onClosed($event)">
 
+    {{-- ============ NEW SALE (walk-in buyer, no booking): choose the animal first ============ --}}
+    <x-modal name="sales-new-sale" title="Jual ternak" description="Untuk pembeli yang datang langsung tanpa booking. Pilih ternaknya dulu.">
+        <x-slot:icon><x-icon name="cash" class="size-6" /></x-slot:icon>
+        <template x-if="active === 'new-sale'">
+            <div class="flex flex-col gap-4 pb-2">
+                <p x-show="pickError" x-cloak class="rounded-xl bg-danger-50 p-3 font-semibold text-danger-700" role="alert" x-text="pickError"></p>
+                <x-form.combobox name="" id="sales-sell-animal" label="Ternak yang dijual" url="sales/animal-options" label-key="display_name" description-key="tag_number"
+                    placeholder="Ketik nama atau nomor ternak" icon="search" hint="Hanya ternak yang masih tersedia atau sudah dibooking."
+                    @change="pickSaleAnimal($event.detail.option)" />
+                <p x-show="picking" x-cloak class="flex items-center gap-2 text-ink-muted" role="status"><x-icon name="refresh" class="size-5 animate-spin" /> Menyiapkan formulir penjualan…</p>
+            </div>
+        </template>
+        <x-slot:footer>
+            <x-button variant="secondary" size="lg" @click="closeSheet()">Tutup</x-button>
+        </x-slot:footer>
+    </x-modal>
     {{-- ============ BOOKING ============ --}}
     <x-modal name="sales-book" title="Booking ternak" description="Ternak disimpan untuk pembeli yang sudah membayar uang muka (DP).">
         <x-slot:icon><x-icon name="clock" class="size-6 text-accent-700" /></x-slot:icon>
@@ -20,7 +36,7 @@
 
                 <div x-show="step === 'form'" class="flex flex-col gap-5">
                     @include('dashboard.sales.partials.buyer-fields')
-                    <x-form.rupiah name="down_payment" label="Uang muka (DP)" required model="form.down_payment" alpine-error="errors.down_payment" />
+                    <x-form.rupiah name="down_payment" label="Uang muka (DP)" model="form.down_payment" alpine-error="errors.down_payment" />
                     @include('dashboard.sales.partials.deadline-field')
                     <x-form.textarea name="note" label="Catatan" optional rows="2" placeholder="Misal: diambil sebelum Idul Adha" x-model="form.note" />
                 </div>
@@ -63,10 +79,7 @@
                         <div class="flex flex-col gap-3 rounded-2xl bg-accent-50 p-4 ring-1 ring-accent-200">
                             <p class="text-accent-800"><strong>Sudah dibooking</strong> oleh <strong x-text="booking.buyer?.name"></strong>
                                 dengan DP <strong class="nums" x-text="$fmt.rupiah(booking.down_payment)"></strong>.</p>
-                            <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-control bg-white px-4 ring-1 ring-cream-300">
-                                <input type="checkbox" x-model="useOtherBuyer" class="size-5 rounded accent-brand-700">
-                                <span class="font-semibold text-brand-900">Dijual ke pembeli lain</span>
-                            </label>
+                            <x-form.toggle name="use_other_buyer" label="Dijual ke pembeli lain" description="Nyalakan jika bukan pembeli yang sudah booking." x-model="useOtherBuyer" />
                             <p x-show="useOtherBuyer" class="text-sm font-semibold text-danger-700" role="status">
                                 Booking <span x-text="booking.buyer?.name"></span> akan dibatalkan otomatis dan DP-nya tidak dihitung.
                                 Urus pengembalian DP langsung dengan pembeli lama.
@@ -76,12 +89,12 @@
                     <template x-if="!booking || useOtherBuyer">
                         <div>@include('dashboard.sales.partials.buyer-fields')</div>
                     </template>
-                    <x-form.rupiah name="sale_amount" label="Harga jual (total)" required model="form.sale_amount" alpine-error="errors.sale_amount" />
+                    <x-form.rupiah name="sale_amount" label="Harga jual (total)" model="form.sale_amount" alpine-error="errors.sale_amount" />
                     <template x-if="booking && !useOtherBuyer && form.sale_amount">
                         <p class="rounded-2xl bg-brand-50 p-4 text-brand-900">Sisa yang dibayar pembeli:
                             <strong class="nums text-lg" x-text="$fmt.rupiah(remainingAmount)"></strong></p>
                     </template>
-                    <x-form.date name="sold_at" label="Tanggal jual" max="today" model="form.sold_at" alpine-error="errors.sold_at" />
+                    <x-form.date name="sold_at" label="Tanggal jual" max="today" x-model="form.sold_at" alpine-error="errors.sold_at" />
                     <x-form.textarea name="note" label="Catatan" optional rows="2" placeholder="Misal: lunas tunai, diantar Sabtu" x-model="form.note" />
                 </div>
 
@@ -102,7 +115,7 @@
                     <template x-if="booking && useOtherBuyer">
                         <x-alert tone="danger">Booking <strong x-text="booking.buyer?.name"></strong> (DP <span class="nums" x-text="$fmt.rupiah(booking.down_payment)"></span>) akan dibatalkan.</x-alert>
                     </template>
-                    <x-alert tone="warn">Pastikan uangnya sudah diterima. Penjualan hanya bisa dibatalkan oleh pemilik lewat <strong>Koreksi</strong>.</x-alert>
+                    <x-alert tone="warn">Pastikan uangnya sudah diterima. Penjualan hanya bisa dibatalkan oleh pemilik lewat <strong>menu ⋯ → Batalkan penjualan</strong>.</x-alert>
                 </div>
             </div>
         </template>
@@ -126,7 +139,7 @@
                 @include('dashboard.sales.partials.animal-summary')
                 @include('dashboard.sales.partials.general-error')
                 <p class="text-ink-muted">Pembeli: <strong class="text-brand-900" x-text="booking?.buyer?.name"></strong></p>
-                <x-form.rupiah name="down_payment" label="Uang muka (DP)" required model="form.down_payment" alpine-error="errors.down_payment" />
+                <x-form.rupiah name="down_payment" label="Uang muka (DP)" model="form.down_payment" alpine-error="errors.down_payment" />
                 @include('dashboard.sales.partials.deadline-field')
                 <x-form.textarea name="note" label="Catatan" optional rows="2" x-model="form.note" />
             </div>
@@ -158,7 +171,7 @@
     </x-modal>
 
     {{-- ============ CONFIRM REQUEST ============ --}}
-    <x-modal name="sales-confirm-request" title="Konfirmasi permintaan booking" description="Lakukan setelah pembeli membayar DP.">
+    <x-modal name="sales-confirm-request" title="Terima booking" description="Lakukan setelah pembeli membayar DP. Ternak lalu berstatus Sudah dipesan.">
         <x-slot:icon><x-icon name="check-circle" class="size-6 text-accent-700" /></x-slot:icon>
         <template x-if="active === 'confirm-request'">
             <div class="flex flex-col gap-5 pb-2">
@@ -169,12 +182,12 @@
                     <p class="nums text-ink-muted" x-text="request?.buyer?.whatsapp_display"></p>
                     <template x-if="request?.message"><p class="mt-2 rounded-xl bg-cream-100 p-3 italic" x-text="`“${request.message}”`"></p></template>
                 </div>
-                <x-form.rupiah name="down_payment" label="DP yang sudah diterima" required model="form.down_payment" alpine-error="errors.down_payment" />
+                <x-form.rupiah name="down_payment" label="DP yang sudah diterima" model="form.down_payment" alpine-error="errors.down_payment" />
                 @include('dashboard.sales.partials.deadline-field')
             </div>
         </template>
         <x-slot:footer>
-            <x-button variant="accent" size="lg" block icon="check" loading-when="saving" @click="submit()">Konfirmasi jadi booking</x-button>
+            <x-button variant="accent" size="lg" block icon="check" loading-when="saving" @click="submit()">Terima booking</x-button>
         </x-slot:footer>
     </x-modal>
 
@@ -196,7 +209,7 @@
     </x-modal>
 
     {{-- ============ CORRECT SALE ============ --}}
-    <x-modal name="sales-correct-sale" title="Batalkan penjualan ini?" description="Untuk memperbaiki penjualan yang salah dicatat.">
+    <x-modal name="sales-correct-sale" title="Batalkan penjualan (salah catat)" description="Pakai ini hanya jika penjualan salah dicatat. Status ternak akan dikembalikan.">
         <x-slot:icon><x-icon name="undo" class="size-6 text-danger-700" /></x-slot:icon>
         <template x-if="active === 'correct-sale'">
             <div class="flex flex-col gap-5 pb-2">
@@ -214,10 +227,8 @@
                         <li>QR tidak dipasang ulang otomatis. Pasang lagi dari menu QR bila perlu.</li>
                     </ul>
                 </x-alert>
-                <x-form.field label="Alasan pembatalan" for="sales-correct-reason" required alpine-error="errors.reason">
-                    <textarea id="sales-correct-reason" rows="3" x-model="form.reason" placeholder="Contoh: salah pilih ternak, pembeli batal sebelum bayar"
-                        class="min-h-12 w-full rounded-control border-0 bg-white px-4 py-3 text-base text-ink shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none"></textarea>
-                </x-form.field>
+                <x-form.textarea name="reason" label="Alasan pembatalan" rows="3" placeholder="Contoh: salah pilih ternak, pembeli batal sebelum bayar"
+                    x-model="form.reason" alpine-error="errors.reason" />
             </div>
         </template>
         <x-slot:footer>
@@ -232,6 +243,7 @@
         <template x-if="active === 'receipt'">
             <div class="flex flex-col gap-4 pb-2">
                 <p class="text-lg font-bold text-brand-900" x-text="receiptTitle"></p>
+                <p x-show="receiptNote" x-cloak class="flex items-start gap-2 rounded-xl bg-success-50 p-3 text-success-700" role="status"><x-icon name="check-circle" class="mt-0.5 size-5 shrink-0" /><span x-text="receiptNote"></span></p>
                 <pre class="rounded-2xl bg-white p-4 font-sans text-base whitespace-pre-wrap text-ink ring-1 ring-cream-300" x-text="receipt?.text"></pre>
             </div>
         </template>

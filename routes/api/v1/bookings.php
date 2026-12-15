@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Sales\BookingController;
 use App\Http\Controllers\Api\V1\Sales\BookingRequestController;
 use App\Http\Controllers\Api\V1\Sales\SaleController;
 use App\Http\Controllers\Api\V1\Sales\SaleCorrectionController;
+use App\Http\Controllers\Api\V1\Sales\SalesLookupController;
 use App\Http\Controllers\Api\V1\Sales\SalesOverviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::patch('bookings/{booking}', [BookingController::class, 'update'])->name('bookings.update');
     Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
+    Route::get('sales/buyers', [SalesLookupController::class, 'buyers'])->name('sales.buyers');
+    Route::get('sales/animal-options', [SalesLookupController::class, 'animals'])->name('sales.animal-options');
     Route::get('sales', [SaleController::class, 'index'])->name('sales.index');
     Route::post('animals/{animal}/sale', [SaleController::class, 'store'])->name('animals.sale.store');
     Route::post('sales/{sale}/correction', [SaleCorrectionController::class, 'store'])->name('sales.correction.store');

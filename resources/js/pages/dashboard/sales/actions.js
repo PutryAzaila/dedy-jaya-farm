@@ -6,13 +6,14 @@ import * as fmt from '../../../lib/format';
  * Booking & sale action sheets shared by /dashboard/penjualan and the animal "Booking & Jual" tab.
  *
  * Open from anywhere:  $dispatch('sales-action', { action: 'book', animal, ... })
- *   actions: book {animal} · sell {animal, booking?} · edit-booking {booking} · cancel-booking {booking}
+ *   actions: new-sale {} (pick an animal, then continues as sell) · book {animal} · sell {animal, booking?} · edit-booking {booking} · cancel-booking {booking}
  *            confirm-request {request} · reject-request {request} · correct-sale {sale} · receipt {receipt, title}
  * After a successful change it dispatches window event 'sales-changed' { action, data } so lists can refresh.
  * Markup: resources/views/dashboard/sales/partials/action-sheets.blade.php
  */
 
 const SHEETS = {
+    'new-sale': 'sales-new-sale',
     book: 'sales-book',
     sell: 'sales-sell',
     'edit-booking': 'sales-edit-booking',
@@ -42,6 +43,9 @@ export function registerSalesActions(Alpine) {
         sale: null,
         receipt: null,
         receiptTitle: '',
+        receiptNote: '',
+        picking: false,
+        pickError: null,
         form: {},
         useOtherBuyer: false,
         noDeadline: false,
@@ -82,6 +86,7 @@ export function registerSalesActions(Alpine) {
             this.sale = detail.sale ?? null;
             this.receipt = detail.receipt ?? null;
             this.receiptTitle = detail.title ?? 'Kirim ke pembeli';
+            this.receiptNote = detail.note ?? '';
             this.form = this.initialForm(detail.action);
             this.active = detail.action;
             this.$dispatch('open-modal', sheet);
@@ -94,6 +99,8 @@ export function registerSalesActions(Alpine) {
             this.generalError = null;
             this.useOtherBuyer = false;
             this.noDeadline = false;
+            this.picking = false;
+            this.pickError = null;
         },
 
         closeSheet() {
@@ -131,12 +138,49 @@ export function registerSalesActions(Alpine) {
             }
         },
 
-        extendDays(days) {
-            this.noDeadline = false;
-            const base = this.form.expires_at && this.form.expires_at > this.todayIso ? this.form.expires_at : this.todayIso;
-            const date = fmt.toDate(base) ?? new Date();
-            date.setDate(date.getDate() + days);
-            this.form.expires_at = fmt.isoDate(date);
+        /**
+         * Fill the buyer fields from an earlier buyer chosen in the lookup combobox.
+         */
+        pickBuyer(option) {
+            if (!option) {
+                return;
+            }
+
+            this.form.buyer_name = option.name ?? '';
+            this.form.buyer_whatsapp = option.whatsapp_display ?? option.whatsapp ?? '';
+            this.form.buyer_address = option.address ?? '';
+            this.errors = { ...this.errors, buyer_name: null, buyer_whatsapp: null };
+        },
+
+        /**
+         * Walk-in sale: the animal was chosen, load its booking (if any) and continue in the sale sheet.
+         */
+        async pickSaleAnimal(option) {
+            if (!option || this.picking) {
+                return;
+            }
+
+            this.picking = true;
+            this.pickError = null;
+
+            try {
+                const data = (await api.get(`animals/${option.id}/commerce`, null, { silent: true }))?.data;
+
+                if (!data?.can_sell) {
+                    this.pickError = `${option.display_name ?? 'Ternak ini'} tidak bisa dijual (statusnya ${data?.animal?.status?.label ?? 'sudah berubah'}).`;
+
+                    return;
+                }
+
+                this.closeSheet();
+                setTimeout(() => this.start({ action: 'sell', animal: data.animal, booking: data.active_booking }), 320);
+            } catch (error) {
+                if (!error.isAbort) {
+                    this.pickError = failureMessage(error);
+                }
+            } finally {
+                this.picking = false;
+            }
         },
 
         pickReason(reason) {
@@ -270,6 +314,9 @@ export function registerSalesActions(Alpine) {
                         action: 'receipt',
                         receipt,
                         title: action === 'sell' ? 'Kirim bukti penjualan ke pembeli?' : 'Kirim tanda booking ke pembeli?',
+                        note: action === 'sell'
+                            ? 'Penjualan sudah tercatat. Jika ternak ini punya QR, QR-nya otomatis dilepas dan siap dipasang ke ternak lain.'
+                            : '',
                     }), 320);
                 }
             } catch (error) {

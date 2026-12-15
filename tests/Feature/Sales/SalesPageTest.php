@@ -3,6 +3,8 @@
 namespace Tests\Feature\Sales;
 
 use App\Models\Animal;
+use App\Models\Booking;
+use App\Models\BookingRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -77,5 +79,31 @@ class SalesPageTest extends TestCase
     public function test_route_is_named(): void
     {
         $this->assertSame(url('/dashboard/penjualan'), route('dashboard.sales.index'));
+    }
+
+    public function test_page_uses_custom_controls_and_offers_a_walk_in_sale(): void
+    {
+        $response = $this->actingAs(User::factory()->owner()->create())->get('/dashboard/penjualan')->assertOk();
+
+        $response->assertSee('Jual ternak')
+            ->assertSee('data-form-control="date"', false)
+            ->assertSee('data-form-control="combobox"', false)
+            ->assertSee('data-form-control="search"', false)
+            ->assertDontSee('<select', false)
+            ->assertDontSee('type="date"', false)
+            ->assertDontSee('type="month"', false)
+            ->assertDontSee('accent-brand', false);
+    }
+
+    public function test_tabs_show_how_many_requests_and_bookings_wait(): void
+    {
+        BookingRequest::factory()->count(2)->create();
+        Booking::factory()->create(['expires_at' => now()->addDays(10)->toDateString()]);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/penjualan')
+            ->assertOk()
+            ->assertViewHas('tabs', fn (array $tabs): bool => $tabs['permintaan']['count'] === 2 && $tabs['booking']['count'] === 1)
+            ->assertViewHas('monthOptions', fn (array $months): bool => count($months) === 13 && $months[''] === 'Semua bulan');
     }
 }
