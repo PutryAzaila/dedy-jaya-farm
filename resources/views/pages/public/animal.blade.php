@@ -20,7 +20,7 @@
     ];
     $latestVaccine = collect($history)->where('category.value', 'vaccination')->max('performed_at');
     $lastUpdated = collect([$summary['latest_at'], collect($history)->max('performed_at')])->filter()->max();
-    $relative = fn ($value) => $value ? \Illuminate\Support\Carbon::parse($value)->locale('id')->diffForHumans() : null;
+    $relative = fn ($value) => \App\Support\RelativeDate::days($value);
     $keyFacts = [
         ['icon' => 'scale', 'label' => 'Berat', 'value' => $profile['current_weight_kg'] !== null ? $kg($profile['current_weight_kg']) : 'Belum ditimbang', 'hint' => $summary['latest_at'] ? 'ditimbang '.$relative($summary['latest_at']) : null],
         ['icon' => 'calendar', 'label' => 'Umur', 'value' => $profile['age_label'] ? $profile['age_label'] : 'Belum diketahui', 'hint' => $profile['age_label'] && $profile['birth_date_is_estimate'] ? 'perkiraan' : null],
