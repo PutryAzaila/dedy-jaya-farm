@@ -57,7 +57,7 @@ export function weightFormPart() {
             this.wmore = Boolean(record && (record.note || record.youtube_url || record.photo));
             this.wform = {
                 weighed_at: record?.weighed_at ?? fmt.todayIso(),
-                weight_kg: record ? String(record.weight_kg).replace('.', ',') : '',
+                weight_kg: record ? Number(record.weight_kg) : '',
                 note: record?.note ?? '',
                 youtube_url: record?.youtube_url ?? '',
             };

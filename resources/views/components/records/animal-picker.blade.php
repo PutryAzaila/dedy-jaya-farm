@@ -10,38 +10,24 @@
 
 <section aria-labelledby="pilih-ternak-judul" class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
-        <p class="text-sm font-bold text-accent-700">Langkah 1 dari 2</p>
+        <p class="text-sm font-bold text-accent-800">Langkah 1 dari 2</p>
         <h2 id="pilih-ternak-judul" class="text-2xl font-bold text-brand-900">{{ $title }}</h2>
         @if ($hint)
             <p class="text-ink-muted">{{ $hint }}</p>
         @endif
     </div>
 
-    <div class="flex flex-col gap-3 sm:flex-row">
-        <div class="relative flex-1">
-            <label for="cari-ternak-catat" class="sr-only">Cari nomor, nama, atau kode QR ternak</label>
-            <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" />
-            <input id="cari-ternak-catat" type="search" x-model="picker.q" @input="pickerInput()" @keydown.enter.prevent="pickerLoad({ autoSelect: true })"
-                placeholder="Ketik nomor, nama, atau kode QR" autocomplete="off" enterkeyhint="search"
-                class="min-h-14 w-full rounded-control border-0 bg-white pr-12 pl-12 text-lg shadow-sm ring-1 ring-inset ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
-            <button type="button" x-show="picker.q" x-cloak @click="pickerClearSearch()"
-                class="tap absolute top-1/2 right-1 grid -translate-y-1/2 place-items-center rounded-full text-ink-muted hover:bg-cream-200">
-                <x-icon name="x" class="size-5" /><span class="sr-only">Hapus pencarian</span>
-            </button>
-        </div>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <x-form.search name="q" id="cari-ternak-catat" label="Cari nomor, nama, atau kode QR ternak" size="lg" class="flex-1"
+            placeholder="Ketik nomor, nama, atau kode QR" x-model="picker.q" loading="picker.loading"
+            @search="picker.q = $event.detail.q; pickerLoad({ autoSelect: $event.detail.submit === true })" />
         <template x-if="picker.scanSupported">
             <x-button variant="accent" size="lg" icon="qr" @click="startScan()">Pindai QR</x-button>
         </template>
     </div>
 
-    <div class="flex gap-2" role="group" aria-label="Jenis ternak">
-        @foreach (['' => 'Semua', 'cow' => 'Sapi', 'goat' => 'Kambing'] as $value => $label)
-            <button type="button" @click="pickerSetSpecies(@js($value))" :aria-pressed="(picker.species === @js($value)).toString()"
-                class="focus-ring min-h-11 rounded-full px-4 font-semibold ring-1 ring-cream-300 transition aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800 bg-white text-brand-900">
-                {{ $label }}
-            </button>
-        @endforeach
-    </div>
+    <x-form.segmented name="species" label="Jenis ternak" hide-label size="sm" :options="['' => 'Semua', 'cow' => 'Sapi', 'goat' => 'Kambing']"
+        x-model="picker.species" @change="pickerLoad()" />
 
     {{-- Loading --}}
     <div x-show="picker.loading" aria-busy="true" class="flex flex-col gap-3">
@@ -83,9 +69,9 @@
                         </template>
                     </span>
                     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span class="truncate text-lg font-bold text-brand-900" x-text="animal.display_name"></span>
-                        <span class="truncate text-sm text-ink-muted">
-                            <span x-text="animal.species.label"></span> · No. <span class="nums" x-text="animal.tag_number"></span><template x-if="animal.qr_code"><span> · QR <span class="nums" x-text="animal.qr_code"></span></span></template>
+                        <span class="text-lg font-bold break-words text-brand-900" x-text="animal.display_name"></span>
+                        <span class="text-sm break-words text-ink-muted">
+                            <span x-text="animal.species.label"></span> · No. <span class="nums" x-text="animal.tag_number"></span>
                         </span>
                         <span class="text-sm font-semibold" :class="weighedTone(animal) === 'warn' ? 'text-warn-700' : 'text-ink-muted'" x-text="weighedLabel(animal)"></span>
                     </span>

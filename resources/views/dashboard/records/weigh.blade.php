@@ -2,6 +2,7 @@
     'title' => 'Catat timbang',
     'page' => 'dashboard/records/weigh',
     'back' => url('/dashboard'),
+    'hideTabBar' => true,
     'breadcrumbs' => [['label' => 'Beranda', 'url' => url('/dashboard')], ['label' => 'Catat timbang']],
 ])
 
@@ -38,7 +39,7 @@
         {{-- Step 2: weight form --}}
         <template x-if="selected && !justSaved">
             <form class="flex flex-col gap-5 motion-safe:animate-fade-up" @submit.prevent="submit()" novalidate>
-                <p class="text-sm font-bold text-accent-700">Langkah 2 dari 2</p>
+                <p class="text-sm font-bold text-accent-800">Langkah 2 dari 2</p>
                 <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-line">
                     <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream-200 text-brand-700">
                         <template x-if="selected.thumb_url"><img :src="selected.thumb_url" alt="" class="size-full object-cover"></template>
@@ -57,9 +58,9 @@
 
                 <x-records.weight-fields prefix="timbang" />
 
-                <div class="safe-bottom sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-cream-100/95 px-4 py-3 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+                <x-sticky-actions align="stretch">
                     <x-button type="submit" size="lg" block icon="check" loading-when="wsaving" x-bind:disabled="!selected.can_record">Simpan bobot</x-button>
-                </div>
+                </x-sticky-actions>
             </form>
         </template>
 

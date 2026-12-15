@@ -10,18 +10,10 @@
 <div class="flex flex-col gap-5">
     {{-- Weight: the one thing that matters, big and first --}}
     <div class="flex flex-col gap-2">
-        <label for="{{ $prefix }}-bobot" class="text-lg font-bold text-brand-900">Bobot di timbangan</label>
-        <div class="relative">
-            <input id="{{ $prefix }}-bobot" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"
-                x-model="wform.weight_kg" @input="werrors.weight_kg = null" placeholder="0"
-                :aria-invalid="werrors.weight_kg ? 'true' : 'false'" aria-describedby="{{ $prefix }}-bobot-info"
-                class="nums min-h-20 w-full rounded-2xl border-0 bg-white py-3 pr-20 pl-5 text-5xl font-bold text-brand-900 shadow-sm ring-2 ring-inset ring-cream-300 placeholder:text-ink-soft focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-danger-600">
-            <span class="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-2xl font-bold text-ink-muted">kg</span>
-        </div>
+        <x-form.number-stepper name="weight_kg" id="{{ $prefix }}-bobot" label="Bobot di timbangan" unit="kg" step="0.5" :min="1" :decimals="1" size="lg"
+            placeholder="contoh 350" hint="Boleh pakai koma, contoh 32,5." alpine-error="werrors.weight_kg"
+            x-model="wform.weight_kg" @change="werrors.weight_kg = null" />
         <div id="{{ $prefix }}-bobot-info" class="flex min-h-7 flex-wrap items-center gap-2 text-ink-muted" aria-live="polite">
-            <template x-if="werrors.weight_kg">
-                <p class="flex items-center gap-1.5 font-semibold text-danger-700" role="alert"><x-icon name="alert" class="size-4" /><span x-text="werrors.weight_kg"></span></p>
-            </template>
             <template x-if="!werrors.weight_kg && wdiff">
                 <x-records.tone-badge tone="wdiff.tone" text="wdiff.text + ' dari timbang terakhir'" class="motion-safe:animate-pop" />
             </template>
@@ -29,9 +21,17 @@
                 <span>Timbang terakhir: <strong class="nums" x-text="$fmt.kg(weighTarget().current_weight_kg)"></strong> (<span x-text="$fmt.formatDate(weighTarget().last_weighed_at)"></span>)</span>
             </template>
             <template x-if="!werrors.weight_kg && !weighTarget()?.current_weight_kg && !wediting">
-                <span>Ini timbangan pertama ternak ini. Boleh pakai koma, contoh 32,5.</span>
+                <span>Ini timbangan pertama ternak ini.</span>
             </template>
         </div>
+        <template x-if="!wediting && weighTarget()?.current_weight_kg">
+            <div class="flex flex-wrap gap-2">
+                <button type="button" @click="wform.weight_kg = Number(weighTarget().current_weight_kg); werrors.weight_kg = null"
+                    class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 hover:ring-brand-300">Sama seperti terakhir</button>
+                <button type="button" @click="wform.weight_kg = Math.round(((wparsed ?? Number(weighTarget().current_weight_kg)) + 1) * 10) / 10; werrors.weight_kg = null"
+                    class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 hover:ring-brand-300">+1 kg</button>
+            </div>
+        </template>
     </div>
 
     {{-- Date --}}
@@ -42,7 +42,7 @@
     <div class="rounded-2xl bg-white ring-1 ring-line">
         <button type="button" @click="wmore = !wmore" :aria-expanded="wmore.toString()" aria-controls="{{ $prefix }}-tambahan"
             class="focus-ring flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl px-4 text-left font-semibold text-brand-900">
-            <span class="flex items-center gap-2"><x-icon name="camera" class="size-5 text-brand-700" /> Foto, catatan, video <span class="font-normal text-ink-soft">(boleh kosong)</span></span>
+            <span class="flex items-center gap-2"><x-icon name="camera" class="size-5 text-brand-700" /> Foto, catatan, video <span class="font-normal text-ink-muted">(boleh kosong)</span></span>
             <x-icon name="chevron-down" class="size-5 transition" ::class="wmore && 'rotate-180'" />
         </button>
         <div id="{{ $prefix }}-tambahan" x-show="wmore" x-collapse x-cloak>

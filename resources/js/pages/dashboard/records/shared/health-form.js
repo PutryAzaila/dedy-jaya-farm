@@ -4,12 +4,12 @@ import * as fmt from '../../../../lib/format';
 
 /** Category picker content (labels match App\Enums\HealthCategory). */
 export const HEALTH_CATEGORIES = [
-    { value: 'vaccination', label: 'Vaksinasi', icon: 'syringe', hint: 'PMK, LSD, SE, Anthrax' },
-    { value: 'deworming', label: 'Obat cacing', icon: 'leaf', hint: 'Rutin tiap 3–4 bulan' },
-    { value: 'vitamin', label: 'Vitamin', icon: 'sparkles', hint: 'Suntik / minum vitamin' },
-    { value: 'care', label: 'Perawatan', icon: 'heart-pulse', hint: 'Potong kuku, mandi, cukur' },
+    { value: 'vaccination', label: 'Vaksinasi', icon: 'syringe', hint: 'Cegah penyakit (PMK, LSD, SE)' },
+    { value: 'deworming', label: 'Obat cacing', icon: 'leaf', hint: 'Rutin 3–4 bulan sekali' },
+    { value: 'vitamin', label: 'Vitamin', icon: 'sparkles', hint: 'Suntik atau minum vitamin' },
+    { value: 'care', label: 'Perawatan', icon: 'heart-pulse', hint: 'Kuku, mandi, cukur' },
     { value: 'medication', label: 'Pengobatan', icon: 'cash', hint: 'Obat luka, antibiotik' },
-    { value: 'illness', label: 'Sakit / pemeriksaan', icon: 'alert', hint: 'Gejala, cek dokter hewan' },
+    { value: 'illness', label: 'Sakit / pemeriksaan', icon: 'alert', hint: 'Gejala, periksa dokter hewan' },
 ];
 
 /** Quick title suggestions per category (tap to fill). */

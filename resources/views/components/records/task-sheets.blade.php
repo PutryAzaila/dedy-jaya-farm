@@ -29,7 +29,7 @@
                 <div class="rounded-2xl bg-white ring-1 ring-line">
                     <button type="button" @click="showDetails = !showDetails" :aria-expanded="showDetails.toString()"
                         class="focus-ring flex min-h-14 w-full items-center justify-between rounded-2xl px-4 font-semibold text-brand-900">
-                        <span>Obat, petugas, biaya <span class="font-normal text-ink-soft">(boleh kosong)</span></span>
+                        <span>Obat, petugas, biaya <span class="font-normal text-ink-muted">(boleh kosong)</span></span>
                         <x-icon name="chevron-down" class="size-5 transition" ::class="showDetails && 'rotate-180'" />
                     </button>
                     <div x-show="showDetails" x-collapse x-cloak>
@@ -37,10 +37,10 @@
                             <x-form.input name="product_or_dose" id="selesai-obat" label="Obat / dosis" optional x-model="done.product_or_dose" maxlength="150" alpine-error="errors.product_or_dose" />
                             <x-form.input name="vet_name" id="selesai-petugas" label="Petugas / dokter hewan" optional x-model="done.vet_name" maxlength="100" alpine-error="errors.vet_name" />
                             <div x-data="rupiahInput({ value: done.cost })" x-effect="if (done.cost === null && raw !== null) raw = null" @rupiah-change="done.cost = $event.detail.value">
-                                <x-form.field label="Biaya" for="selesai-biaya" optional hint="Hanya terlihat oleh pengelola." alpine-error="errors.cost">
+                                <x-form.field label="Biaya (hanya Anda yang lihat)" for="selesai-biaya" optional hint="Tidak tampil di website." alpine-error="errors.cost">
                                     <div class="relative flex items-center">
                                         <span class="pointer-events-none absolute left-4 font-semibold text-ink-muted">Rp</span>
-                                        <input id="selesai-biaya" x-bind="field" placeholder="0"
+                                        <input id="selesai-biaya" x-bind="field" placeholder="Ketik angka"
                                             class="nums min-h-12 w-full rounded-control border-0 bg-white py-3 pr-4 pl-11 shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none">
                                     </div>
                                 </x-form.field>
