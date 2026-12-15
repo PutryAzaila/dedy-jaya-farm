@@ -1,6 +1,7 @@
 {{--
     "Sampah" (trash) shell. Data: GET /api/v1/animals/trash via the shared infiniteList component;
-    restore via resources/js/pages/dashboard/animals/trash.js (Alpine "animalsTrash").
+    restore via resources/js/pages/dashboard/animals/trash.js (Alpine "animalsTrash"), one by one or
+    "Pulihkan terpilih" (POST /api/v1/animals/trash/bulk-restore). The page needs dashboard:animals:restore.
 --}}
 @extends('layouts.dashboard', [
     'title' => 'Sampah ternak',
@@ -17,7 +18,7 @@
         <x-layout.page-header title="Sampah" subtitle="Ternak yang dihapus karena salah input. Pulihkan jika ternyata masih diperlukan."
             :back="route('dashboard.animals.index')" back-label="Kembali ke daftar ternak" />
 
-        <div x-data="infiniteList({ url: 'animals/trash' })" class="flex flex-col gap-3">
+        <div x-data="infiniteList({ url: 'animals/trash' })" x-init="$watch('items', (items) => keepSelectionWithin(items))" class="flex flex-col gap-3">
             <div x-show="initialLoading" aria-busy="true" class="flex flex-col gap-3">
                 <x-ui.skeleton variant="list-item" :count="4" />
             </div>
@@ -36,11 +37,20 @@
                 </x-ui.empty-state>
             </template>
 
+            <div class="-ml-3 flex min-h-12 items-center" x-show="!initialLoading && items.length" x-cloak>
+                <x-form.select-box checked="allSelected(items)" toggle="toggleAll(items)" indeterminate="someSelected(items)" label="'Pilih semua di halaman ini'" />
+                <span class="text-sm font-semibold text-brand-900" aria-hidden="true">Pilih semua di halaman ini</span>
+            </div>
+
             <ul class="flex flex-col gap-3" x-show="!initialLoading && items.length" x-cloak>
                 <template x-for="animal in items" :key="animal.id">
-                    <li class="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card sm:flex-row sm:items-center motion-safe:animate-fade-in">
+                    <li class="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card ring-brand-600 sm:flex-row sm:items-center motion-safe:animate-fade-in" :class="isSelected(animal.id) && 'ring-2'">
+                        <x-form.select-box class="-my-2 -ml-2 hidden sm:grid" checked="isSelected(animal.id)" toggle="toggleSelected(animal.id)" label="`Pilih ${animal.display_name}`" />
                         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <p class="truncate text-lg font-bold text-brand-900" x-text="animal.display_name"></p>
+                            <div class="flex items-center gap-1 sm:block">
+                                <x-form.select-box class="-my-2 -ml-3 sm:hidden" checked="isSelected(animal.id)" toggle="toggleSelected(animal.id)" label="`Pilih ${animal.display_name}`" />
+                                <p class="truncate text-lg font-bold text-brand-900" x-text="animal.display_name"></p>
+                            </div>
                             <p class="nums text-ink-muted" x-text="[animal.tag_number, animal.species.label, animal.breed?.name].filter(Boolean).join(' · ')"></p>
                             <p class="text-sm text-ink-soft" x-text="`Dihapus ${$fmt.timeAgo(animal.deleted_at)}`"></p>
                         </div>
@@ -52,6 +62,10 @@
             <div class="flex justify-center" x-show="hasMore" x-cloak>
                 <x-ui.button variant="secondary" icon="chevron-down" loading-when="loadingMore" @click="more()">Muat lagi</x-ui.button>
             </div>
+
+            <x-ui.selection-bar noun="ternak">
+                <x-ui.button size="sm" variant="accent" icon="undo" data-bulk-action="restore" @click="bulkRestore($data)">Pulihkan terpilih</x-ui.button>
+            </x-ui.selection-bar>
         </div>
     </div>
 @endsection
