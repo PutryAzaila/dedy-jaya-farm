@@ -301,7 +301,7 @@
         </div>
     </x-bottom-sheet>
 
-    <x-toast-container offset :flash="session('status') ? ['message' => session('status'), 'tone' => 'success'] : null" />
+    <x-toast-container offset :flash="session('status') ? ['message' => session('status'), 'tone' => session('status_tone', 'success')] : null" />
     <x-confirm-dialog />
     @stack('modals')
     @stack('scripts')

@@ -39,6 +39,6 @@ class EnsureUserIsActive
             return response()->json(['message' => $message], Response::HTTP_UNAUTHORIZED);
         }
 
-        return redirect()->route('login')->with('status', $message);
+        return redirect()->route('login')->with('status', $message)->with('status_tone', 'warn');
     }
 }

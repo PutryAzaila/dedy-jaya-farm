@@ -21,14 +21,16 @@ class SessionController extends ApiController
         $user = $this->auth->login($request->validated('email'), $request->validated('password'), $request->boolean('remember'));
 
         $intended = null;
+        $welcome = __('auth.welcome', ['name' => $user->name]);
 
         if ($request->hasSession()) {
             $request->session()->regenerate();
             $intended = $request->session()->pull('url.intended');
+            $request->session()->flash('status', $welcome);
         }
 
         return CurrentUserResource::make($user)->additional([
-            'message' => __('auth.welcome', ['name' => $user->name]),
+            'message' => $welcome,
             'redirect' => $this->auth->redirectTarget($request->validated('redirect'), $intended),
         ])->response();
     }

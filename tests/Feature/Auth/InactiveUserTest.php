@@ -16,7 +16,8 @@ class InactiveUserTest extends TestCase
 
         $this->actingAs($user)->get('/dashboard/profil')
             ->assertRedirect('/dashboard/masuk')
-            ->assertSessionHas('status', 'Akun Anda sudah dinonaktifkan. Hubungi pemilik peternakan.');
+            ->assertSessionHas('status', 'Akun Anda sudah dinonaktifkan. Hubungi pemilik peternakan.')
+            ->assertSessionHas('status_tone', 'warn');
 
         $this->assertGuest();
     }

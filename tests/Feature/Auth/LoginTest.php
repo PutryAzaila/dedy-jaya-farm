@@ -69,6 +69,15 @@ class LoginTest extends TestCase
         $this->assertNotNull($user->fresh()->last_login_at);
     }
 
+    public function test_welcome_message_is_flashed_for_the_next_page_toast(): void
+    {
+        $user = $this->makeUser();
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => self::PASSWORD])
+            ->assertOk()
+            ->assertSessionHas('status', 'Selamat datang, '.$user->name.'!');
+    }
+
     public function test_email_is_matched_case_insensitively_and_trimmed(): void
     {
         $user = $this->makeUser();

@@ -51,7 +51,7 @@
             </a>
         </div>
     </main>
-    <x-toast-container :flash="session('status') ? ['message' => session('status'), 'tone' => 'success'] : null" />
+    <x-toast-container :flash="session('status') ? ['message' => session('status'), 'tone' => session('status_tone', 'success')] : null" />
     @stack('scripts')
 </body>
 </html>
