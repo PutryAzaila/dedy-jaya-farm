@@ -1,146 +1,205 @@
-@extends('layouts.app')
-
-@section('title', 'Peternakan Sapi Banyumas')
+{{--
+    Public home page. Data: $home (settings), $featured (card arrays), $stats (array|null), $whatsappUrl, $seo.
+--}}
+@extends('layouts.public', ['page' => 'public/home', 'seo' => $seo])
 
 @section('content')
-    @if ($showHomeHero)
-        <section class="home-hero">
-            <div class="hero-landscape" data-parallax style="background-image: url('{{ asset('images/cattle/pasture-01.svg') }}')"></div>
-            <div class="hero-grain" aria-hidden="true"></div>
-            <div class="hero-glass" data-reveal>
-                <p class="eyebrow">{{ $heroEyebrow }}</p>
-                <h1>{{ $heroTitle }}</h1>
-                <p class="hero-description">{{ $heroDescription }}</p>
-                <div class="hero-actions">
-                    <a class="button button-light" href="{{ route('catalog') }}">Jelajahi sapi <span aria-hidden="true">↗</span></a>
-                    <a class="hero-secondary-link" href="{{ route('goats.index') }}">Kambing kurban <span aria-hidden="true">↗</span></a>
+    @php
+        $farmName = $home['farm_name'];
+        $steps = [
+            ['icon' => 'search', 'title' => 'Pilih ternak', 'text' => 'Lihat foto, berat, umur, dan harga di katalog. Semua data diperbarui dari kandang.'],
+            ['icon' => 'whatsapp', 'title' => 'Tanya lewat WhatsApp', 'text' => 'Tekan tombol WhatsApp di halaman ternak. Pesan sudah terisi otomatis, tinggal kirim.'],
+            ['icon' => 'map-pin', 'title' => 'Lihat langsung', 'text' => 'Silakan datang ke kandang. Pindai QR di kandang untuk melihat riwayat ternaknya.'],
+            ['icon' => 'check-circle', 'title' => 'Booking & bayar', 'text' => 'Ternak bisa dipesan dulu dengan uang muka. Pelunasan dan pengantaran diatur bersama.'],
+        ];
+    @endphp
+
+    @if ($home['home_show_hero'])
+        <section class="relative overflow-hidden bg-brand-900 text-white" aria-labelledby="judul-beranda">
+            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(231_165_74/0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgb(95_154_119/0.35),transparent_50%)]" aria-hidden="true"></div>
+            <div class="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+                <div class="flex flex-col gap-5 motion-safe:animate-fade-up">
+                    @if ($home['hero_eyebrow'])
+                        <p class="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-accent-200 ring-1 ring-white/15">
+                            <x-icon name="leaf" class="size-4" />{{ $home['hero_eyebrow'] }}
+                        </p>
+                    @endif
+                    <h1 id="judul-beranda" class="text-4xl leading-tight font-extrabold text-balance sm:text-5xl">{{ $home['hero_title'] }}</h1>
+                    @if ($home['hero_description'])
+                        <p class="max-w-xl text-lg text-white/85 sm:text-xl">{{ $home['hero_description'] }}</p>
+                    @endif
+
+                    <form id="hero-search" action="{{ url('/cari') }}" method="get" role="search" class="mt-2 flex max-w-xl flex-col gap-3 sm:flex-row">
+                        <label for="hero-search-q" class="sr-only">Cari ternak</label>
+                        <div class="relative flex-1">
+                            <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-ink-soft" />
+                            <input id="hero-search-q" name="q" type="search" autocomplete="off" enterkeyhint="search"
+                                placeholder="Contoh: sapi limosin 25 juta"
+                                class="focus-ring h-14 w-full rounded-control border-0 bg-white pr-4 pl-13 text-lg text-ink shadow-lift placeholder:text-ink-soft">
+                        </div>
+                        <x-button type="submit" variant="accent" size="lg" icon="search">Cari</x-button>
+                    </form>
+
+                    <div class="flex flex-wrap gap-2" aria-label="Pintasan katalog">
+                        <a href="{{ url('/sapi') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
+                            <x-icon name="cow" class="size-5" />Sapi
+                        </a>
+                        <a href="{{ url('/kambing') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
+                            <x-icon name="goat" class="size-5" />Kambing
+                        </a>
+                        <a href="{{ url('/katalog?qurban=1') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
+                            <x-icon name="star" class="size-5" />Siap qurban
+                        </a>
+                    </div>
+                </div>
+
+                <div class="relative hidden lg:block" aria-hidden="true">
+                    <div class="absolute inset-6 rounded-[3rem] bg-cream-100/10 blur-2xl"></div>
+                    <div class="relative grid grid-cols-2 gap-4">
+                        <div class="rounded-sheet bg-cream-100 p-6 shadow-lift motion-safe:animate-fade-up [animation-delay:120ms]"><x-illustration name="cow" class="w-full" /></div>
+                        <div class="mt-12 rounded-sheet bg-accent-100 p-6 shadow-lift motion-safe:animate-fade-up [animation-delay:240ms]"><x-illustration name="goat" class="w-full" /></div>
+                    </div>
                 </div>
             </div>
-            <div class="hero-caption"><span>01 — 03</span><span>TERNAK TERPILIH · BANYUMAS</span></div>
-            <div class="hero-orbit" aria-hidden="true"><span>FARM · FAMILY · FUTURE</span><i>✳</i><span>TRACEABILITY SINCE 2026</span></div>
         </section>
+    @else
+        <h1 class="sr-only">{{ $farmName }}</h1>
     @endif
 
-    <section class="home-smart-search" aria-labelledby="home-smart-search-title">
-        <div class="home-smart-search-copy">
-            <p class="eyebrow eyebrow-green">PENCARIAN TERNAK</p>
-            <h2 id="home-smart-search-title">Temukan sapi atau kambing sesuai anggaran.</h2>
-            <p>Cari nama, ras, atau harga. Contoh: “sapi 25 sampai 30jt” atau “kambing 2,5 sampai 3jt”.</p>
-        </div>
-        <form class="home-smart-search-form" role="search" method="GET" action="{{ route('livestock.search') }}">
-            <label class="sr-only" for="home-livestock-search">Cari sapi atau kambing berdasarkan harga, nama, atau ras</label>
-            <input id="home-livestock-search" type="search" name="q" placeholder="Contoh: sapi 25 sampai 30jt" autocomplete="off">
-            <button class="button button-dark" type="submit">Cari ternak <span aria-hidden="true">↗</span></button>
-        </form>
-    </section>
-
-    @if ($showHomeTraceability)
-        <section class="traceability-strip" data-reveal aria-label="Ringkasan ternak tersedia">
-            <div class="traceability-count"><strong>{{ number_format($availableCount) }}</strong><span>EKOR TERSEDIA</span></div>
-            <div class="traceability-divider" aria-hidden="true"></div>
-            <div class="traceability-copy"><span>SETIAP TERNAK PUNYA CERITA</span><p>Satu identitas. Catatan yang jelas. Dirawat dengan perhatian. <strong>{{ number_format($availableGoatCount) }} kambing kurban tersedia.</strong></p></div>
-            <a href="{{ route('catalog') }}">Lihat katalog <span aria-hidden="true">↗</span></a>
-        </section>
-    @endif
-
-    @if ($showHomeFeatured)
-        <section class="featured-section" id="pilihan">
-        <div class="section-heading" data-reveal>
-            <div><p class="eyebrow eyebrow-green">KATALOG PILIHAN</p><h2>Kenali sebelum memilih.</h2><p class="section-description">Lihat profil, bobot, dan perjalanan setiap individu ternak.</p></div>
-            <a class="button button-outline" href="{{ route('catalog') }}">Semua sapi <span aria-hidden="true">↗</span></a>
-        </div>
-        @if ($featuredCows->isNotEmpty())
-            <div class="featured-cow-rail" role="region" aria-label="Katalog pilihan sapi">
-              <div class="featured-cow-track">
-                @foreach ($featuredCows as $cow)
-                    <article class="cow-card" data-reveal>
-                        <a class="cow-card-image" href="{{ route('cows.show', $cow->currentTag?->slug ?? $cow->slug) }}">
-                            @if ($cow->photo_url)<img src="{{ $cow->photo_url }}" alt="Foto {{ $cow->display_name }}" loading="lazy">@else<span class="image-placeholder" aria-hidden="true">✳</span>@endif
-                            <span class="status-pill status-available">Tersedia</span>
-                            <span class="card-image-tag">{{ $cow->tag_number }}</span>
-                        </a>
-                        <div class="cow-card-body">
-                            <div class="cow-card-meta"><span>{{ $cow->breed }}</span><span>{{ ucfirst($cow->gender) }}</span></div>
-                            <h3><a href="{{ route('cows.show', $cow->currentTag?->slug ?? $cow->slug) }}">{{ $cow->display_name }}</a></h3>
-                            <div class="cow-card-stats"><span>Bobot terkini <strong>{{ $cow->current_weight ? number_format((float) $cow->current_weight, 0, ',', '.') : '—' }} kg</strong></span></div>
-                            <strong class="price cow-price-range">{{ $cow->price_range_label }}</strong>
-                            <a class="button button-negotiate" href="https://wa.me/6289525378346?text={{ rawurlencode('Halo, saya ingin info lebih lanjut tentang '.$cow->display_name.' ('.$cow->tag_number.'). Profil sapi: '.\App\Support\CowPublicUrl::for($cow)) }}" target="_blank" rel="noopener noreferrer">NEGO VIA WHATSAPP <span aria-hidden="true">↗</span></a>
-                        </div>
-                    </article>
+    @if ($stats !== null)
+        <section aria-label="Data peternakan" class="container-page -mt-px pt-8 sm:pt-10">
+            <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" x-reveal.stagger>
+                @foreach ([
+                    ['key' => 'available', 'label' => 'Ternak siap dibeli', 'icon' => 'check-circle', 'hint' => $stats['cows'].' sapi · '.$stats['goats'].' kambing'],
+                    ['key' => 'weight_records', 'label' => 'Catatan timbang', 'icon' => 'scale', 'hint' => 'Berat dicatat rutin'],
+                    ['key' => 'health_records', 'label' => 'Catatan kesehatan', 'icon' => 'heart-pulse', 'hint' => 'Vaksin, obat, perawatan'],
+                    ['key' => 'sold', 'label' => 'Sudah sampai ke pembeli', 'icon' => 'tag', 'hint' => 'Lihat galeri terjual'],
+                ] as $tile)
+                    <div class="surface flex flex-col gap-1 p-4 sm:p-5" data-stat="{{ $tile['key'] }}" data-value="{{ $stats[$tile['key']] }}">
+                        <dt class="flex items-center gap-2 text-sm font-semibold text-ink-muted">
+                            <x-icon :name="$tile['icon']" class="size-5 text-brand-600" />{{ $tile['label'] }}
+                        </dt>
+                        <dd class="nums text-3xl font-extrabold text-brand-900 sm:text-4xl"
+                            x-data="countUp({ to: {{ (int) $stats[$tile['key']] }} })" x-intersect.once="start()" x-text="text">{{ number_format($stats[$tile['key']], 0, ',', '.') }}</dd>
+                        <dd class="text-sm text-ink-soft">{{ $tile['hint'] }}</dd>
+                    </div>
                 @endforeach
-              </div>
+            </dl>
+        </section>
+    @endif
+
+    @if ($home['home_show_featured'])
+        <section class="container-page pt-14 sm:pt-20" aria-labelledby="judul-pilihan">
+            <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Siap dibawa pulang</p>
+                    <h2 id="judul-pilihan" class="text-2xl font-extrabold text-brand-900 sm:text-3xl">Ternak pilihan</h2>
+                </div>
+                <x-button href="{{ url('/katalog') }}" variant="outline" icon-right="arrow-right">Lihat semua ternak</x-button>
             </div>
-        @else
-            <div class="empty-state"><h3>Belum ada sapi pilihan</h3><p>Pilih sapi yang ingin ditampilkan di beranda melalui Pengaturan admin.</p></div>
-        @endif
-        <div class="section-heading goat-featured-heading" data-reveal>
-            <div><p class="eyebrow eyebrow-green">KAMBING KURBAN</p><h2>Pilihan kambing kurban.</h2><p class="section-description">Profil, bobot, dan catatan perawatan setiap kambing tersedia secara transparan.</p></div>
-            <a class="button button-outline" href="{{ route('goats.index') }}">Semua kambing <span aria-hidden="true">↗</span></a>
-        </div>
-        @if ($featuredGoats->isNotEmpty())
-            <div class="featured-cow-rail" role="region" aria-label="Katalog pilihan kambing">
-                <div class="featured-cow-track">
-                    @foreach ($featuredGoats as $goat)
-                        <article class="cow-card" data-reveal>
-                            <a class="cow-card-image" href="{{ route('goats.show', $goat->slug) }}">
-                                @if ($goat->photo_url)<img src="{{ $goat->photo_url }}" alt="Foto {{ $goat->display_name }}" loading="lazy">@else<span class="image-placeholder" aria-hidden="true">✳</span>@endif
-                                <span class="status-pill status-available">Tersedia</span>
-                                <span class="card-image-tag">{{ $goat->tag_number }}</span>
-                            </a>
-                            <div class="cow-card-body">
-                                <div class="cow-card-meta"><span>{{ $goat->breed }}</span><span>{{ ucfirst($goat->gender) }}</span></div>
-                                <h3><a href="{{ route('goats.show', $goat->slug) }}">{{ $goat->display_name }}</a></h3>
-                                <div class="cow-card-stats"><span>Bobot terkini <strong>{{ $goat->current_weight ? number_format((float) $goat->current_weight, 1, ',', '.') : '—' }} kg</strong></span></div>
-                                <strong class="price cow-price-range">{{ $goat->price_range_label }}</strong>
-                                <a class="button button-negotiate" href="https://wa.me/6289525378346?text={{ rawurlencode('Halo, saya ingin info lebih lanjut tentang '.$goat->display_name.' ('.$goat->tag_number.'). Profil kambing: '.\App\Support\GoatPublicUrl::for($goat)) }}" target="_blank" rel="noopener noreferrer">NEGO VIA WHATSAPP <span aria-hidden="true">↗</span></a>
-                            </div>
-                        </article>
+
+            @if (count($featured))
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" x-reveal.stagger>
+                    @foreach ($featured as $card)
+                        <x-animal-card :animal="$card" :priority="$loop->first && ! $home['home_show_hero']" />
                     @endforeach
                 </div>
-            </div>
-        @else
-            <div class="empty-state"><h3>Belum ada kambing pilihan</h3><p>Pilih kambing yang ingin ditampilkan melalui Pengaturan admin.</p><a class="button button-outline" href="{{ route('goats.index') }}">Lihat katalog kambing</a></div>
-        @endif
+            @else
+                <x-card>
+                    <x-empty-state title="Belum ada ternak yang tersedia" illustration="barn">
+                        Ternak baru sedang kami siapkan. Tanyakan stok terbaru lewat WhatsApp, kami bantu carikan.
+                        @if ($whatsappUrl)
+                            <x-slot:actions>
+                                <x-button variant="whatsapp" icon="whatsapp" :href="$whatsappUrl" target="_blank" rel="noopener">Tanya stok via WhatsApp</x-button>
+                            </x-slot:actions>
+                        @endif
+                    </x-empty-state>
+                </x-card>
+            @endif
         </section>
     @endif
 
-    @if ($showHomeCareStory)
-        <section class="care-story" data-reveal>
-            <div class="care-photo">
-                <img src="{{ asset('images/cattle/pasture-03.svg') }}" alt="Ilustrasi suasana peternakan sapi di Banyumas" loading="lazy">
-                <span class="care-photo-note">CATATAN PEMELIHARAAN · DEDY JAYA FARM</span>
-            </div>
-            <div class="care-story-copy">
-                <p class="eyebrow eyebrow-green">DIRAWAT DENGAN KONSISTEN</p>
-                <h2>Perjalanan setiap sapi, tercatat.</h2>
-                <p>Identitas digital membantu kami menghubungkan setiap ternak dengan catatan pertumbuhan, penimbangan, dan perawatan kesehatannya.</p>
-                <div class="care-points">
-                    <div><span>01</span><strong>Riwayat bobot</strong><small>Perubahan berat badan dari waktu ke waktu.</small></div>
-                    <div><span>02</span><strong>Catatan kesehatan</strong><small>Vaksinasi, perawatan, dan pengobatan.</small></div>
-                    <div><span>03</span><strong>Informasi transparan</strong><small>Profil ternak terbuka lewat pemindaian QR.</small></div>
+    <section id="cara-membeli" class="container-page scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="judul-cara">
+        <div class="mb-6 max-w-2xl">
+            <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Mudah dan jelas</p>
+            <h2 id="judul-cara" class="text-2xl font-extrabold text-brand-900 sm:text-3xl">Cara membeli</h2>
+        </div>
+        <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
+            @foreach ($steps as $step)
+                <li class="surface relative flex flex-col gap-3 p-5">
+                    <span class="flex items-center gap-3">
+                        <span class="grid size-11 place-items-center rounded-full bg-brand-800 text-lg font-extrabold text-white" aria-hidden="true">{{ $loop->iteration }}</span>
+                        <x-icon :name="$step['icon']" class="size-6 text-accent-600" />
+                    </span>
+                    <h3 class="text-lg font-bold text-brand-900"><span class="sr-only">Langkah {{ $loop->iteration }}: </span>{{ $step['title'] }}</h3>
+                    <p class="text-ink-muted">{{ $step['text'] }}</p>
+                </li>
+            @endforeach
+        </ol>
+    </section>
+
+    @if ($home['home_show_care_story'])
+        <section id="cerita-perawatan" class="container-page scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="judul-perawatan">
+            <div class="grid gap-8 overflow-hidden rounded-sheet bg-cream-200/70 p-6 sm:p-10 lg:grid-cols-2 lg:items-center" x-reveal>
+                <div class="flex flex-col gap-4">
+                    <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Cara kami merawat</p>
+                    <h2 id="judul-perawatan" class="text-2xl font-extrabold text-brand-900 sm:text-3xl">{{ $home['about_title'] ?: 'Dirawat setiap hari, dicatat dengan jujur' }}</h2>
+                    <p class="text-lg text-ink-muted">{{ $home['about_description'] ?: 'Setiap sapi dan kambing kami beri pakan hijauan segar, kandang yang bersih, dan pemeriksaan rutin. Semua kegiatan itu kami catat, jadi Anda bisa melihat sendiri perkembangan ternak sebelum membeli.' }}</p>
+                    <ul class="flex flex-col gap-3">
+                        @foreach ([
+                            ['scale', 'Ditimbang rutin, perkembangan berat bisa dilihat dalam grafik.'],
+                            ['syringe', 'Vaksin dan obat cacing terjadwal, riwayatnya terbuka.'],
+                            ['leaf', 'Pakan hijauan segar dan konsentrat setiap hari.'],
+                        ] as [$icon, $text])
+                            <li class="flex items-start gap-3">
+                                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-card"><x-icon :name="$icon" class="size-5" /></span>
+                                <span class="pt-2 text-ink">{{ $text }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <div class="surface flex flex-col gap-4 p-6" aria-labelledby="judul-qr">
+                    <div class="flex items-center gap-3">
+                        <span class="grid size-12 place-items-center rounded-2xl bg-brand-800 text-white"><x-icon name="qr" class="size-7" /></span>
+                        <h3 id="judul-qr" class="text-xl font-bold text-brand-900">Ada QR di setiap kandang</h3>
+                    </div>
+                    <p class="text-ink-muted">Saat berkunjung, arahkan kamera HP ke kode QR yang tergantung di kandang. Halaman ternak itu langsung terbuka: foto, berat, umur, dan riwayat kesehatannya.</p>
+                    <ol class="flex flex-col gap-2 text-ink">
+                        <li class="flex gap-2"><span class="font-bold text-accent-700">1.</span> Buka kamera HP.</li>
+                        <li class="flex gap-2"><span class="font-bold text-accent-700">2.</span> Arahkan ke kode QR di kandang.</li>
+                        <li class="flex gap-2"><span class="font-bold text-accent-700">3.</span> Tekan tautan yang muncul.</li>
+                    </ol>
                 </div>
             </div>
         </section>
     @endif
 
-    @if ($showHomeContact)
-        <section class="contact-panel" id="kontak" data-reveal>
-            <div class="contact-heading">
-                <p class="eyebrow">MARI BERKUNJUNG</p>
-                <h2>Terbuka untuk<br><em>berbincang.</em></h2>
-                <p>Kunjungi peternakan atau hubungi kami untuk informasi sapi yang tersedia.</p>
-                @if ($whatsapp)
-                    <a class="button button-light" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">Hubungi via WhatsApp <span aria-hidden="true">↗</span></a>
-                @endif
+    @if ($home['home_show_contact'])
+        <section id="hubungi" class="container-page scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="judul-kontak">
+            <div class="grid gap-6 rounded-sheet bg-brand-800 p-6 text-white sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center" x-reveal>
+                <div class="flex flex-col gap-3">
+                    <h2 id="judul-kontak" class="text-2xl font-extrabold sm:text-3xl">Mau lihat langsung atau tanya harga?</h2>
+                    <p class="text-lg text-white/85">Kirim pesan WhatsApp, kami balas secepatnya. Anda juga boleh datang ke kandang.</p>
+                    <dl class="mt-2 flex flex-col gap-3 text-white/90">
+                        @if ($home['address'])
+                            <div class="flex gap-3"><dt><x-icon name="map-pin" class="size-6 text-accent-300" /><span class="sr-only">Alamat</span></dt><dd>{{ $home['address'] }}</dd></div>
+                        @endif
+                        @if ($home['opening_hours'])
+                            <div class="flex gap-3"><dt><x-icon name="clock" class="size-6 text-accent-300" /><span class="sr-only">Jam kunjung</span></dt><dd>{{ $home['opening_hours'] }}</dd></div>
+                        @endif
+                    </dl>
+                </div>
+                <div class="flex flex-col gap-3">
+                    @if ($whatsappUrl)
+                        <x-button variant="whatsapp" size="lg" icon="whatsapp" block :href="$whatsappUrl" target="_blank" rel="noopener">Chat WhatsApp sekarang</x-button>
+                    @endif
+                    @if ($home['google_maps_url'])
+                        <x-button variant="secondary" size="lg" icon="map-pin" block :href="$home['google_maps_url']" target="_blank" rel="noopener">Buka petunjuk jalan</x-button>
+                    @endif
+                    <x-button variant="ghost" size="lg" icon="grid" block href="{{ url('/katalog') }}" class="text-white hover:bg-white/10">Lihat semua ternak</x-button>
+                </div>
             </div>
-            <div class="contact-details">
-                <div><span>ALAMAT</span><p>{{ $address }}</p><a class="contact-map-link" href="{{ $googleMapsUrl }}" target="_blank" rel="noopener noreferrer">Buka di Google Maps <span aria-hidden="true">↗</span></a></div>
-                @if ($contactPhone)<div><span>TELEPON</span><p><a href="tel:{{ $contactPhone }}">{{ $contactPhone }}</a></p></div>@endif
-                @if ($contactEmail)<div><span>EMAIL</span><p><a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a></p></div>@endif
-                @if ($openingHours)<div><span>JAM KUNJUNGAN</span><p>{{ $openingHours }}</p></div>@endif
-                @if ($instagramUrl)<div><span>INSTAGRAM</span><p><a href="{{ $instagramUrl }}" target="_blank" rel="noopener noreferrer">@dedyjayafarm ↗</a></p></div>@endif
-            </div>
-            <div class="contact-ornament" aria-hidden="true">✳</div>
         </section>
     @endif
 @endsection

@@ -1,0 +1,364 @@
+<?php
+
+namespace App\Services\Seo;
+
+use App\Data\CatalogFilters;
+use App\Data\SeoData;
+use App\Enums\AnimalStatus;
+use App\Enums\Species;
+use App\Models\Animal;
+use App\Services\Public\PhotoPresenter;
+use App\Services\SettingsService;
+use App\Support\WhatsappNumber;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+/**
+ * Builds SeoData (title, description, canonical, robots, Open Graph, JSON-LD) for every
+ * public page. Site-wide JSON-LD (LocalBusiness + WebSite SearchAction) is added to all.
+ */
+class SeoService
+{
+    public function __construct(
+        private readonly SettingsService $settings,
+        private readonly PhotoPresenter $photos,
+    ) {}
+
+    public function farmName(): string
+    {
+        return $this->settings->farmName();
+    }
+
+    public function title(string $page): string
+    {
+        return $page.' - '.$this->farmName();
+    }
+
+    public function home(): SeoData
+    {
+        $settings = $this->settings->all();
+        $tagline = $settings['farm_tagline'] ?: 'Peternakan sapi & kambing';
+
+        return new SeoData(
+            title: $this->farmName().' - '.$tagline,
+            description: $settings['hero_description'] ?: $tagline,
+            canonical: url('/'),
+            robots: 'index, follow',
+            image: $this->defaultImage(),
+            siteName: $this->farmName(),
+            jsonLd: $this->sitewide(),
+        );
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, Animal>  $page
+     */
+    public function catalog(?Species $species, LengthAwarePaginator $page, CatalogFilters $filters): SeoData
+    {
+        $path = $species === null ? '/katalog' : '/'.$species->urlPrefix();
+        $heading = $species === null ? 'Katalog sapi & kambing' : $species->label().' dijual';
+        $what = $species === null ? 'sapi dan kambing' : strtolower($species->label());
+        $base = url($path);
+        $current = $page->currentPage();
+        $filtered = $filters->isFiltered() || ($species === null && $filters->species !== null);
+
+        $crumbs = [['label' => 'Beranda', 'url' => url('/')], ['label' => $species?->label() ?? 'Katalog', 'url' => $base]];
+
+        return new SeoData(
+            title: $this->title($heading.($current > 1 ? ' - Halaman '.$current : '')),
+            description: sprintf(
+                'Lihat %d %s siap jual di %s lengkap dengan foto, berat terbaru, umur, riwayat kesehatan, dan harga. Pesan mudah lewat WhatsApp.',
+                $page->total(),
+                $what,
+                $this->farmName(),
+            ),
+            canonical: $current > 1 && ! $filtered ? $base.'?page='.$current : $base,
+            robots: $filtered || $current > max(1, $page->lastPage()) ? 'noindex, follow' : 'index, follow',
+            image: $this->defaultImage(),
+            siteName: $this->farmName(),
+            jsonLd: [
+                ...$this->sitewide(),
+                $this->collectionPage($heading, $base, $page),
+                $this->breadcrumbList($crumbs),
+            ],
+            prev: ! $filtered && $current > 1 ? ($current === 2 ? $base : $base.'?page='.($current - 1)) : null,
+            next: ! $filtered && $page->hasMorePages() ? $base.'?page='.($current + 1) : null,
+        );
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, Animal>  $page
+     */
+    public function sold(LengthAwarePaginator $page): SeoData
+    {
+        $base = url('/terjual');
+
+        return new SeoData(
+            title: $this->title('Ternak yang sudah terjual'),
+            description: 'Galeri sapi dan kambing dari '.$this->farmName().' yang sudah sampai ke pembeli. Riwayat timbang dan kesehatannya tetap bisa dilihat.',
+            canonical: $base,
+            robots: $page->currentPage() > 1 ? 'noindex, follow' : 'index, follow',
+            image: $this->defaultImage(),
+            siteName: $this->farmName(),
+            jsonLd: [
+                ...$this->sitewide(),
+                $this->collectionPage('Ternak yang sudah terjual', $base, $page),
+                $this->breadcrumbList([['label' => 'Beranda', 'url' => url('/')], ['label' => 'Sudah terjual', 'url' => $base]]),
+            ],
+        );
+    }
+
+    public function animal(Animal $animal): SeoData
+    {
+        $name = $animal->display_name;
+        $breed = $animal->breed?->name;
+        $speciesLabel = $animal->species->label();
+        $weight = $animal->current_weight_kg;
+        $priceMin = $animal->price_min ?? $animal->price_max;
+
+        $titleParts = array_filter([
+            $name,
+            trim($speciesLabel.' '.($breed ?? '').' '.strtolower($animal->gender->label())),
+            $weight !== null ? $this->kg($weight) : null,
+        ]);
+
+        $images = array_map(fn ($photo): array => $this->photos->og($photo, $name), $this->photos->ready($animal->photos));
+        $image = $this->photos->isReady($animal->coverPhoto) ? $this->photos->og($animal->coverPhoto, $name) : ($images[0] ?? $this->defaultImage());
+
+        return new SeoData(
+            title: $this->title(implode(' · ', $titleParts)),
+            description: $this->animalDescription($animal),
+            canonical: $animal->public_url,
+            robots: 'index, follow',
+            image: $image,
+            type: 'product',
+            siteName: $this->farmName(),
+            og: array_filter([
+                'product:price:amount' => $priceMin,
+                'product:price:currency' => $priceMin !== null ? 'IDR' : null,
+                'product:availability' => match ($animal->status) {
+                    AnimalStatus::Available => 'in stock',
+                    AnimalStatus::Booked => 'pending',
+                    default => 'out of stock',
+                },
+                'product:category' => $speciesLabel,
+            ], fn (mixed $value): bool => $value !== null),
+            jsonLd: [
+                ...$this->sitewide(),
+                $this->product($animal, $images),
+                $this->breadcrumbList([
+                    ['label' => 'Beranda', 'url' => url('/')],
+                    ['label' => $speciesLabel, 'url' => url('/'.$animal->species->urlPrefix())],
+                    ['label' => $name, 'url' => $animal->public_url],
+                ]),
+            ],
+        );
+    }
+
+    public function animalDescription(Animal $animal): string
+    {
+        $facts = array_filter([
+            trim($animal->species->label().' '.($animal->breed?->name ?? '').' '.strtolower($animal->gender->label())),
+            $animal->age_label ? 'umur '.strtolower($animal->age_label) : null,
+            $animal->current_weight_kg !== null ? 'berat '.$this->kg($animal->current_weight_kg) : null,
+        ]);
+
+        $status = match ($animal->status) {
+            AnimalStatus::Available => 'Harga '.$animal->price_range_label.'.',
+            AnimalStatus::Booked => 'Sudah dipesan.',
+            default => 'Sudah terjual.',
+        };
+
+        return sprintf(
+            '%s (%s): %s. %s Lihat foto, riwayat timbang, dan kesehatannya di %s.',
+            $animal->display_name,
+            $animal->tag_number,
+            implode(', ', $facts),
+            $status,
+            $this->farmName(),
+        );
+    }
+
+    /**
+     * LocalBusiness + WebSite (with SearchAction) for every public page.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function sitewide(): array
+    {
+        return [$this->organization(), $this->website()];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function organization(): array
+    {
+        $settings = $this->settings->all();
+        $whatsapp = $settings['whatsapp'] ? WhatsappNumber::normalize((string) $settings['whatsapp']) : null;
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'LocalBusiness',
+            '@id' => $this->organizationId(),
+            'name' => $this->farmName(),
+            'description' => $settings['farm_tagline'] ?: null,
+            'url' => url('/'),
+            'logo' => url('/icons/icon-512.png'),
+            'image' => url('/icons/icon-512.png'),
+            'telephone' => $settings['contact_phone'] ?: ($whatsapp ? '+'.$whatsapp : null),
+            'email' => $settings['contact_email'] ?: null,
+            'address' => $settings['address'] ? [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $settings['address'],
+                'addressCountry' => 'ID',
+            ] : null,
+            'hasMap' => $settings['google_maps_url'] ?: null,
+            'sameAs' => array_values(array_filter([
+                $settings['instagram_url'] ?: null,
+                $whatsapp ? WhatsappNumber::link($whatsapp) : null,
+            ])) ?: null,
+        ], fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function website(): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            '@id' => url('/').'#website',
+            'url' => url('/'),
+            'name' => $this->farmName(),
+            'inLanguage' => 'id-ID',
+            'publisher' => ['@id' => $this->organizationId()],
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => ['@type' => 'EntryPoint', 'urlTemplate' => url('/cari').'?q={search_term_string}'],
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    }
+
+    /**
+     * @param  list<array{label: string, url: ?string}>  $items
+     * @return array<string, mixed>
+     */
+    public function breadcrumbList(array $items): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(fn (array $item, int $index): array => array_filter([
+                '@type' => 'ListItem',
+                'position' => $index + 1,
+                'name' => $item['label'],
+                'item' => $item['url'] ?? null,
+            ]), $items, array_keys($items)),
+        ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $images
+     * @return array<string, mixed>
+     */
+    public function product(Animal $animal, array $images): array
+    {
+        $price = $animal->price_min ?? $animal->price_max;
+        $offer = null;
+
+        if ($price !== null) {
+            $offer = [
+                '@type' => 'Offer',
+                'url' => $animal->public_url,
+                'priceCurrency' => 'IDR',
+                'price' => $price,
+                'availability' => match ($animal->status) {
+                    AnimalStatus::Available => 'https://schema.org/InStock',
+                    AnimalStatus::Booked => 'https://schema.org/LimitedAvailability',
+                    default => 'https://schema.org/SoldOut',
+                },
+                'seller' => ['@id' => $this->organizationId()],
+            ];
+
+            if ($animal->price_min !== null && $animal->price_max !== null && $animal->price_min !== $animal->price_max) {
+                $offer['priceSpecification'] = [
+                    '@type' => 'PriceSpecification',
+                    'priceCurrency' => 'IDR',
+                    'minPrice' => $animal->price_min,
+                    'maxPrice' => $animal->price_max,
+                ];
+            }
+        }
+
+        $properties = array_values(array_filter([
+            $animal->breed ? ['@type' => 'PropertyValue', 'name' => 'Ras', 'value' => $animal->breed->name] : null,
+            ['@type' => 'PropertyValue', 'name' => 'Jenis kelamin', 'value' => $animal->gender->label()],
+            $animal->age_label ? ['@type' => 'PropertyValue', 'name' => 'Umur', 'value' => $animal->age_label] : null,
+            $animal->current_weight_kg !== null
+                ? ['@type' => 'PropertyValue', 'name' => 'Berat terbaru', 'value' => $animal->current_weight_kg, 'unitCode' => 'KGM', 'unitText' => 'kg']
+                : null,
+        ]));
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            '@id' => $animal->public_url.'#product',
+            'name' => $animal->display_name,
+            'description' => $animal->description ?: $this->animalDescription($animal),
+            'sku' => $animal->tag_number,
+            'category' => $animal->species->label(),
+            'url' => $animal->public_url,
+            'image' => array_values(array_unique(array_column($images, 'url'))) ?: null,
+            'brand' => ['@type' => 'Brand', 'name' => $this->farmName()],
+            'additionalProperty' => $properties,
+            'offers' => $offer,
+        ], fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, Animal>  $page
+     * @return array<string, mixed>
+     */
+    private function collectionPage(string $name, string $url, LengthAwarePaginator $page): array
+    {
+        $offset = ($page->currentPage() - 1) * $page->perPage();
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $name,
+            'url' => $url,
+            'isPartOf' => ['@id' => url('/').'#website'],
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'numberOfItems' => $page->total(),
+                'itemListElement' => collect($page->items())->values()->map(fn (Animal $animal, int $index): array => [
+                    '@type' => 'ListItem',
+                    'position' => $offset + $index + 1,
+                    'url' => $animal->public_url,
+                    'name' => $animal->display_name,
+                ])->all(),
+            ],
+        ];
+    }
+
+    /**
+     * @return array{url: string, width: int, height: int, alt: string}
+     */
+    private function defaultImage(): array
+    {
+        return ['url' => url('/icons/icon-512.png'), 'width' => 512, 'height' => 512, 'alt' => $this->farmName()];
+    }
+
+    private function organizationId(): string
+    {
+        return url('/').'#organization';
+    }
+
+    private function kg(float $value): string
+    {
+        return rtrim(rtrim(number_format($value, 1, ',', '.'), '0'), ',').' kg';
+    }
+}

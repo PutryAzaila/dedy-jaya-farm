@@ -1,0 +1,34 @@
+<?php
+
+namespace Tests\Feature\Public;
+
+use App\Models\Animal;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SoldGalleryPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_sold_gallery_lists_published_sold_animals_only(): void
+    {
+        Animal::factory()->cow()->sold()->create(['name' => 'Laku']);
+        Animal::factory()->cow()->create(['name' => 'MasihTersedia']);
+        Animal::factory()->cow()->sold()->unpublished()->create(['name' => 'TidakTerbit']);
+
+        $this->get('/terjual')
+            ->assertOk()
+            ->assertViewIs('public.sold')
+            ->assertSee('Laku')
+            ->assertSee('Sudah terjual')
+            ->assertDontSee('MasihTersedia')
+            ->assertDontSee('TidakTerbit')
+            ->assertSee('data-page="public/sold"', false)
+            ->assertSee('"@type":"CollectionPage"', false);
+    }
+
+    public function test_empty_sold_gallery_has_friendly_message(): void
+    {
+        $this->get('/terjual')->assertOk()->assertSee('Belum ada ternak yang terjual');
+    }
+}
