@@ -248,6 +248,60 @@
     input[type='number'] {
         appearance: textfield;
     }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type='search']::-webkit-search-cancel-button,
+    input[type='search']::-webkit-search-decoration {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    /*
+     * Custom scrollbars everywhere (page, sheets, modals, tables, listboxes).
+     * Standard properties for Firefox / Chromium 121+, ::-webkit-scrollbar for Safari and older Chromium.
+     */
+    html {
+        scrollbar-color: var(--color-brand-300) var(--color-cream-200);
+        scrollbar-gutter: stable;
+    }
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-brand-300) transparent;
+    }
+    *:hover {
+        scrollbar-color: var(--color-brand-500) transparent;
+    }
+    html:hover {
+        scrollbar-color: var(--color-brand-400) var(--color-cream-200);
+    }
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    html::-webkit-scrollbar-track {
+        background: var(--color-cream-200);
+    }
+    ::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background-color: var(--color-brand-300);
+        background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-brand-500);
+    }
+    ::-webkit-scrollbar-thumb:active {
+        background-color: var(--color-brand-700);
+    }
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
 }
 
 /* ---------- Custom utilities ---------- */
@@ -335,6 +389,43 @@
     &::-webkit-scrollbar {
         display: none;
     }
+}
+
+/**
+ * Horizontal chip / tab row: hidden scrollbar, momentum scroll, snap, and edge fades that appear only when
+ * there is more content in that direction (data-fade-start / data-fade-end are set by the x-scroll-row directive).
+ */
+@utility scroll-row {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    --fade-start: 0px;
+    --fade-end: 0px;
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent 100%);
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    & > * {
+        flex-shrink: 0;
+        scroll-snap-align: start;
+    }
+    &[data-fade-start] {
+        --fade-start: 2rem;
+    }
+    &[data-fade-end] {
+        --fade-end: 2.5rem;
+    }
+}
+
+/** Vertical scroll area with the brand scrollbar and contained overscroll (sheets, listboxes, tables). */
+@utility scroll-area {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
 }
 
 /** Tabular numbers for prices/weights. */

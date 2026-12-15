@@ -21,8 +21,8 @@
 @endphp
 
 <div x-data="tabs({ tabs: @js($keys), active: @js($active), hash: @js($hash), id: @js($id) })" {{ $attributes->class(['flex flex-col gap-5']) }}>
-    <div @class([
-        '-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0',
+    <div x-scroll-row @class([
+        'scroll-row -mx-4 px-4 sm:mx-0 sm:px-0',
         'sticky top-[var(--app-bar-height,0px)] z-20 bg-cream-100/95 py-2 backdrop-blur' => $sticky,
     ])>
         <div role="tablist" class="inline-flex min-w-full gap-1 rounded-2xl bg-cream-200/80 p-1 sm:min-w-0">

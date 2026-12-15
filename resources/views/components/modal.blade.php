@@ -82,7 +82,7 @@
                     </div>
                 @endif
 
-                <div class="flex-1 overflow-y-auto overscroll-contain px-5 py-3 sm:px-6">
+                <div class="scroll-area min-h-0 flex-1 px-5 py-3 sm:px-6">
                     {{ $slot }}
                 </div>
 

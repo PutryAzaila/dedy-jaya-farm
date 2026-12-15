@@ -49,6 +49,38 @@ export function registerComponents(Alpine) {
     });
 
     /**
+     * x-scroll-row — pair with the `scroll-row` utility. Toggles data-fade-start / data-fade-end so the edge fade
+     * only shows where more chips are hidden, and scrolls the active child (aria-current / aria-selected / aria-checked) into view.
+     */
+    Alpine.directive('scroll-row', (el, _directive, { cleanup }) => {
+        const update = () => {
+            const max = el.scrollWidth - el.clientWidth;
+            el.toggleAttribute('data-fade-start', el.scrollLeft > 4);
+            el.toggleAttribute('data-fade-end', max - el.scrollLeft > 4);
+        };
+        const revealActive = () => {
+            const active = el.querySelector('[aria-current="page"], [aria-current="true"], [aria-selected="true"], [aria-checked="true"]');
+
+            if (active && el.scrollWidth > el.clientWidth) {
+                el.scrollLeft = Math.max(0, active.offsetLeft - el.offsetLeft - 16);
+            }
+        };
+        const observer = 'ResizeObserver' in window ? new ResizeObserver(update) : null;
+
+        el.addEventListener('scroll', update, { passive: true });
+        observer?.observe(el);
+        requestAnimationFrame(() => {
+            revealActive();
+            update();
+        });
+
+        cleanup(() => {
+            el.removeEventListener('scroll', update);
+            observer?.disconnect();
+        });
+    });
+
+    /**
      * Rupiah input mask with terbilang.
      * <div x-data="rupiahInput({ value: 25000000 })"> <input x-bind="field" …> <input type="hidden" name="price" :value="raw"> <p x-text="words"></p>
      */
