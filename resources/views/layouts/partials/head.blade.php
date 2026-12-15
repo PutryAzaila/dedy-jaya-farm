@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#21462f">
 <meta name="format-detection" content="telephone=no">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+{{-- Page transitions: flag browsers without cross-document View Transitions before first paint (fallback fade, see core/transitions.js). --}}
+<script>(function(d,w){try{if(!('PageRevealEvent' in w)&&!w.matchMedia('(prefers-reduced-motion: reduce)').matches){d.documentElement.classList.add('vt-fallback')}}catch(e){}})(document,window);</script>
 
 @if (! empty($seo))
     <x-layout.seo :seo="$seo" />

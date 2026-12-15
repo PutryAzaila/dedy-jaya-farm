@@ -106,7 +106,7 @@
     <a href="#konten" class="sr-only z-[90] rounded-xl bg-brand-800 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Langsung ke isi</a>
 
     {{-- Desktop sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-brand-900/8 bg-white lg:flex [view-transition-name:app-nav]" data-print-hide>
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-brand-900/8 bg-white lg:flex [view-transition-name:app-sidebar]" data-print-hide>
         <div class="flex h-[4.5rem] items-center border-b border-line px-5">
             <x-layout.logo :name="$farmName" href="{{ url('/dashboard') }}" />
         </div>
@@ -138,7 +138,7 @@
 
     <div class="lg:pl-72">
         {{-- Mobile app bar --}}
-        <header class="safe-top sticky top-0 z-30 border-b border-brand-900/8 bg-cream-100/95 backdrop-blur-md lg:hidden" data-print-hide>
+        <header class="safe-top sticky top-0 z-30 border-b border-brand-900/8 bg-cream-100/95 backdrop-blur-md lg:hidden [view-transition-name:app-header]" data-print-hide>
             <div class="flex h-[3.75rem] items-center gap-1 px-2">
                 @if (! empty($back))
                     <a href="{{ $back }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50">
@@ -156,7 +156,7 @@
         </header>
 
         {{-- Desktop top bar --}}
-        <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100/95 px-8 backdrop-blur-md lg:flex" data-print-hide>
+        <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100/95 px-8 backdrop-blur-md lg:flex [view-transition-name:app-topbar]" data-print-hide>
             <div class="min-w-0 flex-1">
                 @if (! empty($breadcrumbs))
                     <x-layout.breadcrumbs :items="$breadcrumbs" />
@@ -192,14 +192,14 @@
             @endif
         </header>
 
-        <main id="konten" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 pt-4 focus:outline-none sm:px-6 lg:px-8 lg:pt-8 lg:pb-12 {{ $hideTabBar ? 'pb-10' : 'pb-safe-nav' }}">
+        <main id="konten" tabindex="-1" data-page-content class="mx-auto w-full max-w-6xl px-4 pt-4 focus:outline-none sm:px-6 lg:px-8 lg:pt-8 lg:pb-12 {{ $hideTabBar ? 'pb-10' : 'pb-safe-nav' }}">
             @yield('content')
         </main>
     </div>
 
     {{-- Mobile bottom tab bar --}}
     @unless ($hideTabBar)
-        <nav data-bottom-bar aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-nav]" data-print-hide>
+        <nav data-bottom-bar aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-tabbar]" data-print-hide>
             <ul @class(['mx-auto grid h-[4.5rem] max-w-lg items-stretch', $tabColumns])>
                 @foreach ($tabItems as $item)
                     <li>

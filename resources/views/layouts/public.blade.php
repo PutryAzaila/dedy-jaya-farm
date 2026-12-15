@@ -105,7 +105,7 @@
         </template>
     </header>
 
-    <main id="konten" tabindex="-1" class="flex-1 focus:outline-none {{ $mainClass ?? '' }}">
+    <main id="konten" tabindex="-1" data-page-content class="flex-1 focus:outline-none {{ $mainClass ?? '' }}">
         @if (! empty($breadcrumbs))
             <div class="container-page pt-4 sm:pt-6"><x-layout.breadcrumbs :items="$breadcrumbs" /></div>
         @endif

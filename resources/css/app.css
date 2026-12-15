@@ -451,24 +451,62 @@
     }
 }
 
-/* ---------- View transitions (progressive enhancement) ---------- */
+/*
+ * ---------- Page transitions (revision 3 · G1) ----------
+ * Cross-document View Transitions: the page content (root) fades/slides while the named header and
+ * navigation groups stay put. Only opacity/transform are animated. Browsers without support get the
+ * opacity-only fallback below (html.vt-fallback, set in the <head>; .vt-leaving by core/transitions.js).
+ */
 @media (prefers-reduced-motion: no-preference) {
     @view-transition {
         navigation: auto;
     }
     ::view-transition-old(root) {
-        animation: 0.18s ease-in both fade-out-vt;
+        animation: 0.15s ease-in both fade-out-vt;
     }
     ::view-transition-new(root) {
-        animation: 0.28s var(--ease-out-soft) both fade-in-vt;
+        animation: 0.26s var(--ease-out-soft) both fade-in-vt;
     }
     ::view-transition-group(site-header),
-    ::view-transition-group(app-nav) {
+    ::view-transition-group(app-sidebar),
+    ::view-transition-group(app-header),
+    ::view-transition-group(app-topbar),
+    ::view-transition-group(app-tabbar) {
         animation: none;
+    }
+    ::view-transition-old(site-header),
+    ::view-transition-old(app-sidebar),
+    ::view-transition-old(app-header),
+    ::view-transition-old(app-topbar),
+    ::view-transition-old(app-tabbar) {
+        animation: none;
+        opacity: 0;
+    }
+    ::view-transition-new(site-header),
+    ::view-transition-new(app-sidebar),
+    ::view-transition-new(app-header),
+    ::view-transition-new(app-topbar),
+    ::view-transition-new(app-tabbar) {
+        animation: none;
+    }
+
+    /* Fallback: fade the content in on load (no fill afterwards, so no stacking context is left behind) … */
+    .vt-fallback [data-page-content] {
+        animation: 0.22s ease-out backwards fade-in-page;
+    }
+    /* … and out for at most 120 ms after a same-origin link click. */
+    .vt-fallback.vt-leaving [data-page-content] {
+        opacity: 0;
+        transition: opacity 0.12s ease-in;
     }
 }
 @keyframes fade-out-vt {
     to {
+        opacity: 0;
+    }
+}
+@keyframes fade-in-page {
+    from {
         opacity: 0;
     }
 }
