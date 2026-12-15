@@ -1,5 +1,5 @@
 import { api } from '../../lib/api';
-import { failureMessage } from './form-helpers';
+import { failureMessage, passwordStrength } from './form-helpers';
 
 /**
  * "Buat kata sandi baru" (link from the email): POST /api/v1/auth/reset-password, then back to login.
@@ -8,6 +8,7 @@ export default function init(Alpine) {
     Alpine.data('resetPasswordForm', ({ token, email = '' }) => ({
         form: { token, email, password: '', password_confirmation: '' },
         errors: {},
+        passwordStrength,
         formError: null,
         loading: false,
 

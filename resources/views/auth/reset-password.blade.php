@@ -17,11 +17,12 @@
             </x-alert>
         </div>
 
-        <x-form.input name="email" type="email" label="Email akun" icon="mail" required :value="$email"
+        <x-form.input name="email" type="email" label="Email akun" icon="mail" :value="$email"
             autocomplete="username" inputmode="email" autocapitalize="none" x-model="form.email" alpine-error="errors.email" />
 
         <x-form.password name="password" label="Kata sandi baru" required autocomplete="new-password"
             hint="Minimal 8 karakter. Boleh campuran huruf dan angka." x-model="form.password" alpine-error="errors.password" />
+        @include('auth._password-strength')
 
         <x-form.password name="password_confirmation" label="Ulangi kata sandi baru" required autocomplete="new-password"
             x-model="form.password_confirmation" alpine-error="errors.password_confirmation" />
