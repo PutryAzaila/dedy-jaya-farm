@@ -25,6 +25,11 @@ readonly class AdminAnimalFilters
 
     public const string SORT_TAG_NUMBER = 'nomor';
 
+    /** Sortable table columns (`sort_by`): the only values the API accepts. */
+    public const array SORTABLE_COLUMNS = ['tag_number', 'name', 'breed', 'weight', 'age', 'price', 'arrived_at', 'status'];
+
+    public const array SORT_DIRECTIONS = ['asc', 'desc'];
+
     public function __construct(
         public ?Species $species = null,
         public string $status = self::STATUS_ACTIVE,
@@ -32,6 +37,8 @@ readonly class AdminAnimalFilters
         public ?int $breedId = null,
         public int $perPage = self::DEFAULT_PER_PAGE,
         public string $sort = self::SORT_DEFAULT,
+        public ?string $sortBy = null,
+        public string $sortDirection = 'asc',
     ) {}
 
     /**

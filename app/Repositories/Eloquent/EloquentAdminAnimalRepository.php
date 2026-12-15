@@ -42,20 +42,27 @@ class EloquentAdminAnimalRepository implements AdminAnimalRepository
         }
 
         $query->with(self::LIST_RELATIONS);
-        $this->applySort($query, $filters->sort);
+        $this->applySort($query, $filters);
 
         return $query->paginate($filters->perPage)
             ->withQueryString();
     }
 
     /**
+     * A clicked column header (`sort_by`) wins over the preset order; unknown values never reach here
+     * (the request whitelists them) and fall back to the preset anyway.
+     *
      * @param  Builder<Animal>  $query
      */
-    private function applySort(Builder $query, string $sort): void
+    private function applySort(Builder $query, AdminAnimalFilters $filters): void
     {
+        if ($filters->sortBy !== null && $this->applyColumnSort($query, $filters->sortBy, $filters->sortDirection)) {
+            return;
+        }
+
         $lastWeighed = '(select max(weighed_at) from weight_records where weight_records.animal_id = animals.id and weight_records.deleted_at is null)';
 
-        match ($sort) {
+        match ($filters->sort) {
             AdminAnimalFilters::SORT_LONGEST_NOT_WEIGHED => $query
                 ->orderByRaw("{$lastWeighed} is not null")
                 ->orderByRaw("{$lastWeighed} asc")
@@ -63,6 +70,41 @@ class EloquentAdminAnimalRepository implements AdminAnimalRepository
             AdminAnimalFilters::SORT_TAG_NUMBER => $query->orderBy('tag_number'),
             default => $query->catalogOrder(),
         };
+    }
+
+    /**
+     * Orders by one table column; rows without a value (no weight, no birth date, no price) always come last.
+     * Age sorts on the birth date, so ascending age means the youngest first.
+     *
+     * @param  Builder<Animal>  $query
+     */
+    private function applyColumnSort(Builder $query, string $column, string $direction): bool
+    {
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
+
+        $expression = match ($column) {
+            'tag_number' => 'animals.tag_number',
+            'name' => 'animals.name',
+            'breed' => '(select breeds.name from breeds where breeds.id = animals.breed_id)',
+            'weight' => '(select weight_records.weight_kg from weight_records where weight_records.animal_id = animals.id and weight_records.deleted_at is null order by weight_records.weighed_at desc, weight_records.id desc limit 1)',
+            'age' => 'animals.birth_date',
+            'price' => 'animals.price_min',
+            'arrived_at' => 'animals.arrived_at',
+            'status' => 'animals.status',
+            default => null,
+        };
+
+        if ($expression === null) {
+            return false;
+        }
+
+        $effectiveDirection = $column === 'age' ? ($direction === 'asc' ? 'desc' : 'asc') : $direction;
+
+        $query->orderByRaw("({$expression}) is null")
+            ->orderByRaw("({$expression}) {$effectiveDirection}")
+            ->orderBy('animals.id');
+
+        return true;
     }
 
     /**

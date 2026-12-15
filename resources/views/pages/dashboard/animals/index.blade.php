@@ -46,7 +46,7 @@
         <div class="flex flex-col gap-3">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
                 <x-form.segmented name="species" label="Jenis ternak" hide-label :options="$speciesOptions" x-model="species" @change="load()" />
-                <x-form.select name="sort" id="urutkan-ternak" label="Urutkan" :options="$sortOptions" value="terbaru" x-model="sort" @change="sort = $event.detail.value; load()" />
+                <x-form.select name="sort" id="urutkan-ternak" label="Urutkan" :options="$sortOptions" value="terbaru" x-model="sort" @change="sort = $event.detail.value; sortColumn = null; load()" />
             </div>
             <x-ui.scroll-row label="Status ternak" class="gap-2">
                 @foreach ($statusChips as $value => $label)
@@ -139,16 +139,22 @@
         </ul>
 
         {{-- Desktop table --}}
-        <div class="scroll-area hidden overflow-x-auto rounded-card border border-brand-900/6 bg-white shadow-card lg:block" x-show="!initialLoading && items.length" x-cloak>
+        <div class="hidden overflow-x-auto rounded-card border border-brand-900/6 bg-white shadow-card lg:block" x-show="!initialLoading && items.length" x-cloak>
             <table class="w-full text-left">
                 <thead class="bg-cream-50 text-sm font-bold text-ink-muted">
                     <tr>
-                        <th scope="col" class="px-4 py-3">Ternak</th>
-                        <th scope="col" class="px-4 py-3">Ras</th>
-                        <th scope="col" class="px-4 py-3">Umur</th>
-                        <th scope="col" class="px-4 py-3 text-right">Berat terakhir</th>
-                        <th scope="col" class="px-4 py-3">Harga</th>
-                        <th scope="col" class="px-4 py-3">Status</th>
+                        <th scope="col" class="px-4 py-3" :aria-sort="ariaSort('tag_number') !== 'none' ? ariaSort('tag_number') : ariaSort('name')">
+                            <span class="flex items-center gap-1">
+                                <button type="button" class="focus-ring inline-flex min-h-10 items-center gap-1 rounded-lg px-2 -mx-2 hover:text-brand-900" @click="sortBy('tag_number')">Nomor tag <span class="text-xs" aria-hidden="true" x-text="sortIcon('tag_number')"></span></button>
+                                <span aria-hidden="true">/</span>
+                                <button type="button" class="focus-ring inline-flex min-h-10 items-center gap-1 rounded-lg px-2 hover:text-brand-900" @click="sortBy('name')">Nama <span class="text-xs" aria-hidden="true" x-text="sortIcon('name')"></span></button>
+                            </span>
+                        </th>
+                        @foreach ([['breed', 'Ras', ''], ['age', 'Umur', ''], ['weight', 'Berat terakhir', 'justify-end text-right'], ['price', 'Harga', ''], ['arrived_at', 'Tanggal masuk', ''], ['status', 'Status', '']] as [$column, $label, $align])
+                            <th scope="col" class="px-4 py-3 {{ $align !== '' ? 'text-right' : '' }}" :aria-sort="ariaSort('{{ $column }}')">
+                                <button type="button" class="focus-ring inline-flex min-h-10 items-center gap-1 rounded-lg px-2 -mx-2 hover:text-brand-900" @click="sortBy('{{ $column }}')">{{ $label }} <span class="text-xs" aria-hidden="true" x-text="sortIcon('{{ $column }}')"></span></button>
+                            </th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
@@ -172,6 +178,7 @@
                             <td class="px-4 py-3 text-ink" x-text="animal.age_label ?? '–'"></td>
                             <td class="nums px-4 py-3 text-right text-ink" x-text="weightLabel(animal)"></td>
                             <td class="nums px-4 py-3 text-ink" x-text="animal.price_range_label"></td>
+                            <td class="nums px-4 py-3 text-ink" x-text="animal.arrived_at ? $fmt.formatDate(animal.arrived_at) : '–'"></td>
                             <td class="px-4 py-3">
                                 <span class="flex flex-col items-start gap-1">
                                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold ring-1 ring-inset" :class="toneClass(animal.status.tone)" x-text="animal.status.label"></span>

@@ -27,6 +27,23 @@ class AnimalPagesTest extends TestCase
             ->assertDontSee('Tambah ternak</span>', false);
     }
 
+    public function test_desktop_table_does_not_trap_wheel_scrolling_and_has_sortable_headers(): void
+    {
+        $html = $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ternak')
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<div class="[^"]*overflow-x-auto[^"]*"[^>]*>\s*<table/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<div class="[^"]*scroll-area[^"]*"[^>]*>\s*<table/', $html);
+
+        foreach (['tag_number', 'name', 'breed', 'weight', 'age', 'price', 'arrived_at', 'status'] as $column) {
+            $this->assertStringContainsString("sortBy('{$column}')", $html);
+        }
+
+        $this->assertStringContainsString('aria-sort', $html);
+    }
+
     public function test_owner_sees_add_button_on_list(): void
     {
         $this->actingAs(User::factory()->owner()->create())

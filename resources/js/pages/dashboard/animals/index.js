@@ -4,6 +4,7 @@ import { showFlash, toneClass } from './shared';
 const STATUS_KEYS = ['active', 'available', 'booked', 'sold', 'archived', 'all'];
 const SPECIES_KEYS = ['', 'cow', 'goat'];
 const SORT_KEYS = ['terbaru', 'lama_belum_ditimbang', 'nomor'];
+const SORTABLE_COLUMNS = ['tag_number', 'name', 'breed', 'weight', 'age', 'price', 'arrived_at', 'status'];
 const STALE_DAYS = 30;
 
 /**
@@ -16,6 +17,8 @@ export default function init(Alpine) {
         species: '',
         status: 'active',
         sort: 'terbaru',
+        sortColumn: null,
+        sortDirection: 'asc',
         items: [],
         counts: null,
         total: null,
@@ -33,6 +36,10 @@ export default function init(Alpine) {
             this.status = STATUS_KEYS.includes(params.get('status')) ? params.get('status') : 'active';
             this.sort = SORT_KEYS.includes(params.get('sort')) ? params.get('sort') : 'terbaru';
 
+            const column = params.get('sort_by');
+            this.sortColumn = SORTABLE_COLUMNS.includes(column) ? column : null;
+            this.sortDirection = params.get('sort_dir') === 'desc' ? 'desc' : 'asc';
+
             this.load();
             showFlash(Alpine, api, () => this.load());
         },
@@ -41,7 +48,7 @@ export default function init(Alpine) {
             return this.nextUrl !== null;
         },
         get isFiltered() {
-            return this.q.trim() !== '' || this.species !== '' || this.status !== 'active' || this.sort !== 'terbaru';
+            return this.q.trim() !== '' || this.species !== '' || this.status !== 'active' || this.sort !== 'terbaru' || this.sortColumn !== null;
         },
         get farmIsEmpty() {
             return !this.initialLoading && !this.error && this.counts !== null && this.counts.all === 0 && this.q.trim() === '' && this.species === '';
@@ -66,19 +73,23 @@ export default function init(Alpine) {
                 q: this.q.trim() || undefined,
                 species: this.species || undefined,
                 status: this.status,
-                sort: this.sort === 'terbaru' ? undefined : this.sort,
+                sort: this.sort === 'terbaru' || this.sortColumn ? undefined : this.sort,
+                sort_by: this.sortColumn || undefined,
+                sort_dir: this.sortColumn && this.sortDirection === 'desc' ? 'desc' : undefined,
             };
         },
 
         syncUrl() {
             const url = new URL(window.location.href);
             const query = this.query();
-            ['q', 'species', 'status', 'sort'].forEach((key) => url.searchParams.delete(key));
+            ['q', 'species', 'status', 'sort', 'sort_by', 'sort_dir'].forEach((key) => url.searchParams.delete(key));
 
             if (query.q) url.searchParams.set('q', query.q);
             if (query.species) url.searchParams.set('species', query.species);
             if (query.status !== 'active') url.searchParams.set('status', query.status);
             if (query.sort) url.searchParams.set('sort', query.sort);
+            if (query.sort_by) url.searchParams.set('sort_by', query.sort_by);
+            if (query.sort_dir) url.searchParams.set('sort_dir', query.sort_dir);
 
             window.history.replaceState(window.history.state, '', url);
         },
@@ -99,11 +110,41 @@ export default function init(Alpine) {
             this.load();
         },
 
+        /** Click on a column header: first click ascending, next click descending, and so on. */
+        sortBy(column) {
+            if (!SORTABLE_COLUMNS.includes(column)) {
+                return;
+            }
+
+            this.sortDirection = this.sortColumn === column && this.sortDirection === 'asc' ? 'desc' : 'asc';
+            this.sortColumn = column;
+            this.sort = 'terbaru';
+            this.load();
+        },
+
+        ariaSort(column) {
+            if (this.sortColumn !== column) {
+                return 'none';
+            }
+
+            return this.sortDirection === 'asc' ? 'ascending' : 'descending';
+        },
+
+        sortIcon(column) {
+            if (this.sortColumn !== column) {
+                return '↕';
+            }
+
+            return this.sortDirection === 'asc' ? '▲' : '▼';
+        },
+
         resetFilters() {
             this.q = '';
             this.species = '';
             this.status = 'active';
             this.sort = 'terbaru';
+            this.sortColumn = null;
+            this.sortDirection = 'asc';
             this.load();
         },
 
