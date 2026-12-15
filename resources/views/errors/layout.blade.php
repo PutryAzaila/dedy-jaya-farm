@@ -52,7 +52,7 @@
             .err-main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2.5rem 1rem}
             .err-card{width:100%;max-width:34rem;background:#fff;border-radius:1.75rem;padding:2rem 1.5rem;text-align:center;box-shadow:0 2px 4px rgb(33 70 47/.08),0 16px 32px -12px rgb(33 70 47/.25)}
             .err-art{width:11rem;height:auto;margin:0 auto}
-            .err-code{margin:.5rem 0 0;font-size:3.25rem;font-weight:800;line-height:1;color:#e7a54a;letter-spacing:-.02em}
+            .err-code{margin:.5rem 0 0;font-size:3.25rem;font-weight:800;line-height:1;color:#a1511d;letter-spacing:-.02em}
             .err-title{margin:.75rem 0 0;font-size:1.6rem;line-height:1.3;color:#1b3a28}
             .err-text{margin:.75rem auto 0;max-width:28rem;color:#4b5a50}
             .err-actions{margin-top:1.75rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
@@ -60,10 +60,10 @@
             .err-btn svg{width:1.25rem;height:1.25rem}
             .err-btn-primary{background:#21462f;color:#fff}.err-btn-primary:hover{background:#28523b}
             .err-btn-secondary{background:#fff;color:#21462f;box-shadow:inset 0 0 0 1px #bbd7c5}
-            .err-btn-wa{background:#1f8f4e;color:#fff}
+            .err-btn-wa{background:#177a41;color:#fff}
             .err-search{margin-top:1.5rem;display:flex;gap:.5rem}
             .err-input{flex:1;min-width:0;min-height:3rem;border-radius:.875rem;border:1px solid #e0dac7;padding:0 1rem;font:inherit}
-            .err-foot{margin-top:1.5rem;font-size:.9rem;color:#6b786f}
+            .err-foot{margin-top:1.5rem;font-size:.9rem;color:#56635a}
             .err-foot a{color:#28523b}
             a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #dc8a2a;outline-offset:2px}
         </style>
@@ -73,7 +73,7 @@
     <main class="err-main flex min-h-dvh items-center justify-center px-4 py-10">
         <div class="err-card w-full max-w-xl rounded-sheet bg-white px-6 py-8 text-center shadow-lift sm:px-10 sm:py-10 motion-safe:animate-pop">
             <x-illustration :name="$illustration ?? 'cow'" class="err-art mx-auto w-44" />
-            <p class="err-code nums mt-2 text-5xl font-extrabold tracking-tight text-accent-500">{{ $code ?? '' }}</p>
+            <p class="err-code nums mt-2 text-5xl font-extrabold tracking-tight text-accent-700">{{ $code ?? '' }}</p>
             <h1 class="err-title mt-3 text-2xl text-brand-900 sm:text-3xl">{{ $title ?? 'Terjadi kesalahan' }}</h1>
             <div class="err-text mx-auto mt-3 max-w-md text-ink-muted">
                 @yield('message')

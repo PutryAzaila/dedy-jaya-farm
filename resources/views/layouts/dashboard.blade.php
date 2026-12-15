@@ -197,7 +197,7 @@
                 @foreach ($tabItems as $item)
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
-                            class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-soft aria-[current=page]:text-brand-800">
+                            class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-brand-800">
                             <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon :name="$item['icon']" class="size-6" /></span>
                             {{ $item['label'] }}
                         </a>
@@ -205,15 +205,17 @@
                 @endforeach
                 <li class="flex items-start justify-center">
                     <button type="button" @click="$dispatch('open-modal', 'aksi-catat')"
-                        class="focus-ring -mt-5 flex size-16 flex-col items-center justify-center rounded-full bg-accent-400 font-bold text-brand-950 shadow-lift ring-4 ring-cream-100 transition motion-safe:active:scale-95">
-                        <x-icon name="plus" class="size-7" stroke-width="2.6" />
-                        <span class="-mt-0.5 text-[0.7rem] leading-none">Catat</span>
+                        class="focus-ring group -mt-5 flex flex-col items-center gap-1 rounded-2xl text-xs font-bold text-brand-900">
+                        <span class="grid size-14 place-items-center rounded-full bg-accent-400 text-brand-950 shadow-lift ring-4 ring-cream-100 transition motion-safe:group-active:scale-95">
+                            <x-icon name="plus" class="size-7" stroke-width="2.6" />
+                        </span>
+                        Catat
                     </button>
                 </li>
                 @foreach ($tabItemsRight as $item)
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
-                            class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-soft aria-[current=page]:text-brand-800">
+                            class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-brand-800">
                             <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon :name="$item['icon']" class="size-6" /></span>
                             {{ $item['label'] }}
                         </a>
@@ -221,7 +223,7 @@
                 @endforeach
                 <li>
                     <button type="button" @click="$dispatch('open-modal', 'menu-lainnya')" @if ($moreActive) aria-current="page" @endif
-                        class="group flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-soft aria-[current=page]:text-brand-800">
+                        class="group flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-brand-800">
                         <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon name="menu" class="size-6" /></span>
                         Lainnya
                     </button>

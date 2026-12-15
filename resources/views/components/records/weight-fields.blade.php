@@ -15,7 +15,7 @@
             <input id="{{ $prefix }}-bobot" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"
                 x-model="wform.weight_kg" @input="werrors.weight_kg = null" placeholder="0"
                 :aria-invalid="werrors.weight_kg ? 'true' : 'false'" aria-describedby="{{ $prefix }}-bobot-info"
-                class="nums min-h-20 w-full rounded-2xl border-0 bg-white py-3 pr-20 pl-5 text-5xl font-bold text-brand-900 shadow-sm ring-2 ring-inset ring-cream-300 placeholder:text-cream-400 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-danger-600">
+                class="nums min-h-20 w-full rounded-2xl border-0 bg-white py-3 pr-20 pl-5 text-5xl font-bold text-brand-900 shadow-sm ring-2 ring-inset ring-cream-300 placeholder:text-ink-soft focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-danger-600">
             <span class="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-2xl font-bold text-ink-muted">kg</span>
         </div>
         <div id="{{ $prefix }}-bobot-info" class="flex min-h-7 flex-wrap items-center gap-2 text-ink-muted" aria-live="polite">

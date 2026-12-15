@@ -161,7 +161,7 @@
             </div>
         </div>
         <div class="border-t border-white/10">
-            <div class="container-page flex flex-col gap-3 py-5 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
+            <div class="container-page flex flex-col gap-3 py-5 text-sm text-white/80 sm:flex-row sm:items-center sm:justify-between">
                 <p>&copy; {{ now()->year }} {{ $farmName }}. Semua hak dilindungi.</p>
                 <a href="{{ url('/dashboard/masuk') }}" rel="nofollow" class="focus-ring inline-flex min-h-11 w-fit items-center gap-1.5 rounded font-medium hover:text-white">
                     <x-icon name="lock" class="size-4" /> Masuk Pengelola

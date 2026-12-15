@@ -51,20 +51,23 @@
     --color-accent-800: #83411e;
     --color-accent-900: #6c361c;
 
-    /* Text */
+    /*
+     * Text. Every text token reaches WCAG AA (4.5:1) on white, cream-50…300 and all *-50/*-100 tints.
+     * ink-soft is the lightest allowed text colour: never go lighter for readable copy.
+     */
     --color-ink: #1c2620;
     --color-ink-muted: #4b5a50;
-    --color-ink-soft: #6b786f;
+    --color-ink-soft: #56635a;
     --color-line: #e3e0d4;
 
     /* Semantic */
     --color-success-50: #effaf2;
     --color-success-100: #d6f1de;
-    --color-success-600: #1f7a3f;
+    --color-success-600: #1a6c37;
     --color-success-700: #1a6434;
     --color-warn-50: #fff8eb;
     --color-warn-100: #fdebc8;
-    --color-warn-600: #b45f06;
+    --color-warn-600: #9a5106;
     --color-warn-700: #93480b;
     --color-danger-50: #fef2f2;
     --color-danger-100: #fde0e0;
@@ -74,8 +77,9 @@
     --color-info-100: #d9e9f7;
     --color-info-600: #1f66a8;
     --color-info-700: #1a548a;
-    --color-whatsapp: #1f8f4e;
-    --color-whatsapp-dark: #18733e;
+    /* White text on whatsapp = 5.4:1, on whatsapp-dark = 7.7:1. */
+    --color-whatsapp: #177a41;
+    --color-whatsapp-dark: #11602f;
 
     /* Type scale — rem-based, root = 17px by default */
     --text-xs: 0.8125rem;
@@ -208,6 +212,20 @@
     h4 {
         @apply font-bold tracking-tight text-brand-900;
         text-wrap: balance;
+    }
+
+    /*
+     * Headings inside a light-on-dark container (text-white / text-cream-50|100 / .on-dark) inherit that colour,
+     * so a dark hero never ends up with dark-green headings. A colour utility on the heading still wins.
+     */
+    :where([class^='text-white'], [class*=' text-white'], [class^='text-cream-50'], [class*=' text-cream-50'], [class*=' text-cream-100'], .on-dark)
+        :is(h1, h2, h3, h4) {
+        color: inherit;
+    }
+
+    ::placeholder {
+        color: var(--color-ink-soft);
+        opacity: 1;
     }
 
     :where(p) {
