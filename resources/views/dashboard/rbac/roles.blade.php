@@ -1,0 +1,124 @@
+@extends('layouts.dashboard', [
+    'title' => 'Peran & Akses',
+    'page' => 'dashboard/rbac/roles',
+    'back' => url('/dashboard'),
+    'breadcrumbs' => [['label' => 'Beranda', 'url' => url('/dashboard')], ['label' => 'Peran & Akses']],
+])
+
+@section('content')
+    <div x-data="rolesPage" class="flex flex-col gap-5">
+        <x-page-header title="Peran & Akses" subtitle="Peran menentukan apa saja yang boleh dilakukan seseorang di dashboard.">
+            <x-slot:actions>
+                <x-button icon="plus" @click="openCreate()">Tambah peran</x-button>
+            </x-slot:actions>
+        </x-page-header>
+
+        <div x-show="loading" aria-busy="true" class="grid gap-4 md:grid-cols-2">
+            <x-skeleton variant="card" :count="2" />
+        </div>
+
+        <div x-show="loadError" x-cloak>
+            <x-card>
+                <x-empty-state compact title="Daftar peran gagal dimuat" illustration="broken-fence">
+                    Periksa sinyal internet lalu coba lagi.
+                    <x-slot:actions><x-button icon="refresh" @click="load()">Coba lagi</x-button></x-slot:actions>
+                </x-empty-state>
+            </x-card>
+        </div>
+
+        <ul x-show="!loading && !loadError" x-cloak class="grid gap-4 md:grid-cols-2">
+            <template x-for="(role, index) in roles" :key="role.id">
+                <li class="flex flex-col gap-3 rounded-card bg-white p-5 shadow-card ring-1 ring-brand-900/5 motion-safe:animate-pop" :style="`animation-delay: ${Math.min(index, 8) * 50}ms`">
+                    <div class="flex items-start gap-3">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-xl"
+                            :class="role.is_owner ? 'bg-accent-100 text-accent-800' : 'bg-brand-100 text-brand-800'">
+                            <x-icon name="shield" class="size-6" />
+                        </span>
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            <p class="text-lg font-bold break-words text-brand-900" x-text="role.name"></p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-if="role.is_owner"><x-badge size="sm" tone="accent" icon="star">Semua akses</x-badge></template>
+                                <template x-if="role.is_system && !role.is_owner"><x-badge size="sm" tone="brand">Bawaan</x-badge></template>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-ink-muted" x-show="role.description" x-text="role.description"></p>
+                    <dl class="grid grid-cols-2 gap-2">
+                        <div class="rounded-xl bg-cream-50 px-3 py-2 ring-1 ring-line">
+                            <dt class="text-sm text-ink-muted">Pengguna</dt>
+                            <dd class="nums text-lg font-bold text-brand-900" x-text="role.users_count + ' orang'"></dd>
+                        </div>
+                        <div class="rounded-xl bg-cream-50 px-3 py-2 ring-1 ring-line">
+                            <dt class="text-sm text-ink-muted">Hak akses</dt>
+                            <dd class="nums text-lg font-bold text-brand-900" x-text="role.is_owner ? 'Semua' : role.permissions.length + ' dari ' + totalPermissions"></dd>
+                        </div>
+                    </dl>
+                    <div class="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
+                        <template x-if="role.abilities.update">
+                            <x-button size="sm" variant="secondary" icon="edit" @click="openEdit(role)">Ubah</x-button>
+                        </template>
+                        <template x-if="role.abilities.delete">
+                            <x-button size="sm" variant="ghost" icon="trash" class="text-danger-700 hover:bg-danger-50" @click="remove(role)">Hapus</x-button>
+                        </template>
+                        <p class="flex items-center gap-1.5 text-sm text-ink-muted" x-show="!role.abilities.update">
+                            <x-icon name="lock" class="size-4" /> Hanya pemilik yang bisa mengubah peran ini.
+                        </p>
+                    </div>
+                </li>
+            </template>
+        </ul>
+
+        {{-- Create / edit sheet --}}
+        <x-modal name="form-peran" size="lg">
+            <form id="form-peran" @submit.prevent="save()" novalidate class="flex flex-col gap-5 pb-2">
+                <div class="flex flex-col gap-1">
+                    <h2 class="text-xl font-bold text-brand-900" x-text="editing ? 'Ubah peran ' + editing.name : 'Tambah peran'"></h2>
+                    <p class="text-ink-muted">Beri nama yang mudah dimengerti, lalu centang apa saja yang boleh dilakukan.</p>
+                </div>
+                <x-form.input name="role_name" id="role_name" label="Nama peran" required icon="shield" placeholder="contoh: Kasir, Mandor kandang"
+                    x-model="form.name" alpine-error="errors.name" />
+                <x-form.textarea name="role_description" id="role_description" label="Keterangan" optional rows="2" placeholder="contoh: Mengurus booking dan penjualan"
+                    x-model="form.description" alpine-error="errors.description" />
+
+                <template x-if="editing?.is_owner">
+                    <x-alert tone="brand" title="Pemilik selalu punya semua hak akses">Hak akses peran ini tidak bisa dikurangi agar peternakan tidak terkunci.</x-alert>
+                </template>
+
+                <fieldset x-show="!editing?.is_owner" class="flex flex-col gap-4">
+                    <legend class="mb-1 font-semibold text-brand-900">Hak akses</legend>
+                    <div x-show="permissionsLoading" aria-busy="true" class="flex flex-col gap-2"><x-skeleton variant="list-item" :count="3" /></div>
+                    <template x-for="group in permissionGroups" :key="group.group">
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-sm font-bold tracking-wide text-ink-soft uppercase" x-text="group.group"></p>
+                                <button type="button" class="focus-ring min-h-11 rounded-lg px-2 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                                    x-show="group.permissions.some((p) => p.grantable)" @click="toggleGroup(group)"
+                                    x-text="groupFullyChecked(group) ? 'Hapus centang' : 'Centang semua'"></button>
+                            </div>
+                            <template x-for="permission in group.permissions" :key="permission.slug">
+                                <label class="flex min-h-14 items-center gap-3 rounded-control bg-white p-3 ring-1 ring-cream-300 transition has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
+                                    :class="permission.grantable ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'">
+                                    <input type="checkbox" class="size-6 rounded-md border-cream-300 text-brand-700 focus:ring-2 focus:ring-brand-600"
+                                        :checked="form.permissions.includes(permission.slug)" :disabled="!permission.grantable" @change="togglePermission(permission.slug)">
+                                    <span class="flex flex-col">
+                                        <span class="font-semibold text-brand-900" x-text="permission.name"></span>
+                                        <span class="text-sm text-ink-muted" x-show="!permission.grantable">Anda sendiri tidak punya hak ini, jadi tidak bisa mengubahnya.</span>
+                                    </span>
+                                </label>
+                            </template>
+                        </div>
+                    </template>
+                    <p class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert" x-show="errors.permissions" x-cloak>
+                        <x-icon name="alert" class="mt-0.5 size-4" /><span x-text="errors.permissions"></span>
+                    </p>
+                </fieldset>
+            </form>
+            <x-slot:footer>
+                <x-button variant="secondary" @click="$dispatch('close-modal', 'form-peran')">Batal</x-button>
+                <x-button type="submit" form="form-peran" icon="check" loading-when="saving">
+                    <span x-text="saving ? 'Menyimpan…' : (editing ? 'Simpan perubahan' : 'Buat peran')">Simpan</span>
+                </x-button>
+            </x-slot:footer>
+        </x-modal>
+    </div>
+@endsection
