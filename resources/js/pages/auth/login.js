@@ -6,7 +6,7 @@ import { failureMessage, isEmail } from './form-helpers';
  */
 export default function init(Alpine) {
     Alpine.data('loginForm', ({ redirect = '' } = {}) => ({
-        form: { email: '', password: '', remember: true },
+        form: { email: '', password: '', remember: false },
         errors: {},
         formError: null,
         loading: false,

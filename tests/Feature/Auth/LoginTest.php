@@ -36,6 +36,14 @@ class LoginTest extends TestCase
             ->assertSee('noindex', false);
     }
 
+    public function test_remember_me_checkbox_starts_unchecked(): void
+    {
+        $script = file_get_contents(resource_path('js/pages/auth/login.js'));
+
+        $this->assertStringContainsString('remember: false', $script);
+        $this->assertStringNotContainsString('remember: true', $script);
+    }
+
     public function test_login_page_redirects_users_that_are_already_logged_in(): void
     {
         $this->actingAs($this->makeUser())->get('/dashboard/masuk')->assertRedirect('/dashboard');

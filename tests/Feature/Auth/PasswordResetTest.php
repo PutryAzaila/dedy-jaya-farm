@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Services\SettingsService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,17 @@ class PasswordResetTest extends TestCase
             return str_contains($mail->actionUrl, '/dashboard/lupa-sandi/'.$notification->token)
                 && $mail->subject === 'Buat kata sandi baru';
         });
+    }
+
+    public function test_reset_mail_is_signed_with_the_saved_farm_name(): void
+    {
+        app(SettingsService::class)->set(['farm_name' => 'Peternakan Makmur']);
+        $user = User::factory()->create(['email' => 'budi@contoh.test']);
+
+        $mail = (new ResetPassword('token-abc'))->toMail($user);
+
+        $this->assertStringContainsString('Peternakan Makmur', (string) $mail->salutation);
+        $this->assertStringNotContainsString(config('app.name'), (string) $mail->salutation);
     }
 
     public function test_unknown_or_inactive_email_gets_the_same_answer_and_no_email(): void
