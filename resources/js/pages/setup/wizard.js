@@ -1,6 +1,6 @@
 import { api } from '../../lib/api';
 import { notify } from '../../lib/notify';
-import { failureMessage, isEmail } from '../auth/form-helpers';
+import { failureMessage, isEmail, passwordStrength, whatsappPreview } from '../auth/form-helpers';
 
 const FIELD_STEPS = {
     farm_name: 1,
@@ -29,6 +29,7 @@ export default function init(Alpine) {
         doneMessage: '',
         redirect: '/dashboard',
         errors: {},
+        passwordStrength,
         form: {
             farm_name: defaults.farm_name ?? '',
             farm_tagline: defaults.farm_tagline ?? '',
@@ -40,6 +41,14 @@ export default function init(Alpine) {
             owner_phone: '',
             password: '',
             password_confirmation: '',
+        },
+
+        get whatsappCheck() {
+            return whatsappPreview(this.form.whatsapp);
+        },
+
+        get whatsappTestUrl() {
+            return this.whatsappCheck ? `https://wa.me/${this.whatsappCheck.digits}?text=${encodeURIComponent('Halo, ini tes nomor WhatsApp peternakan saya.')}` : null;
         },
 
         get summary() {
