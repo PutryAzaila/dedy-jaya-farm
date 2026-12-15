@@ -303,16 +303,16 @@
 
         {{-- Desktop side panel (xl+) --}}
         <aside x-show="ready && !created" x-cloak aria-label="Ringkasan dan tombol simpan"
-            class="scroll-area hidden xl:sticky xl:top-[calc(4.5rem+2rem)] xl:-m-1 xl:flex xl:max-h-[calc(100dvh-4.5rem-3rem)] xl:flex-col xl:gap-4 xl:overflow-y-auto xl:p-1">
+            class="scroll-area hidden xl:sticky xl:top-[calc(4.5rem+2rem)] xl:-m-1 xl:flex xl:max-h-[calc(100dvh-14.5rem)] xl:flex-col xl:gap-4 xl:overflow-y-auto xl:p-1">
             <template x-if="isCreate">
-                <nav aria-label="Langkah pengisian" class="rounded-card bg-white p-3 shadow-card">
-                    <ol class="flex flex-col gap-1">
+                <nav aria-label="Langkah pengisian" class="rounded-card bg-white p-2 shadow-card">
+                    <ol class="flex flex-col gap-0.5">
                         <template x-for="(item, index) in visibleSteps" :key="item.key">
                             <li>
                                 <button type="button" @click="goTo(index)" :disabled="index > step" :aria-current="index === step ? 'step' : null"
-                                    class="focus-ring flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors enabled:hover:bg-cream-100 disabled:cursor-default"
+                                    class="focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors enabled:hover:bg-cream-100 disabled:cursor-default"
                                     :class="index === step ? 'bg-brand-50' : ''">
-                                    <span class="grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors motion-reduce:transition-none"
+                                    <span class="grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors motion-reduce:transition-none"
                                         :class="index < step ? 'bg-success-600 text-white' : (index === step ? 'bg-brand-800 text-white' : 'bg-cream-200 text-ink-muted')">
                                         <x-ui.icon name="check" class="size-4" x-show="index < step" />
                                         <span class="nums" x-show="index >= step" x-text="index + 1"></span>
@@ -325,30 +325,11 @@
                 </nav>
             </template>
 
-            <div class="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card">
-                <template x-if="isCreate && !isLastStep">
-                    <x-ui.button type="submit" form="form-ternak" size="lg" block icon-right="arrow-right">
-                        <span x-text="currentStep.key === 'price' ? 'Lanjut periksa' : 'Lanjut'"></span>
-                    </x-ui.button>
-                </template>
-                <template x-if="!isCreate || isLastStep">
-                    <x-ui.button type="submit" form="form-ternak" size="lg" block icon="check" loading-when="saving">
-                        <span x-text="saving ? savingLabel : (isCreate ? `Simpan ${speciesLabel.toLowerCase()}` : 'Simpan perubahan')"></span>
-                    </x-ui.button>
-                </template>
-                <template x-if="isCreate && step > 0">
-                    <x-ui.button variant="secondary" block icon="arrow-left" @click="back()" x-bind:disabled="saving">Kembali</x-ui.button>
-                </template>
-                <template x-if="!isCreate || step === 0">
-                    <x-ui.button variant="ghost" block @click="cancel()" x-bind:disabled="saving">Batal</x-ui.button>
-                </template>
-                <p class="pt-1 text-center text-sm text-ink-muted" x-show="isCreate && !isLastStep">Data belum disimpan sampai langkah terakhir.</p>
-            </div>
-            <section class="rounded-card bg-white p-5 shadow-card" aria-labelledby="ringkasan-ternak">
+            <section class="rounded-card bg-white px-4 py-3.5 shadow-card" aria-labelledby="ringkasan-ternak">
                 <h2 id="ringkasan-ternak" class="font-bold text-brand-900" x-text="isCreate ? 'Ringkasan isian' : 'Ringkasan data'"></h2>
-                <dl class="mt-3 flex flex-col divide-y divide-line">
+                <dl class="mt-2 flex flex-col divide-y divide-line">
                     <template x-for="row in summaryRows()" :key="row.label">
-                        <div class="flex items-baseline justify-between gap-3 py-2">
+                        <div class="flex items-baseline justify-between gap-3 py-1.5">
                             <dt class="shrink-0 text-sm text-ink-muted" x-text="row.label"></dt>
                             <dd class="min-w-0 truncate text-right font-semibold text-brand-900" x-text="row.value" :title="row.value"></dd>
                         </div>
@@ -356,6 +337,26 @@
                 </dl>
             </section>
 
+            {{-- Actions last (after the summary), pinned to the panel bottom so they stay visible on short screens.
+                 One row (primary on the right) when the labels fit, otherwise the primary wraps on top. --}}
+            <div class="sticky bottom-0 z-10 flex flex-row-reverse flex-wrap gap-2 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-900/6">
+                <template x-if="isCreate && !isLastStep">
+                    <x-ui.button type="submit" form="form-ternak" icon-right="arrow-right" class="grow basis-36">
+                        <span x-text="currentStep.key === 'price' ? 'Lanjut periksa' : 'Lanjut'"></span>
+                    </x-ui.button>
+                </template>
+                <template x-if="!isCreate || isLastStep">
+                    <x-ui.button type="submit" form="form-ternak" icon="check" loading-when="saving" class="grow basis-36">
+                        <span x-text="saving ? savingLabel : (isCreate ? `Simpan ${speciesLabel.toLowerCase()}` : 'Simpan perubahan')"></span>
+                    </x-ui.button>
+                </template>
+                <template x-if="isCreate && step > 0">
+                    <x-ui.button variant="secondary" icon="arrow-left" class="grow px-4" @click="back()" x-bind:disabled="saving">Kembali</x-ui.button>
+                </template>
+                <template x-if="!isCreate || step === 0">
+                    <x-ui.button variant="ghost" class="grow px-4" @click="cancel()" x-bind:disabled="saving">Batal</x-ui.button>
+                </template>
+            </div>
         </aside>
     </div>
 @endsection
