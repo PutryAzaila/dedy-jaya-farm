@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http;
 
+use App\Models\User;
 use App\Services\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -33,6 +34,28 @@ class ErrorPagesTest extends TestCase
         $this->get('/api/v1/tidak-ada')
             ->assertNotFound()
             ->assertHeader('Content-Type', 'application/json');
+    }
+
+    public function test_api_guest_gets_indonesian_unauthenticated_message(): void
+    {
+        $this->getJson('/api/v1/me')
+            ->assertUnauthorized()
+            ->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
+    }
+
+    public function test_api_can_middleware_denial_gets_indonesian_message(): void
+    {
+        $this->actingAs(User::factory()->worker()->create())
+            ->getJson('/api/v1/users')
+            ->assertForbidden()
+            ->assertExactJson(['message' => 'Anda tidak punya izin untuk tindakan ini.']);
+    }
+
+    public function test_api_wrong_method_gets_indonesian_message(): void
+    {
+        $this->deleteJson('/api/v1/public/breeds')
+            ->assertStatus(405)
+            ->assertJsonPath('message', 'Metode permintaan tidak didukung.');
     }
 
     public function test_server_error_pages_never_touch_settings_or_session(): void
