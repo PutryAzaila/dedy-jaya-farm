@@ -15,8 +15,9 @@
     @endphp
 
     @if ($home['home_show_hero'])
-        <section class="relative overflow-hidden bg-brand-900 text-white" aria-labelledby="judul-beranda">
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(231_165_74/0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgb(95_154_119/0.35),transparent_50%)]" aria-hidden="true"></div>
+        {{-- No overflow-hidden on the section: the search suggestion panel must hang over the next section. --}}
+        <section class="relative z-20 bg-brand-900 text-white" aria-labelledby="judul-beranda">
+            <div class="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_top_right,rgb(231_165_74/0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgb(95_154_119/0.35),transparent_50%)]" aria-hidden="true"></div>
             <div class="container-page relative grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
                 <div class="flex flex-col gap-5 motion-safe:animate-fade-up">
                     @if ($home['hero_eyebrow'])
@@ -47,7 +48,7 @@
                     </div>
                 </div>
 
-                <div class="relative hidden lg:block" aria-hidden="true">
+                <div class="relative hidden overflow-clip lg:block [overflow-clip-margin:2rem]" aria-hidden="true">
                     <div class="absolute inset-6 rounded-[3rem] bg-cream-100/10 blur-2xl"></div>
                     <div class="relative grid grid-cols-2 gap-4">
                         <div class="rounded-sheet bg-cream-100 p-6 shadow-lift motion-safe:animate-fade-up [animation-delay:120ms]"><x-ui.illustration name="cow" class="w-full" /></div>
