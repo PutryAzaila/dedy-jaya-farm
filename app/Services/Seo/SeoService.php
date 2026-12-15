@@ -55,8 +55,9 @@ class SeoService
     public function catalog(?Species $species, LengthAwarePaginator $page, CatalogFilters $filters): SeoData
     {
         $path = $species === null ? '/katalog' : '/'.$species->urlPrefix();
-        $heading = $species === null ? 'Katalog sapi & kambing' : $species->label().' dijual';
-        $what = $species === null ? 'sapi dan kambing' : strtolower($species->label());
+        $headingSpecies = $species ?? $filters->species;
+        $heading = $headingSpecies === null ? 'Katalog sapi & kambing' : $headingSpecies->label().' dijual';
+        $what = $headingSpecies === null ? 'sapi dan kambing' : strtolower($headingSpecies->label());
         $base = url($path);
         $current = $page->currentPage();
         $filtered = $filters->isFiltered() || ($species === null && $filters->species !== null);

@@ -105,6 +105,18 @@ class CatalogPageTest extends TestCase
         $this->assertStringContainsString('\\u0022filters\\u0022:{\\u0022species\\u0022:\\u0022cow\\u0022}', (string) $response->getContent());
     }
 
+    public function test_species_query_on_all_catalog_uses_species_heading_but_keeps_canonical(): void
+    {
+        Animal::factory()->cow()->create(['name' => 'Sapiku']);
+
+        $this->get('/katalog?species=sapi')
+            ->assertOk()
+            ->assertSee('<h1 class="text-3xl font-extrabold text-brand-900 sm:text-4xl">Sapi dijual</h1>', false)
+            ->assertSee('<title>Sapi dijual - ', false)
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('<link rel="canonical" href="'.url('/katalog').'">', false);
+    }
+
     public function test_page_beyond_the_last_is_noindexed(): void
     {
         Animal::factory()->cow()->create();

@@ -5,6 +5,7 @@
 --}}
 @php
     $speciesLabel = $species?->label();
+    $headingSpecies = $species ?? $filters->species;
     $what = $species ? strtolower($speciesLabel) : 'ternak';
     $basePath = $species ? '/'.$species->urlPrefix() : '/katalog';
     $breadcrumbs = [['label' => 'Beranda', 'url' => url('/')], ['label' => $speciesLabel ?? 'Katalog']];
@@ -40,7 +41,7 @@
     <div class="container-page flex flex-col gap-6 pt-4 sm:pt-6" x-data="publicCatalog(@js($config))">
         <header class="flex flex-col gap-4">
             <div class="flex flex-col gap-1">
-                <h1 class="text-3xl font-extrabold text-brand-900 sm:text-4xl">{{ $species ? $speciesLabel.' dijual' : 'Katalog sapi & kambing' }}</h1>
+                <h1 class="text-3xl font-extrabold text-brand-900 sm:text-4xl">{{ $headingSpecies ? $headingSpecies->label().' dijual' : 'Katalog sapi & kambing' }}</h1>
                 <p class="text-lg text-ink-muted" aria-live="polite">
                     <span x-text="summary">{{ $results->total() }} {{ $what }} siap dilihat</span>
                 </p>

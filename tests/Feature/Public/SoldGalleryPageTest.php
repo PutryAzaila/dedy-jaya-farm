@@ -27,6 +27,18 @@ class SoldGalleryPageTest extends TestCase
             ->assertSee('"@type":"CollectionPage"', false);
     }
 
+    public function test_sold_gallery_orders_by_sale_date_not_last_update(): void
+    {
+        $olderSale = Animal::factory()->cow()->sold()->create(['name' => 'JualLama']);
+        $newerSale = Animal::factory()->cow()->sold()->create(['name' => 'JualBaru']);
+
+        $olderSale->sale()->update(['sold_at' => now()->subMonths(3)->toDateString()]);
+        $newerSale->sale()->update(['sold_at' => now()->subWeek()->toDateString()]);
+        $olderSale->touch();
+
+        $this->get('/terjual')->assertOk()->assertSeeInOrder(['JualBaru', 'JualLama']);
+    }
+
     public function test_empty_sold_gallery_has_friendly_message(): void
     {
         $this->get('/terjual')->assertOk()->assertSee('Belum ada ternak yang terjual');

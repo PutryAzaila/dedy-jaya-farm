@@ -66,7 +66,7 @@ class EloquentPublicCatalogRepository implements PublicCatalogRepository
         };
 
         if ($filters->status === AnimalStatus::Sold) {
-            $query->orderByDesc('updated_at');
+            $query->orderByRaw('(select max(sales.sold_at) from sales where sales.animal_id = animals.id) desc');
         }
 
         return $query->orderByDesc('arrived_at')
