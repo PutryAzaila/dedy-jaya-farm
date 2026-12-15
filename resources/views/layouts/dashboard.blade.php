@@ -86,6 +86,7 @@
     ])->filter(fn ($item) => $can($item['permission']))->take(1)->values()->all();
     $tabColumns = [2 => 'grid-cols-2', 3 => 'grid-cols-3', 4 => 'grid-cols-4', 5 => 'grid-cols-5'][count($tabItems) + count($tabItemsRight) + 2];
     $canViewProfile = $can('dashboard:profile:view');
+    $canSearchAnimals = (bool) $user?->can('viewAny', \App\Models\Animal::class);
     $tabBarLabels = [...array_column($tabItems, 'label'), ...array_column($tabItemsRight, 'menuLabel')];
     $moreActive = collect($menu)->pluck('items')->flatten(1)->contains(fn ($item) => $item['active'] && ! in_array($item['label'], $tabBarLabels));
     $logoutUrl ??= \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/dashboard/keluar');
@@ -163,7 +164,7 @@
         </header>
 
         {{-- Desktop top bar --}}
-        <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100 px-8 lg:flex [view-transition-name:app-topbar]" data-print-hide>
+        <header class="sticky top-0 z-30 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100 px-8 lg:flex [view-transition-name:app-topbar]" data-print-hide>
             <div class="min-w-0 flex-1">
                 @if (! empty($breadcrumbs))
                     <x-layout.breadcrumbs :items="$breadcrumbs" />
@@ -171,12 +172,81 @@
                     <p class="truncate text-lg font-bold text-brand-900">{{ $title ?? 'Beranda' }}</p>
                 @endif
             </div>
-            <form action="{{ url('/dashboard/ternak') }}" method="get" role="search" class="relative w-72 xl:w-80">
-                <label for="cari-dashboard" class="sr-only">Cari ternak</label>
-                <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-soft" />
-                <input id="cari-dashboard" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / nomor ternak…"
-                    class="min-h-11 w-full rounded-xl border-0 bg-white pr-3 pl-11 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
-            </form>
+            @if ($canSearchAnimals)
+                {{-- Global search: live preview of matching animals (components/dashboard-search.js); plain GET without JS. --}}
+                <form action="{{ url('/dashboard/ternak') }}" method="get" role="search" class="relative w-72 xl:w-80 2xl:w-96"
+                    x-data="dashboardSearch({ q: @js((string) request('q', '')), listUrl: @js(url('/dashboard/ternak')) })"
+                    @submit="submit($event)" @click.outside="close()" @keydown.escape.prevent="onEscape()">
+                    <label for="cari-dashboard" class="sr-only">Cari ternak</label>
+                    <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-soft" />
+                    <input id="cari-dashboard" x-ref="input" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / nomor ternak…" autocomplete="off" maxlength="100"
+                        x-model="query" @input="onInput()" @focus="if (trimmed) { show(); if (!searched) onInput(); }"
+                        @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)"
+                        role="combobox" aria-autocomplete="list" aria-controls="cari-dashboard-hasil" :aria-expanded="open.toString()"
+                        :aria-activedescendant="active >= 0 ? `cari-dashboard-opsi-${active}` : null"
+                        class="min-h-11 w-full rounded-xl border-0 bg-white pr-10 pl-11 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
+                    <span x-show="loading" x-cloak class="absolute top-1/2 right-3.5 size-4 -translate-y-1/2 animate-spin rounded-full border-2 border-brand-200 border-t-brand-700" aria-hidden="true"></span>
+
+                    <div x-show="open && trimmed" x-cloak x-ref="panel" id="cari-dashboard-hasil" role="listbox" aria-label="Hasil pencarian ternak"
+                        x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-end="opacity-0"
+                        class="scroll-area absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,30rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl bg-white p-2 text-left shadow-lift ring-1 ring-brand-900/10">
+                        <p x-show="tooShort" class="px-3 py-3 text-ink-muted">Ketik minimal 2 huruf untuk mencari.</p>
+
+                        <template x-if="!tooShort && loading && !results.length">
+                            <div class="flex flex-col gap-1" aria-hidden="true">
+                                <template x-for="i in 3" :key="i">
+                                    <div class="flex items-center gap-3 rounded-xl px-3 py-2">
+                                        <span class="skeleton size-11 shrink-0 rounded-lg"></span>
+                                        <span class="flex flex-1 flex-col gap-1.5"><span class="skeleton h-4 w-1/3 rounded"></span><span class="skeleton h-3 w-2/3 rounded"></span></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <p x-show="failed" class="px-3 py-3 font-semibold text-danger-700" role="alert">Pencarian gagal. Periksa sinyal lalu coba lagi.</p>
+
+                        <template x-if="!tooShort && !loading && !failed && searched && !results.length">
+                            <div class="flex flex-col items-start gap-1 px-3 py-3">
+                                <p class="font-semibold text-brand-900">Tidak ada ternak “<span x-text="searched"></span>”</p>
+                                <p class="text-sm text-ink-muted">Coba nomor tag (mis. S-012), nama, atau ras.</p>
+                            </div>
+                        </template>
+
+                        <template x-for="(animal, index) in results" :key="animal.id">
+                            <a :href="animal.admin_url" :id="`cari-dashboard-opsi-${index}`" :data-index="index" role="option" :aria-selected="(active === index).toString()"
+                                @mouseenter="active = index"
+                                class="flex items-center gap-3 rounded-xl px-3 py-2 transition-colors" :class="active === index ? 'bg-brand-50' : 'hover:bg-cream-100'">
+                                <span class="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-cream-200 text-brand-700/60">
+                                    <template x-if="animal.cover_photo?.thumb_url">
+                                        <img :src="animal.cover_photo.thumb_url" alt="" class="size-full object-cover" loading="lazy" width="44" height="44">
+                                    </template>
+                                    <template x-if="!animal.cover_photo?.thumb_url">
+                                        <span>
+                                            <x-ui.icon name="cow" class="size-6" x-show="animal.species.value === 'cow'" />
+                                            <x-ui.icon name="goat" class="size-6" x-show="animal.species.value !== 'cow'" />
+                                        </span>
+                                    </template>
+                                </span>
+                                <span class="flex min-w-0 flex-1 flex-col">
+                                    <span class="nums truncate font-bold text-brand-900" x-text="animal.tag_number"></span>
+                                    <span class="truncate text-sm text-ink-muted" x-text="subtitle(animal)"></span>
+                                </span>
+                                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset" :class="toneClass(animal.status.tone)" x-text="animal.status.label"></span>
+                            </a>
+                        </template>
+
+                        <template x-if="!tooShort && (results.length || (searched && !loading))">
+                            <a :href="listHref" :id="`cari-dashboard-opsi-${results.length}`" :data-index="results.length" role="option" :aria-selected="(active === results.length).toString()"
+                                @mouseenter="active = results.length"
+                                class="mt-1 flex min-h-11 items-center justify-between gap-2 rounded-xl border-t border-line px-3 font-semibold text-brand-800" :class="active === results.length ? 'bg-brand-50' : 'hover:bg-cream-100'">
+                                <span x-text="results.length ? moreLabel : 'Cari di daftar ternak'"></span>
+                                <x-ui.icon name="arrow-right" class="size-5" />
+                            </a>
+                        </template>
+                    </div>
+                </form>
+            @endif
             @if ($user)
                 <div x-data="{ open: false }" class="relative" @keydown.escape="open = false" @click.outside="open = false">
                     <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="menu"

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -54,6 +57,26 @@ class DashboardPagesTest extends TestCase
         $this->assertStringContainsString('.slice(0, 3)', $card);
         $this->assertStringNotContainsString('.slice(0, 5)', $card);
         $this->assertStringContainsString('Lihat semua', $card);
+    }
+
+    public function test_global_search_with_live_preview_is_shown_only_to_users_who_may_view_animals(): void
+    {
+        $this->seed(RbacSeeder::class);
+
+        $this->actingAs(User::factory()->worker()->create())->get('/dashboard')
+            ->assertOk()
+            ->assertSee('id="cari-dashboard"', false)
+            ->assertSee('dashboardSearch(', false)
+            ->assertSee('id="cari-dashboard-hasil"', false);
+
+        $role = Role::factory()->create();
+        $role->permissions()->sync(Permission::query()->where('slug', 'dashboard:home:view')->pluck('id'));
+        $homeOnly = User::factory()->create();
+        $homeOnly->roles()->attach($role);
+
+        $this->actingAs($homeOnly)->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('id="cari-dashboard"', false);
     }
 
     public function test_reports_page_requires_finance_permission(): void

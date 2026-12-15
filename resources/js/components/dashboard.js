@@ -1,10 +1,13 @@
 import { downscaleImage } from '../lib/image';
+import { dashboardSearch } from './dashboard-search';
 import { notify } from '../lib/notify';
 
 /**
  * Dashboard-only Alpine components.
  */
 export function registerDashboardComponents(Alpine) {
+    Alpine.data('dashboardSearch', dashboardSearch);
+
     /**
      * Photo picker: preview, reorder (drag or ▲/▼ buttons), choose cover, client-side downscale.
      *
