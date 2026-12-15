@@ -73,7 +73,7 @@
         {{-- Create / edit sheet --}}
         <x-ui.modal name="form-peran" size="lg">
             <form id="form-peran" @submit.prevent="save()" novalidate class="flex flex-col gap-5 pb-2">
-                <div class="flex flex-col gap-1">
+                <div class="flex flex-col gap-1 pr-12">
                     <h2 class="text-xl font-bold text-brand-900" x-text="editing ? 'Ubah peran ' + editing.name : 'Tambah peran'"></h2>
                     <p class="text-ink-muted">Beri nama yang mudah dimengerti, lalu centang apa saja yang boleh dilakukan.</p>
                 </div>
