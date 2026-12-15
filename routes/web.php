@@ -31,9 +31,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 /*
-| SEO files: robots.txt, sitemaps and llms.txt.
+| SEO files: robots.txt, sitemaps and llms.txt. Stateless (no session or cookies) so the
+| public Cache-Control lets proxies and CDNs cache them.
 */
-Route::controller(SeoFileController::class)->name('seo.')->group(function (): void {
+Route::controller(SeoFileController::class)->name('seo.')->withoutMiddleware(SeoFileController::STATEFUL_MIDDLEWARE)->group(function (): void {
     Route::get('robots.txt', 'robots')->name('robots');
     Route::get('sitemap.xml', 'sitemapIndex')->name('sitemap');
     Route::get('sitemaps/pages.xml', 'sitemapPages')->name('sitemap.pages');
