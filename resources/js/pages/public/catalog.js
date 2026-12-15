@@ -78,6 +78,9 @@ function errorMessage(error) {
  *
  * Config: { species, noun, basePath, q, filters, page, lastPage, total, ssrCount, breeds,
  *           pricePresets, agePresets, explanation }
+ *
+ * The "Saring" sheet runs inside <x-ui.modal>'s `overlay` scope (open, name, payload, show, close, …).
+ * Never give this component a member with one of those names: the overlay's would shadow it.
  */
 function speciesCatalog(config) {
     let component = null;
@@ -338,7 +341,7 @@ function speciesCatalog(config) {
                 const result = await list.run(new URLSearchParams(this.params(1)).toString(), { immediate: true });
 
                 if (result && !result.short) {
-                    this.show(result.data, false);
+                    this.renderResults(result.data, false);
                 }
             } catch (error) {
                 this.error = errorMessage(error);
@@ -355,7 +358,7 @@ function speciesCatalog(config) {
             this.failedAppend = false;
 
             try {
-                this.show(await this.moreFetcher('search', this.params(this.page + 1), { silent: true }), true);
+                this.renderResults(await this.moreFetcher('search', this.params(this.page + 1), { silent: true }), true);
             } catch (error) {
                 if (!error?.isAbort) {
                     this.failedAppend = true;
@@ -368,11 +371,11 @@ function speciesCatalog(config) {
 
         retry() {
             return this.failedAppend ? this.more() : list.run(new URLSearchParams(this.params(1)).toString(), { immediate: true, force: true })
-                .then((result) => result && !result.short && this.show(result.data, false))
+                .then((result) => result && !result.short && this.renderResults(result.data, false))
                 .catch((error) => (this.error = errorMessage(error)));
         },
 
-        show(response, append) {
+        renderResults(response, append) {
             const rows = response?.data ?? [];
 
             if (append) {
