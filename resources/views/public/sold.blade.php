@@ -26,7 +26,15 @@
     <div class="container-page flex flex-col gap-6 pt-4 sm:pt-6" x-data="publicCatalog(@js($config))">
         <header class="flex max-w-2xl flex-col gap-2">
             <h1 class="text-3xl font-extrabold text-brand-900 sm:text-4xl">Sudah terjual</h1>
-            <p class="text-lg text-ink-muted">Sapi dan kambing yang sudah sampai ke pembeli. Riwayat berat dan kesehatannya tetap bisa Anda lihat sebagai bukti perawatan kami.</p>
+            <p class="text-lg text-ink-muted">
+                @if ($results->total() > 0)
+                    <strong class="text-brand-900">{{ number_format($results->total(), 0, ',', '.') }} ternak</strong> sudah sampai ke pembeli.
+                @else
+                    Sapi dan kambing yang sudah sampai ke pembeli.
+                @endif
+                Riwayat berat dan kesehatannya tetap bisa Anda lihat sebagai bukti perawatan kami.
+            </p>
+            <div class="pt-1"><x-button variant="primary" icon="grid" href="{{ url('/katalog') }}">Lihat yang masih tersedia</x-button></div>
         </header>
 
         <section aria-label="Daftar ternak terjual" :aria-busy="loading.toString()">
@@ -51,7 +59,7 @@
                         class="focus-ring inline-flex min-h-14 items-center gap-2 rounded-control border-2 border-brand-800 bg-white px-8 text-lg font-bold text-brand-800 transition hover:bg-brand-50">
                         <x-icon name="chevron-down" class="size-5" /><span x-text="appending ? 'Memuat…' : 'Muat lagi'">Muat lagi</span>
                     </a>
-                    <p class="text-sm text-ink-soft" x-text="shownText"></p>
+                    <p class="text-sm text-ink-muted" x-text="shownText"></p>
                 </div>
             @else
                 <x-card>

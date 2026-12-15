@@ -57,8 +57,8 @@ return [
     'sheep' => ['domba', 'dombа', 'biri', 'biri biri', 'gibas', 'sheep', 'domba garut'],
 
     'gender' => [
-        'jantan' => ['jantan', 'jtn', 'jntn', 'cowok', 'cowo', 'laki', 'laki laki', 'pejantan', 'pjtn', 'male'],
-        'betina' => ['betina', 'btn', 'btina', 'cewek', 'cewe', 'perempuan', 'induk', 'indukan', 'female', 'babon'],
+        'jantan' => ['jantan', 'jtn', 'jtan', 'jntn', 'jntan', 'jant', 'cowok', 'cowo', 'laki', 'laki laki', 'pejantan', 'pjtn', 'male'],
+        'betina' => ['betina', 'btn', 'btina', 'btna', 'btin', 'cewek', 'cewe', 'perempuan', 'induk', 'indukan', 'female', 'babon'],
     ],
 
     'status' => [

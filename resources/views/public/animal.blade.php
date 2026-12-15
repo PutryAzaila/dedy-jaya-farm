@@ -1,6 +1,6 @@
 {{--
     Public animal profile (/sapi/{slug}, /kambing/{slug}).
-    Data: $animal (Animal), $profile (PublicAnimalResource array), $weights (Collection<WeightRecord>, oldest first),
+    Data: $farm (settings), $soldCount, $animal (Animal), $profile (PublicAnimalResource array), $weights (Collection<WeightRecord>, oldest first),
           $health (PublicHealthRecordResource arrays), $similar (card arrays), $viaQr, $farmName, $whatsappMessage, $seo.
 --}}
 @php
@@ -18,16 +18,29 @@
         ['label' => $speciesLabel, 'url' => url('/'.$animal->species->urlPrefix())],
         ['label' => $name],
     ];
+    $latestVaccine = collect($history)->where('category.value', 'vaccination')->max('performed_at');
+    $lastUpdated = collect([$summary['latest_at'], collect($history)->max('performed_at')])->filter()->max();
+    $relative = fn ($value) => $value ? \Illuminate\Support\Carbon::parse($value)->locale('id')->diffForHumans() : null;
+    $keyFacts = [
+        ['icon' => 'scale', 'label' => 'Berat', 'value' => $profile['current_weight_kg'] !== null ? $kg($profile['current_weight_kg']) : 'Belum ditimbang', 'hint' => $summary['latest_at'] ? 'ditimbang '.$relative($summary['latest_at']) : null],
+        ['icon' => 'calendar', 'label' => 'Umur', 'value' => $profile['age_label'] ? $profile['age_label'] : 'Belum diketahui', 'hint' => $profile['age_label'] && $profile['birth_date_is_estimate'] ? 'perkiraan' : null],
+        ['icon' => 'star', 'label' => 'Siap qurban', 'value' => $profile['is_qurban_eligible'] ? 'Ya' : 'Belum', 'good' => $profile['is_qurban_eligible']],
+        ['icon' => 'syringe', 'label' => 'Vaksin terakhir', 'value' => $latestVaccine ? $date($latestVaccine) : 'Belum tercatat', 'hint' => $latestVaccine ? $relative($latestVaccine) : null],
+    ];
     $facts = array_values(array_filter([
-        ['icon' => 'tag', 'label' => 'Nomor ternak', 'value' => $profile['tag_number'], 'mono' => true],
+        ['icon' => 'tag', 'label' => 'Nomor anting', 'value' => $profile['tag_number'], 'mono' => true],
         $profile['breed'] ? ['icon' => $animal->species->value === 'goat' ? 'goat' : 'cow', 'label' => 'Ras', 'value' => $profile['breed']['name']] : null,
         ['icon' => 'user', 'label' => 'Jenis kelamin', 'value' => $profile['gender']['label']],
-        $profile['age_label'] ? ['icon' => 'calendar', 'label' => 'Umur', 'value' => $profile['age_label'].($profile['birth_date_is_estimate'] ? ' (perkiraan)' : '')] : null,
-        ['icon' => 'scale', 'label' => 'Berat terbaru', 'value' => $profile['current_weight_kg'] !== null ? $kg($profile['current_weight_kg']).($summary['latest_at'] ? ' · '.$date($summary['latest_at']) : '') : 'Belum ditimbang'],
         $profile['arrived_at'] ? ['icon' => 'home', 'label' => 'Tiba di kandang', 'value' => $date($profile['arrived_at'])] : null,
+    ]));
+    $moreFacts = array_values(array_filter([
         $profile['coat_color'] ? ['icon' => 'sparkles', 'label' => 'Warna', 'value' => $profile['coat_color']] : null,
         ...array_map(fn ($row) => ['icon' => 'info', 'label' => $row['label'], 'value' => $row['value']], $profile['details']),
     ]));
+    $categoryIcons = ['vaccination' => 'syringe', 'deworming' => 'syringe', 'medication' => 'syringe', 'illness' => 'heart-pulse'];
+    $plainWeightSentence = $summary['gain_kg'] !== null && $summary['days']
+        ? ($summary['gain_kg'] >= 0 ? 'Naik ' : 'Turun ').$kg(abs($summary['gain_kg'])).' dalam '.$summary['days'].' hari'.($summary['average_daily_gain_kg'] !== null ? ', sekitar '.number_format(abs($summary['average_daily_gain_kg']), 1, ',', '.').' kg per hari' : '').'.'
+        : null;
     $config = [
         'slug' => $profile['slug'],
         'name' => $name,
@@ -51,6 +64,11 @@
         @if ($viaQr)
             <x-alert tone="brand" icon="qr" title="Dipindai dari QR" class="motion-safe:animate-fade-up">
                 Selamat datang di {{ $farmName }}! Ini data asli ternak yang QR-nya Anda pindai di kandang.
+                <x-slot:actions>
+                    <div x-data="shareButton({ title: @js($name), text: @js($name.' di '.$farmName), url: @js($animal->public_url) })">
+                        <x-button variant="secondary" size="sm" icon="share" @click="share()">Simpan atau bagikan halaman ini</x-button>
+                    </div>
+                </x-slot:actions>
             </x-alert>
         @endif
 
@@ -74,9 +92,9 @@
                             </p>
                         @endif
                     @else
-                        <div class="grid aspect-[4/3] place-items-center bg-gradient-to-br from-cream-100 to-cream-300">
+                        <div class="grid aspect-[4/3] max-h-56 w-full place-items-center bg-gradient-to-br from-cream-100 to-cream-300 sm:max-h-none">
                             <div class="flex flex-col items-center gap-2 text-ink-muted">
-                                <x-illustration :name="$animal->species->value === 'goat' ? 'goat' : 'cow'" class="w-48 opacity-80" />
+                                <x-illustration :name="$animal->species->value === 'goat' ? 'goat' : 'cow'" class="max-w-32 opacity-80 sm:max-w-none sm:w-48" />
                                 <p class="font-semibold">Foto segera menyusul</p>
                             </div>
                         </div>
@@ -84,7 +102,7 @@
                     <div class="absolute top-3 left-3"><x-status-badge :status="$status" public size="lg" class="bg-white/95 shadow-sm" /></div>
                 </div>
                 @if (count($photos) > 1)
-                    <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Pilih foto">
+                    <x-scroll-row label="Pilih foto" class="gap-2" :bleed="false">
                         @foreach ($photos as $photo)
                             <button type="button" class="focus-ring size-18 shrink-0 overflow-hidden rounded-xl ring-2 ring-transparent transition"
                                 :class="active === {{ $loop->index }} ? 'ring-accent-500' : 'opacity-75 hover:opacity-100'"
@@ -93,40 +111,49 @@
                                 <span class="sr-only">Foto {{ $loop->iteration }}</span>
                             </button>
                         @endforeach
-                    </div>
+                    </x-scroll-row>
                 @endif
             </section>
 
             {{-- Summary + price --}}
             <section class="flex flex-col gap-5" aria-labelledby="nama-ternak">
                 <div class="flex flex-col gap-3">
-                    <div class="flex flex-wrap gap-2">
-                        <x-badge :tone="$animal->species->value === 'goat' ? 'accent' : 'brand'" :icon="$animal->species->value === 'goat' ? 'goat' : 'cow'">{{ $speciesLabel }}</x-badge>
-                        @if ($profile['breed'])
-                            <x-badge>{{ $profile['breed']['name'] }}</x-badge>
-                        @endif
-                        <x-badge>{{ $profile['gender']['label'] }}</x-badge>
-                        @if ($profile['is_qurban_eligible'])
-                            <x-badge tone="accent" icon="star">Siap qurban</x-badge>
-                        @endif
-                    </div>
+                    @if ($profile['is_qurban_eligible'])
+                        <div class="flex flex-wrap gap-2"><x-badge tone="accent" icon="star">Siap qurban</x-badge></div>
+                    @endif
                     <h1 id="nama-ternak" class="text-3xl leading-tight font-extrabold text-brand-900 sm:text-4xl">{{ $name }}</h1>
-                    <p class="font-mono text-ink-muted">No. {{ $profile['tag_number'] }}</p>
+                    <p class="text-ink-muted">{{ $speciesLabel }}@if ($profile['breed']) · {{ $profile['breed']['name'] }}@endif · {{ $profile['gender']['label'] }} · <span class="whitespace-nowrap">Nomor anting: <span class="font-mono font-semibold text-ink">{{ $profile['tag_number'] }}</span></span></p>
                 </div>
+
+                <dl class="grid grid-cols-2 gap-2 sm:gap-3" aria-label="Ringkasan ternak">
+                    @foreach ($keyFacts as $fact)
+                        <div class="flex min-w-0 flex-col gap-0.5 rounded-2xl bg-white p-3 ring-1 ring-brand-900/8 sm:p-4">
+                            <dt class="flex items-center gap-1.5 text-sm font-semibold text-ink-muted"><x-icon :name="$fact['icon']" class="size-4 shrink-0 text-brand-600" />{{ $fact['label'] }}</dt>
+                            <dd class="text-lg leading-snug font-extrabold break-words {{ ! empty($fact['good']) ? 'text-success-700' : 'text-brand-900' }}">{{ $fact['value'] }}</dd>
+                            @if (! empty($fact['hint']))
+                                <dd class="text-sm text-ink-muted">{{ $fact['hint'] }}</dd>
+                            @endif
+                        </div>
+                    @endforeach
+                </dl>
 
                 <div class="surface flex flex-col gap-4 p-5 sm:p-6">
                     <div>
                         <p class="text-sm font-semibold text-ink-muted">Harga</p>
                         <p class="nums text-3xl font-extrabold text-brand-800">{{ $profile['price_range_label'] }}</p>
                         @if ($status === 'available')
-                            <p class="mt-1 text-sm text-ink-soft">Harga masih bisa dibicarakan. Tanyakan langsung lewat WhatsApp.</p>
+                            <p class="mt-1 text-sm text-ink-muted">Harga masih bisa dibicarakan. Tanyakan langsung lewat WhatsApp.</p>
                         @endif
                     </div>
 
                     @if ($status === 'booked')
-                        <x-alert tone="warn" title="Sudah dipesan">Ternak ini sedang dipesan pembeli lain. Kami bisa carikan yang serupa untuk Anda.</x-alert>
+                        <x-alert tone="warn" title="Sudah dipesan">Ternak ini sedang dipesan pembeli lain. Kami bisa carikan yang serupa untuk Anda.
+                            @if (count($similar))<a href="#judul-serupa" class="mt-1 block font-bold underline underline-offset-4">Lihat {{ count($similar) }} {{ strtolower($speciesLabel) }} serupa</a>@endif
+                        </x-alert>
                     @elseif ($status === 'sold')
-                        <x-alert tone="info" title="Sudah terjual">Ternak ini sudah dibeli. Riwayatnya tetap kami tampilkan. Lihat ternak lain yang masih tersedia di bawah.</x-alert>
+                        <x-alert tone="info" title="Sudah terjual">Ternak ini sudah dibeli. Riwayatnya tetap kami tampilkan.
+                            <a href="{{ count($similar) ? '#judul-serupa' : url('/'.$animal->species->urlPrefix()) }}" class="mt-1 block font-bold underline underline-offset-4">Lihat {{ strtolower($speciesLabel) }} yang masih tersedia</a>
+                        </x-alert>
                     @endif
 
                     <div class="flex flex-col gap-3">
@@ -144,17 +171,50 @@
                     </div>
                 </div>
 
-                <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <dl class="grid grid-cols-2 gap-2 sm:gap-3">
                     @foreach ($facts as $fact)
-                        <div class="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-brand-900/6">
+                        <div class="flex min-w-0 items-start gap-2.5 rounded-2xl bg-white p-3 ring-1 ring-brand-900/6">
                             <x-icon :name="$fact['icon']" class="mt-0.5 size-5 shrink-0 text-brand-600" />
                             <div class="min-w-0">
                                 <dt class="text-sm text-ink-muted">{{ $fact['label'] }}</dt>
-                                <dd class="font-bold text-ink {{ ! empty($fact['mono']) ? 'font-mono' : '' }}">{{ $fact['value'] }}</dd>
+                                <dd class="font-bold break-words text-ink {{ ! empty($fact['mono']) ? 'font-mono' : '' }}">{{ $fact['value'] }}</dd>
                             </div>
                         </div>
                     @endforeach
                 </dl>
+
+                @if (count($moreFacts))
+                    <details class="group rounded-2xl bg-white ring-1 ring-brand-900/6">
+                        <summary class="focus-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 font-bold text-brand-900 [&::-webkit-details-marker]:hidden">
+                            Detail lainnya
+                            <x-icon name="chevron-down" class="size-5 transition group-open:rotate-180" />
+                        </summary>
+                        <dl class="grid grid-cols-1 gap-3 border-t border-line p-4 min-[420px]:grid-cols-2">
+                            @foreach ($moreFacts as $fact)
+                                <div class="min-w-0">
+                                    <dt class="text-sm text-ink-muted">{{ $fact['label'] }}</dt>
+                                    <dd class="font-bold break-words text-ink">{{ $fact['value'] }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </details>
+                @endif
+
+                <ul class="flex flex-col gap-2 rounded-2xl bg-cream-200/60 p-4 text-sm text-ink" aria-label="Kepercayaan data">
+                    @if ($lastUpdated)
+                        <li class="flex items-start gap-2"><x-icon name="check-circle" class="mt-0.5 size-5 shrink-0 text-success-700" />Data diperbarui {{ $date($lastUpdated) }}</li>
+                    @endif
+                    <li class="flex items-start gap-2"><x-icon name="scale" class="mt-0.5 size-5 shrink-0 text-brand-700" />Sudah ditimbang {{ $summary['records_count'] }} kali, {{ count($history) }} catatan kesehatan</li>
+                    @if ($profile['arrived_at'])
+                        <li class="flex items-start gap-2"><x-icon name="home" class="mt-0.5 size-5 shrink-0 text-brand-700" />Terdaftar di kandang sejak {{ $date($profile['arrived_at']) }}</li>
+                    @endif
+                    @if (! empty($farm['address']))
+                        <li class="flex items-start gap-2"><x-icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-brand-700" /><span>{{ $farm['address'] }}@if (! empty($farm['google_maps_url'])) <a href="{{ $farm['google_maps_url'] }}" target="_blank" rel="noopener" class="font-semibold text-brand-800 underline underline-offset-4">Lihat lokasi</a>@endif</span></li>
+                    @endif
+                    @if ($soldCount > 0)
+                        <li class="flex items-start gap-2"><x-icon name="tag" class="mt-0.5 size-5 shrink-0 text-brand-700" /><a href="{{ url('/terjual') }}" class="font-semibold text-brand-800 underline underline-offset-4">Sudah {{ $soldCount }} ternak terjual</a></li>
+                    @endif
+                </ul>
             </section>
         </div>
 
@@ -175,19 +235,19 @@
             @if ($summary['records_count'] === 0)
                 <x-card><x-empty-state title="Belum ada catatan timbang" illustration="empty-box" compact>Berat akan muncul di sini setelah ternak ditimbang.</x-empty-state></x-card>
             @else
-                <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                @if ($plainWeightSentence)
+                    <p class="text-lg font-semibold text-brand-900">{{ $plainWeightSentence }}</p>
+                @endif
+                <div class="grid grid-cols-2 gap-3">
                     <x-stat-tile label="Berat terbaru" :value="$kg($summary['latest_kg'])" icon="scale" :hint="$date($summary['latest_at'])" />
                     @if ($summary['gain_kg'] !== null)
                         <x-stat-tile label="Naik sejak awal" :value="($summary['gain_kg'] >= 0 ? '+' : '').$kg($summary['gain_kg'])" icon="chart" :hint="'dalam '.$summary['days'].' hari'" tone="success" />
-                    @endif
-                    @if ($summary['average_daily_gain_kg'] !== null)
-                        <x-stat-tile label="Rata-rata per hari" :value="($summary['average_daily_gain_kg'] >= 0 ? '+' : '').number_format($summary['average_daily_gain_kg'], 2, ',', '.').' kg'" icon="leaf" hint="pertambahan bobot harian" />
                     @endif
                 </div>
 
                 @if ($summary['records_count'] > 1)
                     <x-card padding="sm">
-                        <div class="relative h-64 sm:h-80" x-intersect.once="loadChart()">
+                        <div class="relative h-56 sm:h-80" x-intersect.once="loadChart()">
                             <div x-show="chartState === 'loading'" class="absolute inset-0"><x-skeleton variant="chart" /></div>
                             <div x-show="chartState === 'error'" x-cloak class="absolute inset-0 grid place-items-center text-center">
                                 <div class="flex flex-col items-center gap-3">
@@ -243,7 +303,7 @@
                     <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         @foreach ($upcoming as $record)
                             <li class="flex items-start gap-3 rounded-2xl bg-info-50 p-4 ring-1 ring-info-100">
-                                <x-icon name="calendar" class="mt-0.5 size-6 shrink-0 text-info-700" />
+                                <x-icon :name="$categoryIcons[$record['category']['value']] ?? 'calendar'" class="mt-0.5 size-6 shrink-0 text-info-700" />
                                 <div>
                                     <p class="font-bold text-ink">{{ $record['title'] }}</p>
                                     <p class="text-sm text-ink-muted">{{ $record['category']['label'] }} · {{ $date($record['scheduled_for']) }}</p>
@@ -262,7 +322,7 @@
                             <p class="text-sm font-semibold text-ink-muted">{{ $date($record['performed_at']) }}</p>
                             <p class="font-bold text-ink">{{ $record['title'] }}</p>
                             <div class="mt-1 flex flex-wrap gap-2">
-                                <x-badge size="sm" :tone="$record['category']['tone']">{{ $record['category']['label'] }}</x-badge>
+                                <x-badge size="sm" :tone="$record['category']['tone']" :icon="$categoryIcons[$record['category']['value']] ?? 'heart-pulse'">{{ $record['category']['label'] }}</x-badge>
                                 @if ($record['product_or_dose'])
                                     <x-badge size="sm">{{ $record['product_or_dose'] }}</x-badge>
                                 @endif
@@ -296,11 +356,11 @@
         @if ($profile['whatsapp_url'] || $profile['booking_request_allowed'])
             <div class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-brand-900/10 bg-cream-50/95 px-4 pt-3 pb-3 backdrop-blur lg:hidden" data-print-hide>
                 <div class="flex gap-3">
-                    @if ($profile['booking_request_allowed'])
-                        <x-button variant="outline" class="min-w-0 flex-1" @click="$dispatch('open-modal', 'ajukan-booking')">Booking</x-button>
-                    @endif
                     @if ($profile['whatsapp_url'])
                         <x-button variant="whatsapp" icon="whatsapp" class="min-w-0 flex-[2]" :href="$profile['whatsapp_url']" target="_blank" rel="noopener">WhatsApp</x-button>
+                    @endif
+                    @if ($profile['booking_request_allowed'])
+                        <x-button variant="outline" class="min-w-0 flex-1" @click="$dispatch('open-modal', 'ajukan-booking')">Booking</x-button>
                     @endif
                 </div>
             </div>
@@ -319,9 +379,9 @@
                     <form id="form-booking" class="flex flex-col gap-4" @submit.prevent="submitBooking()" novalidate>
                         <x-form.input name="name" label="Nama Anda" required autocomplete="name" x-model="booking.form.name" alpine-error="booking.errors.name" />
                         <x-form.input name="whatsapp" label="Nomor WhatsApp" type="tel" inputmode="tel" required autocomplete="tel" placeholder="contoh 0812 3456 7890"
-                            hint="Kami hanya memakai nomor ini untuk menghubungi Anda." x-model="booking.form.whatsapp" alpine-error="booking.errors.whatsapp" />
-                        <x-form.input name="address" label="Alamat (desa / kota)" required autocomplete="street-address" placeholder="contoh Desa Sukamaju, Kab. Malang"
-                            hint="Untuk memperkirakan pengantaran." x-model="booking.form.address" alpine-error="booking.errors.address" />
+                            hint="Mulai dengan 08 atau 62. Nomor ini hanya dipakai untuk menghubungi Anda." @input="validatePhone()" x-model="booking.form.whatsapp" alpine-error="booking.errors.whatsapp" />
+                        <x-form.input name="address" label="Kota / kabupaten" required autocomplete="address-level2" placeholder="contoh Kab. Malang"
+                            hint="Cukup kota atau kabupaten, untuk memperkirakan pengantaran." x-model="booking.form.address" alpine-error="booking.errors.address" />
                         <x-form.textarea name="message" label="Pesan" optional rows="3" placeholder="Misalnya: mau lihat langsung hari Sabtu" x-model="booking.form.message" alpine-error="booking.errors.message" />
                         <p x-show="booking.errorMessage" x-cloak class="rounded-xl bg-danger-50 p-3 text-danger-700" role="alert" x-text="booking.errorMessage"></p>
                         <p class="text-sm text-ink-muted">Dengan menekan Kirim, Anda mengajukan booking untuk <strong>{{ $name }}</strong>. Ini belum pembayaran. Peternak akan menghubungi Anda untuk membahas uang muka.</p>
@@ -331,6 +391,9 @@
                     <span class="grid size-16 place-items-center rounded-full bg-success-50 text-success-700"><x-icon name="check-circle" class="size-10" /></span>
                     <p class="text-xl font-bold text-brand-900">Permintaan booking terkirim</p>
                     <p class="text-ink-muted">Terima kasih! Kami akan menghubungi Anda lewat WhatsApp secepatnya untuk {{ $name }}.</p>
+                    @if ($profile['whatsapp_url'])
+                        <x-button variant="whatsapp" size="lg" icon="whatsapp" block :href="$profile['whatsapp_url']" target="_blank" rel="noopener">Lanjut chat WhatsApp</x-button>
+                    @endif
                 </div>
                 <x-slot:footer>
                     <x-button x-show="!booking.sent" type="submit" form="form-booking" size="lg" block icon="check" loading-when="booking.sending">Kirim permintaan booking</x-button>

@@ -1,6 +1,6 @@
 import { latest } from '../../lib/api';
 import * as fmt from '../../lib/format';
-import { mountAllSearchBoxes, registerSearchBox, rememberSearch } from '../../alpine/search-box';
+import { mountAllSearchBoxes, registerSearchBox, rememberSearch, searchUrl } from '../../alpine/search-box';
 
 /**
  * /cari — the first page of results is server-rendered; this module adds the typeahead,
@@ -21,8 +21,21 @@ export default function init(Alpine) {
         error: false,
         fetcher: latest(),
 
+        recent: [],
+
         init() {
             rememberSearch(config.query);
+
+            try {
+                const stored = JSON.parse(window.localStorage.getItem('djf-recent-searches') ?? '[]');
+                this.recent = (Array.isArray(stored) ? stored : []).filter((item) => typeof item === 'string' && item !== config.query).slice(0, 5);
+            } catch {
+                this.recent = [];
+            }
+        },
+
+        recentUrl(query) {
+            return searchUrl(query);
         },
 
         get hasMore() {

@@ -57,8 +57,8 @@ class PublicAnimalResource extends PublicAnimalCardResource
 
         $rows = $this->species === Species::Cow
             ? [
-                'body_condition_score' => ['Skor kondisi tubuh', $details->body_condition_score !== null ? $details->body_condition_score.' dari 5' : null],
-                'is_nose_roped' => ['Sudah dicocok (tali hidung)', $details->is_nose_roped ? 'Ya' : 'Belum'],
+                'body_condition_score' => ['Kondisi badan', $details->body_condition_score !== null ? self::conditionLabel($details->body_condition_score).' ('.$details->body_condition_score.'/5)' : null],
+                'is_nose_roped' => ['Sudah pakai tali hidung', $details->is_nose_roped ? 'Ya' : 'Belum'],
             ]
             : [
                 'ear_type' => ['Bentuk telinga', $details->ear_type?->label()],
@@ -74,5 +74,19 @@ class PublicAnimalResource extends PublicAnimalCardResource
         }
 
         return $result;
+    }
+
+    /**
+     * Plain-word label for a 1-5 body condition score.
+     */
+    private static function conditionLabel(int $score): string
+    {
+        return match (true) {
+            $score <= 1 => 'Sangat kurus',
+            $score === 2 => 'Kurus',
+            $score === 3 => 'Sedang',
+            $score === 4 => 'Gemuk',
+            default => 'Sangat gemuk',
+        };
     }
 }

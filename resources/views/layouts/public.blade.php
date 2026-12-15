@@ -63,7 +63,9 @@
                 <a href="{{ url('/cari') }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50 lg:hidden">
                     <x-icon name="search" class="size-6" /><span class="sr-only">Cari ternak</span>
                 </a>
-                <x-whatsapp-button :number="$farm['whatsapp'] ?? null" label="WhatsApp" size="sm" class="hidden sm:inline-flex" :message="'Halo '.$farmName.', saya ingin bertanya tentang ternak.'" />
+                @unless ($hideWhatsappFab ?? false)
+                    <x-whatsapp-button :number="$farm['whatsapp'] ?? null" label="WhatsApp" size="sm" class="hidden sm:inline-flex" :message="'Halo '.$farmName.', saya ingin bertanya tentang ternak.'" />
+                @endunless
                 <button type="button" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50 lg:hidden"
                     @click="menuOpen = true" aria-controls="menu-seluler" :aria-expanded="menuOpen.toString()">
                     <x-icon name="menu" class="size-7" /><span class="sr-only">Buka menu</span>

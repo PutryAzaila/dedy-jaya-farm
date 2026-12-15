@@ -183,8 +183,39 @@ class AnimalPageTest extends TestCase
 
         $this->get("/sapi/{$animal->slug}")
             ->assertOk()
-            ->assertSee('Alamat (desa / kota)')
+            ->assertSee('Kota / kabupaten')
             ->assertSee('name="address"', false)
             ->assertSee('Kirim permintaan booking');
+    }
+
+    public function test_key_facts_trust_signals_and_plain_labels_are_shown_and_header_whatsapp_is_hidden(): void
+    {
+        app(SettingsService::class)->set(['whatsapp' => '081234567890', 'address' => 'Jl. Kandang 1, Malang']);
+        $animal = $this->availableCow();
+        WeightRecord::factory()->for($animal)->create(['weighed_at' => now()->subDays(3)->toDateString(), 'weight_kg' => 350]);
+
+        $this->get("/sapi/{$animal->slug}")
+            ->assertOk()
+            ->assertSee('Ringkasan ternak')
+            ->assertSee('ditimbang 3 hari yang lalu')
+            ->assertSee('Vaksin terakhir')
+            ->assertSee('Siap qurban')
+            ->assertSee('Nomor anting:')
+            ->assertSee('Data diperbarui')
+            ->assertSee('Jl. Kandang 1, Malang')
+            ->assertDontSee('label="WhatsApp"', false);
+    }
+
+    public function test_body_condition_is_described_in_plain_words(): void
+    {
+        $animal = $this->availableCow();
+        $animal->cow()->update(['body_condition_score' => 4, 'is_nose_roped' => true]);
+
+        $this->get("/sapi/{$animal->slug}")
+            ->assertOk()
+            ->assertSee('Kondisi badan')
+            ->assertSee('Gemuk (4/5)')
+            ->assertSee('Sudah pakai tali hidung')
+            ->assertDontSee('Skor kondisi tubuh');
     }
 }

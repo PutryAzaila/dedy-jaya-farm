@@ -61,7 +61,7 @@
             .err-btn-primary{background:#21462f;color:#fff}.err-btn-primary:hover{background:#28523b}
             .err-btn-secondary{background:#fff;color:#21462f;box-shadow:inset 0 0 0 1px #bbd7c5}
             .err-btn-wa{background:#177a41;color:#fff}
-            .err-search{margin-top:1.5rem;display:flex;gap:.5rem}
+            .err-search{margin-top:1.5rem;display:flex;flex-direction:column;gap:.5rem}@media(min-width:640px){.err-search{flex-direction:row}}.err-actions{flex-direction:column}@media(min-width:640px){.err-actions{flex-direction:row}}.err-actions .err-btn{width:100%}@media(min-width:640px){.err-actions .err-btn{width:auto}}
             .err-input{flex:1;min-width:0;min-height:3rem;border-radius:.875rem;border:1px solid #e0dac7;padding:0 1rem;font:inherit}
             .err-foot{margin-top:1.5rem;font-size:.9rem;color:#56635a}
             .err-foot a{color:#28523b}
@@ -79,15 +79,15 @@
                 @yield('message')
             </div>
             @yield('extra')
-            <div class="err-actions mt-7 flex flex-wrap justify-center gap-3">
+            <div class="err-actions mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
                 @yield('actions')
                 @if ($waUrl && ! ($hideWhatsapp ?? false))
-                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="err-btn err-btn-wa inline-flex min-h-12 items-center gap-2 rounded-control bg-whatsapp px-5 font-semibold text-white hover:bg-whatsapp-dark focus-ring">
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="err-btn err-btn-wa inline-flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto rounded-control bg-whatsapp px-5 font-semibold text-white hover:bg-whatsapp-dark focus-ring">
                         <x-icon name="whatsapp" class="size-5" /> Hubungi via WhatsApp
                     </a>
                 @endif
             </div>
-            <p class="err-foot mt-6 text-sm text-ink-soft">
+            <p class="err-foot mt-6 text-sm text-ink-muted">
                 <a href="{{ $homeUrl }}" class="font-semibold text-brand-700 underline-offset-4 hover:underline">{{ $farmName }}</a>
             </p>
         </div>

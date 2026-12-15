@@ -123,4 +123,19 @@ class CatalogPageTest extends TestCase
 
         $this->get('/sapi?page=50')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
     }
+
+    public function test_catalog_uses_custom_controls_instead_of_native_ones(): void
+    {
+        Animal::factory()->cow()->create();
+
+        $this->get('/katalog')
+            ->assertOk()
+            ->assertSee('data-form-control="select"', false)
+            ->assertSee('data-form-control="combobox"', false)
+            ->assertSee('data-form-control="search"', false)
+            ->assertSee('data-form-control="number-stepper"', false)
+            ->assertSee('Hapus semua')
+            ->assertDontSee('<select', false)
+            ->assertDontSee('type="number"', false);
+    }
 }

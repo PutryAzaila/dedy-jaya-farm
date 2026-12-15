@@ -45,6 +45,8 @@ class AnimalPageController extends Controller
             'similar' => $catalog->similar($animal)->map(fn (Animal $similar): array => (new PublicAnimalCardResource($similar))->resolve($request))->all(),
             'viaQr' => $request->query('via') === 'qr',
             'farmName' => $settings->farmName(),
+            'farm' => $settings->all(),
+            'soldCount' => (int) ($catalog->stats()['sold'] ?? 0),
             'whatsappMessage' => $catalog->whatsappMessage($animal),
             'seo' => $seo->animal($animal),
         ]);

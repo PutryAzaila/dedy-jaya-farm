@@ -61,8 +61,47 @@ export function registerCatalogList(Alpine) {
         lastRequest: { page: 1, append: false },
         fetcher: latest(),
 
+        previewTotal: null,
+        previewTimer: null,
+        previewFetcher: latest(),
+
         init() {
             this.applied = clean(this.form);
+
+            // Live count on the filter sheet's apply button ("Tampilkan 12 ternak").
+            this.$watch('form', () => this.schedulePreview());
+        },
+
+        get breedChoices() {
+            return this.breedOptions.map((breed) => ({
+                value: breed.slug,
+                label: breed.name,
+                description: breed.count ? `${breed.count} tersedia` : undefined,
+            }));
+        },
+
+        get previewText() {
+            if (this.previewTotal === null) {
+                return 'Tampilkan hasil';
+            }
+
+            return this.previewTotal === 0 ? 'Belum ada yang cocok' : `Tampilkan ${fmt.number(this.previewTotal)} ${this.noun}`;
+        },
+
+        schedulePreview() {
+            clearTimeout(this.previewTimer);
+            this.previewTimer = setTimeout(() => this.loadPreview(), 350);
+        },
+
+        async loadPreview() {
+            try {
+                const response = await this.previewFetcher('public/animals', { ...clean(this.form), species: this.fixedSpecies || this.form.species || undefined, status: this.fixedStatus, page: 1, per_page: 1 }, { silent: true });
+                this.previewTotal = response?.meta?.total ?? null;
+            } catch (error) {
+                if (!error?.isAbort) {
+                    this.previewTotal = null;
+                }
+            }
         },
 
         get hasMore() {
@@ -199,6 +238,7 @@ export function registerCatalogList(Alpine) {
             }
 
             this.applied = clean(this.form);
+            this.previewTotal = null;
             this.syncUrl();
             await this.load(1, false);
         },

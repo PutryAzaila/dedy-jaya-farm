@@ -1,8 +1,8 @@
 import { api } from '../../lib/api';
 import { lineChart } from '../../lib/charts';
-import { formatDate } from '../../lib/format';
 import { notify } from '../../lib/notify';
 
+const shortDate = (value) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(new Date(value));
 const kgLabel = (value) => `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(value)} kg`;
 
 /**
@@ -34,7 +34,7 @@ export default function init(Alpine) {
                 this.chartState = 'ready';
                 await this.$nextTick();
                 await lineChart(this.$refs.chart, {
-                    labels: rows.map((row) => formatDate(row.weighed_at)),
+                    labels: rows.map((row) => shortDate(row.weighed_at)),
                     values: rows.map((row) => row.weight_kg),
                     label: 'Berat',
                     formatValue: kgLabel,
@@ -42,6 +42,14 @@ export default function init(Alpine) {
             } catch {
                 this.chartState = 'error';
             }
+        },
+
+        validatePhone() {
+            const digits = this.booking.form.whatsapp.replace(/\D/g, '');
+            const { whatsapp, ...rest } = this.booking.errors;
+            this.booking.errors = digits.length > 0 && (digits.length < 9 || !/^(0|62|8)/.test(digits))
+                ? { ...rest, whatsapp: 'Nomor belum lengkap. Contoh: 0812 3456 7890.' }
+                : rest;
         },
 
         async submitBooking() {
@@ -58,7 +66,7 @@ export default function init(Alpine) {
             }
 
             if (!booking.form.address.trim()) {
-                booking.errors.address = 'Alamat wajib diisi, cukup desa dan kota.';
+                booking.errors.address = 'Kota atau kabupaten wajib diisi.';
             }
 
             if (Object.keys(booking.errors).length) {

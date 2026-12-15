@@ -1,7 +1,7 @@
 {{--
     Public home page. Data: $home (settings), $featured (card arrays), $stats (array|null), $whatsappUrl, $seo.
 --}}
-@extends('layouts.public', ['page' => 'public/home', 'seo' => $seo])
+@extends('layouts.public', ['page' => 'public/home', 'seo' => $seo, 'mainClass' => 'pb-20 sm:pb-0'])
 
 @section('content')
     @php
@@ -29,16 +29,7 @@
                         <p class="max-w-xl text-lg text-white/85 sm:text-xl">{{ $home['hero_description'] }}</p>
                     @endif
 
-                    <form id="hero-search" action="{{ url('/cari') }}" method="get" role="search" class="mt-2 flex max-w-xl flex-col gap-3 sm:flex-row">
-                        <label for="hero-search-q" class="sr-only">Cari ternak</label>
-                        <div class="relative flex-1">
-                            <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-ink-soft" />
-                            <input id="hero-search-q" name="q" type="search" autocomplete="off" enterkeyhint="search"
-                                placeholder="Contoh: sapi limosin 25 juta"
-                                class="focus-ring h-14 w-full rounded-control border-0 bg-white pr-4 pl-13 text-lg text-ink shadow-lift placeholder:text-ink-soft">
-                        </div>
-                        <x-button type="submit" variant="accent" size="lg" icon="search">Cari</x-button>
-                    </form>
+                    <x-search.box id="hero-search" tone="dark" placeholder="Contoh: sapi limosin 25 juta" class="mt-2 max-w-xl" />
 
                     <div class="flex flex-wrap gap-2" aria-label="Pintasan katalog">
                         <a href="{{ url('/sapi') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
@@ -64,28 +55,6 @@
         </section>
     @else
         <h1 class="sr-only">{{ $farmName }}</h1>
-    @endif
-
-    @if ($stats !== null)
-        <section aria-label="Data peternakan" class="container-page -mt-px pt-8 sm:pt-10">
-            <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" x-reveal.stagger>
-                @foreach ([
-                    ['key' => 'available', 'label' => 'Ternak siap dibeli', 'icon' => 'check-circle', 'hint' => $stats['cows'].' sapi · '.$stats['goats'].' kambing'],
-                    ['key' => 'weight_records', 'label' => 'Catatan timbang', 'icon' => 'scale', 'hint' => 'Berat dicatat rutin'],
-                    ['key' => 'health_records', 'label' => 'Catatan kesehatan', 'icon' => 'heart-pulse', 'hint' => 'Vaksin, obat, perawatan'],
-                    ['key' => 'sold', 'label' => 'Sudah sampai ke pembeli', 'icon' => 'tag', 'hint' => 'Lihat galeri terjual'],
-                ] as $tile)
-                    <div class="surface flex flex-col gap-1 p-4 sm:p-5" data-stat="{{ $tile['key'] }}" data-value="{{ $stats[$tile['key']] }}">
-                        <dt class="flex items-center gap-2 text-sm font-semibold text-ink-muted">
-                            <x-icon :name="$tile['icon']" class="size-5 text-brand-600" />{{ $tile['label'] }}
-                        </dt>
-                        <dd class="nums text-3xl font-extrabold text-brand-900 sm:text-4xl"
-                            x-data="countUp({ to: {{ (int) $stats[$tile['key']] }} })" x-intersect.once="start()" x-text="text">{{ number_format($stats[$tile['key']], 0, ',', '.') }}</dd>
-                        <dd class="text-sm text-ink-soft">{{ $tile['hint'] }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-        </section>
     @endif
 
     @if ($home['home_show_featured'])
@@ -116,6 +85,32 @@
                     </x-empty-state>
                 </x-card>
             @endif
+        </section>
+    @endif
+
+    @if ($stats !== null)
+        <section aria-label="Data peternakan" class="container-page pt-14 sm:pt-20">
+            <div class="mb-6 max-w-2xl">
+                <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Bisa Anda cek sendiri</p>
+                <h2 class="text-2xl font-extrabold text-brand-900 sm:text-3xl">Ditimbang rutin, vaksin tercatat, ada QR di kandang</h2>
+            </div>
+            <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" x-reveal.stagger>
+                @foreach ([
+                    ['key' => 'available', 'label' => 'Ternak siap dibeli', 'icon' => 'check-circle', 'hint' => $stats['cows'].' sapi · '.$stats['goats'].' kambing'],
+                    ['key' => 'weight_records', 'label' => 'Catatan timbang', 'icon' => 'scale', 'hint' => 'Berat dicatat rutin'],
+                    ['key' => 'health_records', 'label' => 'Catatan kesehatan', 'icon' => 'heart-pulse', 'hint' => 'Vaksin, obat, perawatan'],
+                    ['key' => 'sold', 'label' => 'Sudah sampai ke pembeli', 'icon' => 'tag', 'hint' => 'Lihat galeri terjual'],
+                ] as $tile)
+                    <div class="surface flex flex-col gap-1 p-4 sm:p-5" data-stat="{{ $tile['key'] }}" data-value="{{ $stats[$tile['key']] }}">
+                        <dt class="flex items-center gap-2 text-sm font-semibold text-ink-muted">
+                            <x-icon :name="$tile['icon']" class="size-5 text-brand-600" />{{ $tile['label'] }}
+                        </dt>
+                        <dd class="nums text-3xl font-extrabold text-brand-900 sm:text-4xl"
+                            x-data="countUp({ to: {{ (int) $stats[$tile['key']] }} })" x-intersect.once="start()" x-text="started ? text : @js(number_format($stats[$tile['key']], 0, ',', '.'))">{{ number_format($stats[$tile['key']], 0, ',', '.') }}</dd>
+                        <dd class="text-sm text-ink-muted">{{ $tile['hint'] }}</dd>
+                    </div>
+                @endforeach
+            </dl>
         </section>
     @endif
 

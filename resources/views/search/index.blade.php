@@ -19,6 +19,17 @@
         'url' => route('search', ['q' => trim($withoutSpecies.' '.mb_strtolower($facet['label']))]),
         'active' => $result->parsed->species?->value === $facet['value'],
     ]);
+    $chipPrefixes = ['species' => 'Jenis', 'breed' => 'Ras', 'gender' => 'Kelamin', 'status' => 'Status', 'price' => 'Harga', 'weight' => null, 'age' => null, 'code' => null, 'qurban' => null, 'sort' => 'Urutan'];
+    $parsed = $result->parsed;
+    $editQuery = array_filter([
+        'species' => $parsed->species?->value,
+        'gender' => $parsed->gender?->value,
+        'qurban' => $parsed->wantsQurban ? 1 : null,
+        'price_min' => $parsed->priceMin,
+        'price_max' => $parsed->priceMax,
+        'weight_min' => $parsed->weightMin,
+        'weight_max' => $parsed->weightMax,
+    ], fn ($value) => $value !== null);
     $config = [
         'query' => $query,
         'nextUrl' => $nextApiUrl,
@@ -51,7 +62,7 @@
                     Menampilkan hasil untuk <strong>“{{ $suggestion['query'] }}”</strong>.
                     Tidak ada hasil untuk “{{ $query }}”.
                 </x-alert>
-            @elseif ($hasQuery && $suggestion)
+            @elseif ($hasQuery && $suggestion && mb_strtolower(trim($suggestion['query'])) !== mb_strtolower(trim($query)))
                 <p class="text-lg text-ink-muted">
                     Maksud Anda:
                     <a href="{{ route('search', ['q' => $suggestion['query']]) }}" class="focus-ring rounded font-bold text-brand-800 underline underline-offset-4 hover:text-brand-950">{{ $suggestion['query'] }}</a>?
@@ -75,18 +86,21 @@
                             <li class="motion-safe:animate-fade-up" style="animation-delay: {{ $loop->index * 40 }}ms">
                                 <a href="{{ route('search', array_filter(['q' => $chip['remove_query']])) }}"
                                     class="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-50 px-4 text-base font-semibold text-brand-800 ring-1 ring-brand-200 transition hover:bg-brand-100">
-                                    <span>{{ $chip['label'] }}</span>
+                                    <span>@if (! empty($chipPrefixes[$chip['key']])){{ $chipPrefixes[$chip['key']] }}: @endif{{ $chip['label'] }}</span>
                                     <x-icon name="x" class="size-4" /><span class="sr-only">Hapus “{{ $chip['label'] }}” dari pencarian</span>
                                 </a>
                             </li>
                         @endforeach
                     </ul>
+                    <a href="{{ url('/katalog').($editQuery ? '?'.http_build_query($editQuery) : '') }}" class="focus-ring inline-flex min-h-11 w-fit items-center gap-2 rounded-full px-2 font-bold text-brand-800 underline underline-offset-4 hover:text-brand-950">
+                        <x-icon name="filter" class="size-5" />Ubah di filter katalog
+                    </a>
                 </div>
             @endif
         </header>
 
         @if ($hasQuery && $total > 0)
-            <nav aria-label="Saring jenis ternak" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            <x-scroll-row as="nav" label="Saring jenis ternak" class="gap-2">
                 <a href="{{ route('search', array_filter(['q' => $withoutSpecies])) }}" @if (! $result->parsed->species) aria-current="page" @endif
                     class="focus-ring tap inline-flex shrink-0 items-center gap-2 rounded-full border border-brand-900/10 bg-white px-5 font-semibold text-brand-900 transition hover:bg-brand-50 aria-[current=page]:border-brand-800 aria-[current=page]:bg-brand-800 aria-[current=page]:text-white">
                     <x-icon name="grid" class="size-5" />Semua
@@ -98,7 +112,7 @@
                         <span class="nums rounded-full bg-cream-200 px-2 text-sm text-ink-muted">{{ $facet['count'] }}</span>
                     </a>
                 @endforeach
-            </nav>
+            </x-scroll-row>
         @endif
 
         <section aria-labelledby="judul-hasil" class="flex flex-col gap-4">
@@ -113,14 +127,20 @@
                             {{ number_format($total, 0, ',', '.') }} ternak ditemukan
                         @endif
                     </h2>
-                    @if ($explanation['relaxed'])
-                        <x-whatsapp-button :number="$whatsapp" :message="$whatsappMessage" label="Tanya stok ke peternak" size="sm" />
-                    @endif
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($cards as $card)
                         <x-animal-card :animal="$card" :priority="$loop->first" />
+                        @if ($explanation['relaxed'] && $loop->iteration === min(3, count($cards)))
+                            <div class="col-span-full flex flex-col items-start gap-3 rounded-sheet bg-white p-5 ring-1 ring-brand-900/10 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-lg font-bold text-brand-900">Belum ada yang pas?</p>
+                                    <p class="text-ink-muted">Tanyakan stok ke peternak, kami bantu carikan.</p>
+                                </div>
+                                <x-whatsapp-button :number="$whatsapp" :message="$whatsappMessage" label="Tanya stok ke peternak" />
+                            </div>
+                        @endif
                     @endforeach
                     <template x-for="animal in items" :key="animal.id"><x-animal-card-template /></template>
                     <template x-if="loading">
@@ -144,7 +164,7 @@
                             <x-icon name="chevron-down" class="size-5" />
                             <span x-text="loading ? 'Memuat…' : 'Muat lagi'">Muat lagi</span>
                         </a>
-                        <p class="text-sm text-ink-soft" aria-live="polite" x-text="shownText">Menampilkan {{ count($cards) }} dari {{ $total }} ternak</p>
+                        <p class="text-sm text-ink-muted" aria-live="polite" x-text="shownText">Menampilkan {{ count($cards) }} dari {{ $total }} ternak</p>
                     </div>
                 @endif
             @else
@@ -165,6 +185,21 @@
             @endif
         </section>
 
+        @if (! $hasQuery)
+            <section x-show="recent.length" x-cloak aria-labelledby="judul-terakhir" class="flex flex-col gap-3">
+                <h2 id="judul-terakhir" class="text-lg font-bold text-brand-900">Pencarian terakhir Anda</h2>
+                <ul class="flex flex-wrap gap-2">
+                    <template x-for="item in recent" :key="item">
+                        <li>
+                            <a :href="recentUrl(item)" class="focus-ring inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold text-brand-900 shadow-card ring-1 ring-brand-900/10 transition hover:bg-brand-50">
+                                <x-icon name="clock" class="size-4 text-ink-muted" /><span x-text="item"></span>
+                            </a>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        @endif
+
         @if (! $hasQuery || $total === 0)
             <section aria-labelledby="judul-contoh" class="flex flex-col gap-3">
                 <h2 id="judul-contoh" class="text-lg font-bold text-brand-900">Contoh pencarian</h2>
@@ -173,7 +208,7 @@
                         <li>
                             <a href="{{ route('search', ['q' => $example]) }}" x-reveal
                                 class="focus-ring inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold text-brand-900 shadow-card ring-1 ring-brand-900/10 transition hover:-translate-y-0.5 hover:bg-brand-50 motion-reduce:hover:translate-y-0">
-                                <x-icon name="search" class="size-4 text-ink-soft" />{{ $example }}
+                                <x-icon name="search" class="size-4 text-ink-muted" />{{ $example }}
                             </a>
                         </li>
                     @endforeach

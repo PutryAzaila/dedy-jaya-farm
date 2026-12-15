@@ -21,6 +21,8 @@
         ['label' => '25 – 40 juta', 'min' => 25000000, 'max' => 40000000],
         ['label' => 'Di atas 40 juta', 'min' => 40000000, 'max' => null],
     ];
+    $sortOptions = collect($sorts)->mapWithKeys(fn ($sort) => [($sort['value'] === 'terbaru' ? '' : $sort['value']) => $sort['label']])->all();
+    $genderOptions = collect(array_merge([['value' => '', 'label' => 'Semua']], $genders))->mapWithKeys(fn ($gender) => [$gender['value'] => $gender['label']])->all();
     $config = [
         'species' => $species?->value,
         'basePath' => url($basePath),
@@ -47,16 +49,21 @@
                 </p>
             </div>
 
-            <nav aria-label="Pilih jenis ternak" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            <x-form.search action="{{ route('search') }}" id="cari-katalog" label="Cari ternak" size="lg" placeholder="Contoh: sapi limosin 25 juta"
+                hint="Tulis jenis, ras, atau harga yang Anda cari, lalu tekan Cari.">
+                <x-slot:button><x-button type="submit" size="lg" icon="search" class="shrink-0"><span class="max-sm:sr-only">Cari</span></x-button></x-slot:button>
+            </x-form.search>
+
+            <x-scroll-row as="nav" label="Pilih jenis ternak" class="gap-2">
                 @foreach ($tabs as $tab)
                     <a href="{{ $tab['url'] }}" @if ($tab['active']) aria-current="page" @endif
                         class="focus-ring tap inline-flex shrink-0 items-center gap-2 rounded-full border border-brand-900/10 bg-white px-5 font-semibold text-brand-900 transition hover:bg-brand-50 aria-[current=page]:border-brand-800 aria-[current=page]:bg-brand-800 aria-[current=page]:text-white">
                         <x-icon :name="$tab['icon']" class="size-5" />{{ $tab['label'] }}
                     </a>
                 @endforeach
-            </nav>
+            </x-scroll-row>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-end gap-2">
                 <x-button variant="secondary" icon="filter" @click="$dispatch('open-modal', 'saring-ternak')">
                     Saring <span x-show="activeCount" x-cloak class="ml-1 grid size-6 place-items-center rounded-full bg-accent-400 text-sm text-brand-950" x-text="activeCount"></span>
                 </x-button>
@@ -64,14 +71,9 @@
                     class="focus-ring tap inline-flex items-center gap-2 rounded-full border border-accent-300 bg-white px-4 font-semibold text-accent-800 transition hover:bg-accent-50 aria-pressed:border-accent-500 aria-pressed:bg-accent-100">
                     <x-icon name="star" class="size-5" />Siap qurban
                 </button>
-                <label class="ml-auto flex items-center gap-2 text-sm font-semibold text-ink-muted">
-                    <span>Urutkan</span>
-                    <select x-model="form.sort" @change="apply()" class="focus-ring h-12 rounded-control border border-line bg-white px-3 text-base font-semibold text-ink">
-                        @foreach ($sorts as $sort)
-                            <option value="{{ $sort['value'] === 'terbaru' ? '' : $sort['value'] }}" @selected($filters->sort->value === $sort['value'])>{{ $sort['label'] }}</option>
-                        @endforeach
-                    </select>
-                </label>
+                <div class="ml-auto w-full min-w-0 sm:w-60">
+                    <x-form.select name="" label="Urutkan" :options="$sortOptions" :value="$filters->sort->value === 'terbaru' ? '' : $filters->sort->value" x-model="form.sort" @change="apply()" />
+                </div>
             </div>
 
             <ul x-show="chips.length" x-cloak class="flex flex-wrap gap-2" aria-label="Filter aktif">
@@ -145,7 +147,11 @@
                     <x-icon name="chevron-down" class="size-5" />
                     <span x-text="appending ? 'Memuat…' : 'Muat lagi'">Muat lagi</span>
                 </a>
-                <p class="text-sm text-ink-soft" x-text="shownText"></p>
+                <p class="text-sm text-ink-muted" x-text="shownText"></p>
+            </div>
+            <div x-show="items.length > 0 && !hasMore && !loading && !error" x-cloak class="mt-8 flex flex-col items-center gap-3 text-center">
+                <p class="text-ink-muted" x-text="shownText"></p>
+                <x-button variant="outline" icon="chevron-up" @click="window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })">Kembali ke atas</x-button>
             </div>
         </section>
 
@@ -153,38 +159,13 @@
         <x-modal name="saring-ternak" title="Saring {{ $what }}" description="Pilih yang Anda cari, lalu tekan Tampilkan." size="lg">
             <form id="form-saring" class="flex flex-col gap-6" @submit.prevent="apply(); $dispatch('close-modal', 'saring-ternak')">
                 @unless ($species)
-                    <fieldset class="flex flex-col gap-2">
-                        <legend class="mb-2 font-bold text-brand-900">Jenis ternak</legend>
-                        <div class="grid grid-cols-3 gap-2">
-                            @foreach (['' => 'Semua', 'cow' => 'Sapi', 'goat' => 'Kambing'] as $value => $label)
-                                <label class="focus-within:shadow-focus tap flex cursor-pointer items-center justify-center rounded-control border border-line bg-white font-semibold has-checked:border-brand-800 has-checked:bg-brand-800 has-checked:text-white">
-                                    <input type="radio" class="sr-only" name="species" value="{{ $value }}" x-model="form.species" @change="form.breed = ''">{{ $label }}
-                                </label>
-                            @endforeach
-                        </div>
-                    </fieldset>
+                    <x-form.segmented name="" label="Jenis ternak" :options="['' => 'Semua', 'cow' => 'Sapi', 'goat' => 'Kambing']" x-model="form.species" @change="form.breed = ''" />
                 @endunless
 
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-bold text-brand-900">Ras</span>
-                    <select x-model="form.breed" class="focus-ring h-12 rounded-control border border-line bg-white px-3 text-base">
-                        <option value="">Semua ras</option>
-                        <template x-for="breed in breedOptions" :key="breed.species + breed.slug">
-                            <option :value="breed.slug" :selected="breed.slug === form.breed" x-text="breed.name + (breed.count ? ' (' + breed.count + ')' : '')"></option>
-                        </template>
-                    </select>
-                </label>
+                <x-form.combobox name="" label="Ras" placeholder="Semua ras. Ketik untuk mencari" :options="[]"
+                    x-model="form.breed" x-effect="options = breedChoices" />
 
-                <fieldset class="flex flex-col gap-2">
-                    <legend class="mb-2 font-bold text-brand-900">Jenis kelamin</legend>
-                    <div class="grid grid-cols-3 gap-2">
-                        @foreach (array_merge([['value' => '', 'label' => 'Semua']], $genders) as $gender)
-                            <label class="focus-within:shadow-focus tap flex cursor-pointer items-center justify-center rounded-control border border-line bg-white font-semibold has-checked:border-brand-800 has-checked:bg-brand-800 has-checked:text-white">
-                                <input type="radio" class="sr-only" name="gender" value="{{ $gender['value'] }}" x-model="form.gender">{{ $gender['label'] }}
-                            </label>
-                        @endforeach
-                    </div>
-                </fieldset>
+                <x-form.segmented name="" label="Jenis kelamin" :options="$genderOptions" x-model="form.gender" />
 
                 <fieldset class="flex flex-col gap-2">
                     <legend class="mb-2 font-bold text-brand-900">Kisaran harga</legend>
@@ -197,27 +178,20 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="flex flex-col gap-2">
-                    <legend class="mb-2 font-bold text-brand-900">Berat badan (kg)</legend>
-                    <div class="grid grid-cols-2 gap-3">
-                        <label class="flex flex-col gap-1 text-sm font-semibold text-ink-muted">Paling ringan
-                            <input type="number" inputmode="decimal" min="0" step="1" x-model="form.weight_min" placeholder="contoh 20" class="focus-ring h-12 rounded-control border border-line bg-white px-3 text-base text-ink">
-                        </label>
-                        <label class="flex flex-col gap-1 text-sm font-semibold text-ink-muted">Paling berat
-                            <input type="number" inputmode="decimal" min="0" step="1" x-model="form.weight_max" placeholder="contoh 400" class="focus-ring h-12 rounded-control border border-line bg-white px-3 text-base text-ink">
-                        </label>
+                <fieldset class="flex flex-col gap-3">
+                    <legend class="mb-1 font-bold text-brand-900">Berat badan</legend>
+                    <div class="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2">
+                        <x-form.number-stepper name="" label="Paling ringan" unit="kg" :step="5" :decimals="0" placeholder="contoh 20" optional x-model="form.weight_min" />
+                        <x-form.number-stepper name="" label="Paling berat" unit="kg" :step="5" :decimals="0" placeholder="contoh 400" optional x-model="form.weight_max" />
                     </div>
                 </fieldset>
 
-                <label class="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-control bg-accent-50 px-4 py-3 ring-1 ring-accent-200">
-                    <span class="flex items-center gap-2 font-bold text-accent-800"><x-icon name="star" class="size-5" />Hanya yang siap qurban</span>
-                    <input type="checkbox" x-model="form.qurban" class="size-6 accent-brand-800">
-                </label>
+                <x-form.checkbox name="" label="Hanya yang siap qurban" description="Ternak yang memenuhi syarat untuk hewan qurban." card x-model="form.qurban" />
             </form>
             <x-slot:footer>
-                <div class="grid grid-cols-[auto_1fr] gap-3">
-                    <x-button variant="ghost" @click="reset(); $dispatch('close-modal', 'saring-ternak')">Hapus</x-button>
-                    <x-button type="submit" form="form-saring" icon="check" block>Tampilkan hasil</x-button>
+                <div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-[auto_1fr]">
+                    <x-button variant="ghost" @click="reset(); $dispatch('close-modal', 'saring-ternak')">Hapus semua</x-button>
+                    <x-button type="submit" form="form-saring" icon="check" block><span x-text="previewText">Tampilkan hasil</span></x-button>
                 </div>
             </x-slot:footer>
         </x-modal>
