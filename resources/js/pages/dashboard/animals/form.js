@@ -457,6 +457,22 @@ export default function init(Alpine) {
             window.location.assign(this.isCreate ? this.config.listUrl : this.config.showUrl);
         },
 
+        /** Short live summary for the desktop side panel. */
+        summaryRows() {
+            const keep = ['Jenis', 'Nomor ternak', 'Nama', 'Ras', 'Jenis kelamin', 'Harga', 'Berat awal'];
+
+            return this.reviewRows()
+                .filter((row) => keep.includes(row.label))
+                .map((row) => {
+                    if (row.label === 'Jenis' && !this.form.species) {
+                        return { ...row, value: 'Belum dipilih' };
+                    }
+
+                    // "Belum diisi (tampil "Hubungi kami")" is too long for the narrow panel.
+                    return { ...row, value: row.value.replace(/\s*\(.*\)$/, '') };
+                });
+        },
+
         reviewRows() {
             const form = this.form;
             const genders = this.config.options?.genders ?? {};
