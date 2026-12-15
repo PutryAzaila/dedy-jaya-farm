@@ -7,7 +7,7 @@
       options  array  [value => 'Label'] or [value => ['label' => .., 'description' => .., 'icon' => ..]]
       value    mixed  checked value (falls back to old())
       columns  int    columns from sm breakpoint (default 2)
-      hint, error, alpineError, required
+      hint, error, alpineError, required, optional
     Extra attributes (e.g. x-model="form.species") are applied to every radio input.
     Usage: <x-form.radio-cards name="species" label="Jenis ternak" :options="['cow' => ['label' => 'Sapi', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'icon' => 'goat']]" x-model="form.species" />
 --}}
@@ -21,6 +21,7 @@
     'error' => null,
     'alpineError' => null,
     'required' => false,
+    'optional' => false,
 ])
 
 @php
@@ -30,10 +31,10 @@
     $baseId = str_replace(['[', ']', '.'], ['-', '', '-'], $name);
 @endphp
 
-<fieldset class="flex flex-col gap-2">
+<fieldset class="flex min-w-0 flex-col gap-2">
     @if ($label)
-        <legend class="mb-1.5 flex items-baseline gap-2 font-semibold text-brand-900">
-            {{ $label }} @if ($required)<span class="text-sm font-medium text-danger-600">wajib</span>@endif
+        <legend class="mb-1.5 flex flex-wrap items-baseline gap-x-2 font-semibold text-brand-900">
+            {{ $label }} @if ($optional && ! $required)<span class="text-sm font-normal text-ink-soft">(boleh kosong)</span>@endif
         </legend>
     @endif
     <div class="grid grid-cols-1 gap-3 {{ $gridCols }}">
@@ -43,7 +44,7 @@
                 $optionId = $baseId.'-'.\Illuminate\Support\Str::slug((string) $optionValue);
             @endphp
             <label for="{{ $optionId }}"
-                class="relative flex min-h-14 cursor-pointer items-center gap-3 rounded-control bg-white px-4 py-3 shadow-sm ring-1 ring-cream-300 transition hover:ring-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-700 has-[:focus-visible]:shadow-[var(--shadow-focus)]">
+                class="relative flex min-h-14 min-w-0 cursor-pointer items-center gap-3 rounded-control bg-white px-4 py-3 shadow-sm ring-1 ring-cream-300 transition select-none hover:ring-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-700 has-[:focus-visible]:shadow-[var(--shadow-focus)] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55">
                 <input type="radio" id="{{ $optionId }}" name="{{ $name }}" value="{{ $optionValue }}" class="peer sr-only"
                     @checked($checked !== '' && $checked === (string) $optionValue) @if ($required) required @endif {{ $attributes }}>
                 @isset($option['icon'])
@@ -51,14 +52,14 @@
                         <x-icon :name="$option['icon']" class="size-6" />
                     </span>
                 @endisset
-                <span class="flex flex-1 flex-col">
-                    <span class="font-semibold text-brand-900">{{ $option['label'] }}</span>
+                <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="font-semibold break-words text-brand-900">{{ $option['label'] }}</span>
                     @isset($option['description'])
                         <span class="text-sm text-ink-muted">{{ $option['description'] }}</span>
                     @endisset
                 </span>
-                <span class="grid size-6 shrink-0 place-items-center rounded-full ring-2 ring-cream-400 peer-checked:bg-brand-700 peer-checked:ring-brand-700" aria-hidden="true">
-                    <x-icon name="check" class="size-4 text-white" />
+                <span class="grid size-6 shrink-0 place-items-center rounded-full bg-white ring-2 ring-inset ring-cream-400 transition peer-checked:bg-brand-700 peer-checked:ring-brand-700 [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100" aria-hidden="true">
+                    <x-icon name="check" class="size-4 text-white" stroke-width="3" />
                 </span>
             </label>
         @endforeach

@@ -78,10 +78,10 @@
     $paths = $icons[$key] ?? $icons['info'];
 @endphp
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $attributes->get('stroke-width', '1.9') }}"
     stroke-linecap="round" stroke-linejoin="round"
     @if ($title) role="img" aria-label="{{ $title }}" @else aria-hidden="true" focusable="false" @endif
-    {{ $attributes->class(['size-5 shrink-0' => ! str_contains((string) $attributes->get('class'), 'size-')]) }}>
+    {{ $attributes->except('stroke-width')->class(['size-5 shrink-0' => ! str_contains((string) $attributes->get('class'), 'size-')]) }}>
     @if ($title)<title>{{ $title }}</title>@endif
     {!! $paths !!}
 </svg>

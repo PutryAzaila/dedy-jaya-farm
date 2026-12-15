@@ -149,23 +149,74 @@
             </x-card>
         </section>
 
-        <section class="{{ $section }}">
+        <section class="{{ $section }}" id="formulir">
             <h2 class="text-2xl">Formulir</h2>
+            <p class="max-w-3xl text-ink-muted">Semua kontrol dibuat khusus (bukan bawaan browser): tinggi minimal 48px, label selalu terlihat, kolom opsional ditandai “boleh kosong”, galat tampil di bawah kolom. Di HP, daftar pilihan dan kalender muncul dari bawah layar.</p>
             <x-card>
-                <form class="grid grid-cols-1 gap-5 md:grid-cols-2" x-data="{ form: { price_min: 25000000, weighed_at: null, species: 'cow' }, errors: { name: 'Nama wajib diisi.' } }" @submit.prevent>
+                <form class="grid grid-cols-1 gap-6 md:grid-cols-2"
+                    x-data="{ form: { price_min: 25000000, weighed_at: null, sort: 'newest', breed_id: null, breed_name: '', coat_color: '', breeds: [], scope: '', bcs: '3', weight: 352.5, labels: 8, birth_date: null, remember: true, permissions: ['animals.view'], is_published: true }, q: '', errors: { name: 'Nama wajib diisi.' } }"
+                    @submit.prevent>
                     <x-form.input name="name" label="Nama ternak" placeholder="Contoh: Bima" required alpine-error="errors.name" />
-                    <x-form.input name="weight_kg" label="Bobot" type="number" step="0.1" inputmode="decimal" suffix="kg" icon="scale" hint="Gunakan titik atau koma untuk desimal." />
-                    <x-form.rupiah name="price_min" label="Harga" model="form.price_min" />
-                    <x-form.date name="weighed_at" label="Tanggal timbang" max="today" model="form.weighed_at" />
-                    <x-form.select name="breed_id" label="Ras" :options="[1 => 'Limosin', 2 => 'Simental', 3 => 'Bali']" placeholder="Pilih ras" optional />
-                    <x-form.password name="password" label="Kata sandi" />
+                    <x-form.rupiah name="price_min" label="Harga" model="form.price_min" optional />
+
+                    <x-form.select name="sort" label="Urutkan" x-model="form.sort"
+                        :options="['newest' => 'Terbaru', 'price_asc' => 'Harga termurah', 'price_desc' => 'Harga termahal', 'weight_desc' => ['label' => 'Paling berat', 'description' => 'Berat timbang terakhir']]" />
+                    <x-form.combobox name="breed_id" label="Ras" x-model="form.breed_id" creatable create-name="breed_name" placeholder="Ketik nama ras…"
+                        :options="[1 => 'Limosin', 2 => 'Simental', 3 => 'Bali', 4 => 'Madura', 5 => 'Brahman', 6 => 'Peranakan Ongole']"
+                        @create="form.breed_name = $event.detail.query" hint="Belum ada di daftar? Ketik lalu pilih “Tambah”." />
+
+                    <x-form.multi-select name="breeds" label="Ras (boleh lebih dari satu)" x-model="form.breeds" searchable select-all optional
+                        :options="['limosin' => 'Limosin', 'simental' => 'Simental', 'bali' => 'Bali', 'madura' => 'Madura', 'brahman' => 'Brahman']" />
+                    <x-form.combobox name="coat_color" label="Warna bulu" x-model="form.coat_color" free-text optional icon="leaf" placeholder="Contoh: coklat"
+                        :options="['Putih', 'Coklat', 'Hitam', 'Belang hitam putih', 'Merah bata']" />
+
+                    <x-form.date name="weighed_at" label="Tanggal timbang" max="today" x-model="form.weighed_at" />
+                    <x-form.date name="birth_date" label="Tanggal lahir" max="today" empty optional x-model="form.birth_date" />
+                    <x-form.date name="next_due" label="Jadwal berikutnya" min="today" :quick="[7 => '1 minggu lagi', 30 => '1 bulan lagi', 90 => '3 bulan lagi']" empty optional />
+
                     <div class="md:col-span-2">
-                        <x-form.radio-cards name="species" label="Jenis ternak" x-model="form.species" :options="['cow' => ['label' => 'Sapi', 'description' => 'Maks. 2.000 kg', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'description' => 'Maks. 500 kg', 'icon' => 'goat']]" required />
+                        <x-form.number-stepper name="weight_kg" label="Berat sekarang" unit="kg" step="0.5" size="lg" :compare="340" compare-label="dari timbang 3 Des" warn-percent="15" x-model="form.weight" />
                     </div>
-                    <x-form.textarea name="note" label="Catatan" optional />
-                    <x-form.toggle name="is_published" label="Tampilkan di website" description="Pembeli bisa melihat ternak ini." :checked="true" />
+                    <x-form.number-stepper name="labels" label="Jumlah label QR" :min="1" :max="50" :decimals="0" unit="label" :chips="[4 => '4', 8 => '8', 12 => '12', 16 => '16']" x-model="form.labels" />
+
+                    <x-form.segmented name="scope" label="Jenis ternak" :options="['' => 'Semua', 'cow' => ['label' => 'Sapi', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'icon' => 'goat']]" x-model="form.scope" />
+                    <div class="md:col-span-2">
+                        <x-form.segmented name="bcs" label="Kondisi badan" :columns="5" size="lg" x-model="form.bcs"
+                            :options="['1' => ['label' => '1', 'description' => 'Kurus'], '2' => ['label' => '2', 'description' => 'Agak kurus'], '3' => ['label' => '3', 'description' => 'Sedang'], '4' => ['label' => '4', 'description' => 'Gemuk'], '5' => ['label' => '5', 'description' => 'Sangat gemuk']]" />
+                    </div>
+
+                    <x-form.search label="Cari ternak" placeholder="Nomor, nama, atau ras" x-model="q" show-label hint="Tekan Esc untuk menghapus." />
+                    <x-form.password name="password" label="Kata sandi" />
+
+                    <div class="flex flex-col gap-2">
+                        <x-form.checkbox name="remember" label="Ingat saya di HP ini" x-model="form.remember" />
+                        <x-form.checkbox name="permissions[]" value="animals.view" label="Lihat ternak" description="Daftar dan detail ternak" card x-model="form.permissions" />
+                        <x-form.checkbox name="permissions[]" value="animals.edit" label="Ubah ternak" description="Tambah, ubah, hapus ternak" card x-model="form.permissions" />
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <x-form.toggle name="is_published" label="Tampilkan di website" description="Pembeli bisa melihat ternak ini." x-model="form.is_published" />
+                        <x-form.textarea name="note" label="Catatan" optional rows="3" />
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <x-form.radio-cards name="species" label="Jenis ternak" :options="['cow' => ['label' => 'Sapi', 'description' => 'Maks. 2.000 kg', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'description' => 'Maks. 500 kg', 'icon' => 'goat']]" value="cow" required />
+                    </div>
+                    <div class="md:col-span-2">
+                        <x-form.file name="photos[]" label="Foto ternak" multiple optional hint="Bisa pilih beberapa foto sekaligus." />
+                    </div>
+                    <div class="md:col-span-2">
+                        <x-sticky-actions>
+                            <x-button variant="ghost">Batal</x-button>
+                            <x-button type="submit" icon="check">Simpan</x-button>
+                        </x-sticky-actions>
+                    </div>
                 </form>
             </x-card>
+            <x-scroll-row label="Contoh baris chip" class="gap-2">
+                @foreach (['Semua', 'Tersedia', 'Dibooking', 'Terjual', 'Belum ditimbang 30 hari', 'Ada jadwal terlambat', 'Belum punya QR', 'Belum ada foto'] as $chip)
+                    <button type="button" class="min-h-11 rounded-full bg-white px-4 font-semibold whitespace-nowrap text-brand-800 ring-1 ring-cream-300 aria-pressed:bg-brand-800 aria-pressed:text-white" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $chip }}</button>
+                @endforeach
+            </x-scroll-row>
         </section>
 
         <section class="{{ $section }}">

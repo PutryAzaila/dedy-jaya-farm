@@ -134,33 +134,6 @@ export function registerComponents(Alpine) {
     }));
 
     /**
-     * Date input that defaults to today.
-     * <div x-data="dateInput({ value: '', max: 'today' })"><input type="date" x-model="value" :max="maxDate"> <button @click="today()">Hari ini</button>
-     */
-    Alpine.data('dateInput', ({ value = null, max = null, min = null } = {}) => ({
-        value: value || fmt.todayIso(),
-        maxDate: max === 'today' ? fmt.todayIso() : max,
-        minDate: min === 'today' ? fmt.todayIso() : min,
-        get label() {
-            return fmt.formatDateLong(this.value, { withDay: true });
-        },
-        get isToday() {
-            return this.value === fmt.todayIso();
-        },
-        today() {
-            this.value = fmt.todayIso();
-        },
-        yesterday() {
-            this.value = fmt.todayIso(-1);
-        },
-        shift(days) {
-            const date = fmt.toDate(this.value) ?? new Date();
-            date.setDate(date.getDate() + days);
-            this.value = fmt.isoDate(date);
-        },
-    }));
-
-    /**
      * Debounced live search against the API (aborts stale requests).
      * x-data="debouncedSearch({ url: 'search/suggest', param: 'q', minLength: 2, syncUrl: true })"
      * <input x-model="q" @input="onInput()"> → results, meta, loading, error, hasSearched

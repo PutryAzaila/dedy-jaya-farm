@@ -7,7 +7,7 @@
       hint        string|null
       error       string|null  server error message (other form components pass $errors->first($name))
       alpineError string|null  Alpine expression holding the client error, e.g. "errors.price"
-      required    bool  shows "wajib"
+      required    bool  no visible marker (the control gets the required attribute); mark the exceptions with `optional`
       optional    bool  shows "(boleh kosong)"
     Usage: <x-form.field label="Catatan" for="note" hint="…"><textarea id="note" …></textarea></x-form.field>
 --}}
@@ -15,11 +15,9 @@
 
 <div {{ $attributes->class(['flex flex-col gap-1.5']) }}>
     @if ($label)
-        <label @if ($for) for="{{ $for }}" @endif class="flex items-baseline gap-2 font-semibold text-brand-900">
+        <label @if ($for) for="{{ $for }}" id="{{ $for }}-label" @endif class="flex flex-wrap items-baseline gap-x-2 font-semibold text-brand-900">
             {{ $label }}
-            @if ($required)
-                <span class="text-sm font-medium text-danger-600">wajib</span>
-            @elseif ($optional)
+            @if ($optional && ! $required)
                 <span class="text-sm font-normal text-ink-soft">(boleh kosong)</span>
             @endif
         </label>

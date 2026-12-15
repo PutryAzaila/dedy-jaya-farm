@@ -56,7 +56,7 @@ export async function lineChart(canvas, { labels, values, label = '', unit = '',
             },
             scales: {
                 y: { ticks: { callback: (value) => format(value) }, grid: { color: 'rgba(33,70,47,0.08)' } },
-                x: { grid: { display: false } },
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },
             },
         },
     });
@@ -83,7 +83,7 @@ export async function barChart(canvas, { labels, values, label = '', formatValue
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => formatValue(context.parsed.y) } } },
             scales: {
                 y: { beginAtZero: true, ticks: { callback: (value) => formatValue(value) }, grid: { color: 'rgba(33,70,47,0.08)' } },
-                x: { grid: { display: false } },
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } },
             },
         },
     });

@@ -94,7 +94,10 @@
 <head>
     @include('layouts.partials.head', ['entry' => 'dashboard', 'pwa' => true, 'noindex' => true, 'seo' => null, 'farmName' => $farmName])
 </head>
-<body x-data data-page="{{ $page ?? '' }}" class="min-h-dvh bg-cream-100 [--app-bar-height:3.75rem] lg:[--app-bar-height:4.5rem]">
+<body x-data data-page="{{ $page ?? '' }}" @class([
+    'min-h-dvh bg-cream-100 [--app-bar-height:3.75rem] lg:[--app-bar-height:4.5rem]',
+    '[--tabbar-h:calc(4.5rem+env(safe-area-inset-bottom))] lg:[--tabbar-h:0px]' => ! $hideTabBar,
+])>
     @if ($appUser)
         <script type="application/json" id="app-user">@json($appUser)</script>
     @endif
