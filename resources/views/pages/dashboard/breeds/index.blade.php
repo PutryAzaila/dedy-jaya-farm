@@ -82,9 +82,11 @@
                                 <x-ui.button size="sm" variant="secondary" icon="edit" @click="openEdit(breed)">Ubah</x-ui.button>
                             @endif
                             @if ($canDelete)
-                                <span x-bind:title="breed.can_delete ? null : 'Masih dipakai ternak, belum bisa dihapus'">
-                                    <x-ui.button size="sm" variant="ghost" icon="trash" class="text-danger-700 hover:bg-danger-50 disabled:opacity-50" x-bind:disabled="!breed.can_delete" @click="remove(breed)">Hapus</x-ui.button>
-                                </span>
+                                <x-ui.button size="sm" variant="ghost" icon="trash" class="text-danger-700 hover:bg-danger-50 disabled:opacity-50" x-bind:disabled="!breed.can_delete"
+                                    ::aria-describedby="breed.can_delete ? null : `ras-${breed.id}-alasan`" @click="remove(breed)">Hapus</x-ui.button>
+                                {{-- Visible reason (a hover title never shows on phones). --}}
+                                <p x-show="!breed.can_delete" :id="`ras-${breed.id}-alasan`" class="w-full text-sm text-ink-muted"
+                                    x-text="`Belum bisa dihapus: masih dipakai ${breed.animals_count} ternak. Ganti ras ternaknya dulu.`">Belum bisa dihapus: masih dipakai ternak.</p>
                             @endif
                         </div>
                     @endif

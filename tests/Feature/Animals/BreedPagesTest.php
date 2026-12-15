@@ -48,6 +48,19 @@ class BreedPagesTest extends TestCase
             ->assertSee(url('/dashboard/ras'), false);
     }
 
+    /**
+     * QA (revision 3 follow-up): the disabled "Hapus" on a breed in use gave no reason (a hover title only).
+     */
+    public function test_a_breed_in_use_shows_why_it_cannot_be_deleted(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ras')
+            ->assertOk()
+            ->assertSee('x-show="!breed.can_delete"', false)
+            ->assertSee('Belum bisa dihapus: masih dipakai')
+            ->assertSee(':aria-describedby="breed.can_delete ? null : `ras-${breed.id}-alasan`"', false);
+    }
+
     public function test_viewer_without_edit_rights_gets_a_read_only_page(): void
     {
         $this->actingAs($this->userWith('dashboard:home:view', 'dashboard:breeds:view'))
