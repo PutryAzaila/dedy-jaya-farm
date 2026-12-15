@@ -4,9 +4,9 @@ namespace App\Http\Requests\Api\V1\Animals;
 
 use App\Enums\Gender;
 use App\Enums\GoatEarType;
-use App\Enums\PermissionKey;
 use App\Enums\Species;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\Animal;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -29,7 +29,7 @@ abstract class AnimalFormRequest extends ApiFormRequest
      */
     protected function prepareForValidation(): void
     {
-        if (! $this->user()?->can(PermissionKey::AnimalsPublish->value)) {
+        if (! $this->user()?->can('publish', Animal::class)) {
             $this->getInputSource()->remove('is_published');
             $this->request->remove('is_published');
             $this->query->remove('is_published');

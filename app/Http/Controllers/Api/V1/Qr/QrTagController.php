@@ -15,6 +15,7 @@ use App\Models\QrTag;
 use App\Services\Qr\QrTagService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class QrTagController extends ApiController
 {
@@ -27,6 +28,8 @@ class QrTagController extends ApiController
 
     public function stats(): QrStatsResource
     {
+        Gate::authorize('viewAny', QrTag::class);
+
         return new QrStatsResource($this->qrTags->stats());
     }
 
@@ -63,6 +66,8 @@ class QrTagController extends ApiController
 
     public function show(QrTag $qrTag): QrTagResource
     {
+        Gate::authorize('view', $qrTag);
+
         return new QrTagResource($this->qrTags->forDisplay($qrTag));
     }
 
@@ -76,6 +81,8 @@ class QrTagController extends ApiController
 
     public function destroy(QrTag $qrTag): JsonResponse
     {
+        Gate::authorize('delete', $qrTag);
+
         $this->qrTags->delete($qrTag);
 
         return $this->message("QR {$qrTag->code} sudah dihapus.");

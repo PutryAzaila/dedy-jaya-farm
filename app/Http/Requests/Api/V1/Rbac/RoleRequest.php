@@ -5,6 +5,8 @@ namespace App\Http\Requests\Api\V1\Rbac;
 use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Models\Role;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -12,6 +14,16 @@ use Illuminate\Validation\Rule;
  */
 class RoleRequest extends ApiFormRequest
 {
+    /**
+     * RolePolicy::create, or RolePolicy::update for PUT (only owners edit the owner role).
+     */
+    public function authorize(): Response
+    {
+        return $this->route('role') instanceof Role
+            ? Gate::forUser($this->user())->inspect('update', $this->route('role'))
+            : Gate::forUser($this->user())->inspect('create', Role::class);
+    }
+
     /**
      * @return array<string, mixed>
      */

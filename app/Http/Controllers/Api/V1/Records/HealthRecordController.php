@@ -16,6 +16,7 @@ use App\Services\Records\RecordFormat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Health history and scheduled tasks of an animal.
@@ -26,6 +27,8 @@ class HealthRecordController extends ApiController
 
     public function index(Request $request, Animal $animal): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', HealthRecord::class);
+
         $records = $this->health->history($animal);
         $open = $records->filter(fn (HealthRecord $record): bool => $record->task_status->isOpen());
 
@@ -85,12 +88,16 @@ class HealthRecordController extends ApiController
 
     public function reopen(HealthRecord $healthRecord): HealthRecordResource
     {
+        Gate::authorize('complete', $healthRecord);
+
         return (new HealthRecordResource($this->health->reopen($healthRecord)))
             ->additional(['message' => 'Jadwal dibuka lagi.']);
     }
 
     public function destroy(HealthRecord $healthRecord): HealthRecordResource
     {
+        Gate::authorize('delete', $healthRecord);
+
         $this->health->delete($healthRecord);
 
         return (new HealthRecordResource($healthRecord))
@@ -99,6 +106,8 @@ class HealthRecordController extends ApiController
 
     public function restore(HealthRecord $deletedHealthRecord): HealthRecordResource
     {
+        Gate::authorize('restore', $deletedHealthRecord);
+
         return (new HealthRecordResource($this->health->restore($deletedHealthRecord)))
             ->additional(['message' => 'Catatan "'.$deletedHealthRecord->title.'" dikembalikan.']);
     }

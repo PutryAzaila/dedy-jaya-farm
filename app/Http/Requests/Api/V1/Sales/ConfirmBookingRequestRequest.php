@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
 
@@ -15,7 +14,7 @@ class ConfirmBookingRequestRequest extends ApiFormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingRequestsConfirm->value);
+        return $this->user()?->can('confirm', $this->route('bookingRequest')) ?? false;
     }
 
     /**

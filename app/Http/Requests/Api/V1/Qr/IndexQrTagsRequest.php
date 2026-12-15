@@ -5,6 +5,7 @@ namespace App\Http\Requests\Api\V1\Qr;
 use App\Data\Qr\QrTagFilters;
 use App\Enums\QrTagFilter;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\QrTag;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,7 @@ class IndexQrTagsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('viewAny', QrTag::class) ?? false;
     }
 
     /**

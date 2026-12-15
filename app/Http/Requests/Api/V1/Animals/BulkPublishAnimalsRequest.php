@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\BulkActionRequest;
+use App\Models\Animal;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -12,9 +12,9 @@ use Illuminate\Validation\Rules\Exists;
  */
 class BulkPublishAnimalsRequest extends BulkActionRequest
 {
-    protected function permission(): PermissionKey
+    public function authorize(): bool
     {
-        return PermissionKey::AnimalsPublish;
+        return $this->user()?->can('publish', Animal::class) ?? false;
     }
 
     protected function scope(): Exists

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
-use App\Enums\PermissionKey;
 use App\Enums\Species;
+use App\Models\Breed;
 use Illuminate\Validation\Rule;
 
 /**
@@ -14,7 +14,7 @@ class StoreBreedRequest extends BreedFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BreedsCreate->value);
+        return $this->user()?->can('create', Breed::class) ?? false;
     }
 
     /**

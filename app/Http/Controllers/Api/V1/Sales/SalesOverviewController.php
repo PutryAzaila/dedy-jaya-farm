@@ -11,6 +11,7 @@ use App\Models\Animal;
 use App\Services\Sales\AnimalCommerceService;
 use App\Services\Sales\SalesStatsService;
 use App\Services\SettingsService;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Counters for the /dashboard/penjualan tabs and the "Booking & Jual" tab of one animal.
@@ -35,8 +36,10 @@ class SalesOverviewController extends ApiController
         ));
     }
 
-    public function animal(SalesAreaRequest $request, Animal $animal, AnimalCommerceService $commerce): AnimalCommerceResource
+    public function animal(Animal $animal, AnimalCommerceService $commerce): AnimalCommerceResource
     {
+        Gate::authorize('viewCommerce', $animal);
+
         return AnimalCommerceResource::make($commerce->summary($animal));
     }
 }

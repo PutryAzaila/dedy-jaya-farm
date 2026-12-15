@@ -10,7 +10,7 @@ class AssignQrTagRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('assign', $this->route('qrTag')) ?? false;
     }
 
     /**

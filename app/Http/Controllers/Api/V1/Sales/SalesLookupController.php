@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Api\V1\Sales;
 
 use App\Enums\AnimalStatus;
 use App\Http\Controllers\Api\ApiController;
-use App\Http\Requests\Api\V1\Sales\SalesLookupRequest;
+use App\Http\Requests\Api\V1\Sales\BuyerLookupRequest;
+use App\Http\Requests\Api\V1\Sales\SaleAnimalLookupRequest;
 use App\Http\Resources\V1\Sales\SalesAnimalResource;
 use App\Http\Resources\V1\Sales\SalesBuyerOptionResource;
 use App\Models\Animal;
@@ -19,7 +20,7 @@ class SalesLookupController extends ApiController
 {
     private const int LIMIT = 15;
 
-    public function buyers(SalesLookupRequest $request): AnonymousResourceCollection
+    public function buyers(BuyerLookupRequest $request): AnonymousResourceCollection
     {
         $search = $request->search();
         $digits = $search === null ? '' : (preg_replace('/\D+/', '', $search) ?? '');
@@ -39,7 +40,7 @@ class SalesLookupController extends ApiController
         return SalesBuyerOptionResource::collection($buyers);
     }
 
-    public function animals(SalesLookupRequest $request): AnonymousResourceCollection
+    public function animals(SaleAnimalLookupRequest $request): AnonymousResourceCollection
     {
         $search = $request->search();
 

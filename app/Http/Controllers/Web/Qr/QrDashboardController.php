@@ -10,6 +10,7 @@ use App\Services\Qr\QrTagBulkService;
 use App\Services\Qr\QrTagService;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -22,6 +23,8 @@ class QrDashboardController extends Controller
 
     public function index(): View
     {
+        Gate::authorize('viewAny', QrTag::class);
+
         return view('pages.dashboard.qr.index');
     }
 
@@ -30,6 +33,8 @@ class QrDashboardController extends Controller
      */
     public function print(Request $request, QrTagService $qrTags, QrTagBulkService $bulk, QrCodeService $qr, SettingsService $settings): View
     {
+        Gate::authorize('print', QrTag::class);
+
         $requestedSize = $request->query('ukuran');
         $size = (is_string($requestedSize) ? QrLabelSize::tryFrom($requestedSize) : null) ?? QrLabelSize::Small;
         $ids = $this->requestedIds($request, 'ids');

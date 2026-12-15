@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Dashboard;
 
+use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -9,12 +10,9 @@ class ReportRequest extends ApiFormRequest
 {
     public const int FIRST_YEAR = 2000;
 
-    /**
-     * Authorization is handled by the route's can:dashboard:reports:view middleware.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can(PermissionKey::ReportsView->value) ?? false;
     }
 
     /**

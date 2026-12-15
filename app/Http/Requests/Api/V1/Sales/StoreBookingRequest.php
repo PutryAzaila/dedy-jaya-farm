@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Data\Sales\BuyerData;
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
+use App\Models\Booking;
 
 /**
  * Book an available animal for a buyer (POST animals/{animal}/bookings).
@@ -16,7 +16,7 @@ class StoreBookingRequest extends ApiFormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingsCreate->value);
+        return $this->user()?->can('create', Booking::class) ?? false;
     }
 
     /**

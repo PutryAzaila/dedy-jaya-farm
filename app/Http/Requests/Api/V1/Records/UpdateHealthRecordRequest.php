@@ -16,6 +16,11 @@ class UpdateHealthRecordRequest extends ApiFormRequest
 {
     use HealthRecordMessages;
 
+    public function authorize(): bool
+    {
+        return $this->user()?->can('update', $this->route('healthRecord')) ?? false;
+    }
+
     /**
      * An overdue task keeps its (past) date when only other fields are edited: an
      * unchanged scheduled_for is dropped instead of failing the "not before today" rule.

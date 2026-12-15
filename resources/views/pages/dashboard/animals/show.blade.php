@@ -39,7 +39,7 @@
         'listUrl' => route('dashboard.animals.index'),
         'canUpdate' => $user->can('update', $animal),
         'canDelete' => $user->can('delete', $animal),
-        'canManagePhotos' => $user->can('dashboard:animal-photos:manage'),
+        'canManagePhotos' => $user->can('managePhotos', $animal),
         'archiveReasons' => $archiveReasons,
     ];
 @endphp

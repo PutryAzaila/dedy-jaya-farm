@@ -3,7 +3,7 @@
     Data: GET /api/v1/animals/{id}/photos. Variables: $animal.
 --}}
 @php
-    $canManagePhotos = auth()->user()->can('dashboard:animal-photos:manage');
+    $canManagePhotos = auth()->user()->can('managePhotos', $animal);
 @endphp
 
 <div x-data="animalPhotosTab" class="flex flex-col gap-5">

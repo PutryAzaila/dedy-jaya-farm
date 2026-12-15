@@ -5,8 +5,8 @@ namespace App\Enums;
 /**
  * Single source of truth for every permission, formatted "area:feature:action"
  * (e.g. "dashboard:animals:update"). The permissions table is synced from these cases
- * by RbacSeeder, a Gate is registered per case in AppServiceProvider and the same keys
- * guard routes (can: / can.any: middleware), Blade (@can) and Alpine ($store.auth.can).
+ * by RbacSeeder, a Gate is registered per case in AuthorizationServiceProvider, and the
+ * policies in app/Policies, Blade (@can) and Alpine ($store.auth.can) check the same keys.
  *
  * Case order is the order of the role editor: one group per feature.
  */

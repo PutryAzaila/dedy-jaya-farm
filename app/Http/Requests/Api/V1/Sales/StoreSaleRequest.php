@@ -3,10 +3,10 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Data\Sales\SaleData;
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
 use App\Models\Animal;
+use App\Models\Sale;
 use Illuminate\Support\Carbon;
 
 /**
@@ -19,7 +19,7 @@ class StoreSaleRequest extends ApiFormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::SalesCreate->value);
+        return $this->user()?->can('create', Sale::class) ?? false;
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Services\Records\WeightRecordService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Weighings of an animal: list with progress summary, record, correct, delete + undo.
@@ -24,6 +25,8 @@ class WeightRecordController extends ApiController
 
     public function index(Request $request, Animal $animal): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', WeightRecord::class);
+
         ['records' => $records, 'progress' => $progress] = $this->weights->history($animal);
 
         $collection = WeightRecordResource::collection($records);
@@ -77,6 +80,8 @@ class WeightRecordController extends ApiController
 
     public function destroy(WeightRecord $weightRecord): WeightRecordResource
     {
+        Gate::authorize('delete', $weightRecord);
+
         $this->weights->delete($weightRecord);
 
         return (new WeightRecordResource($weightRecord))
@@ -85,6 +90,8 @@ class WeightRecordController extends ApiController
 
     public function restore(WeightRecord $deletedWeightRecord): WeightRecordResource
     {
+        Gate::authorize('restore', $deletedWeightRecord);
+
         $record = $this->weights->restore($deletedWeightRecord);
 
         return (new WeightRecordResource($record))

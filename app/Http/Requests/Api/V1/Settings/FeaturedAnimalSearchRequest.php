@@ -2,17 +2,15 @@
 
 namespace App\Http\Requests\Api\V1\Settings;
 
+use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class FeaturedAnimalSearchRequest extends ApiFormRequest
 {
-    /**
-     * Authorization is handled by the route's can:dashboard:settings:update middleware.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can(PermissionKey::SettingsUpdate->value) ?? false;
     }
 
     /**

@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Staff accounts (dashboard:users:*). Owner-only rules live in UserManagementService.
@@ -30,11 +31,15 @@ class UserController extends ApiController
 
     public function roleOptions(RoleManagementService $roles): AnonymousResourceCollection
     {
+        Gate::authorize('viewRoleOptions', User::class);
+
         return RoleOptionResource::collection($roles->options());
     }
 
     public function show(User $user): UserResource
     {
+        Gate::authorize('view', $user);
+
         return UserResource::make($this->users->show($user));
     }
 
@@ -57,6 +62,8 @@ class UserController extends ApiController
 
     public function deactivate(Request $request, User $user): JsonResponse
     {
+        Gate::authorize('deactivate', $user);
+
         $user = $this->users->deactivate($request->user(), $user);
 
         return UserResource::make($user)
@@ -66,6 +73,8 @@ class UserController extends ApiController
 
     public function activate(Request $request, User $user): JsonResponse
     {
+        Gate::authorize('activate', $user);
+
         $user = $this->users->activate($request->user(), $user);
 
         return UserResource::make($user)->additional(['message' => "Akun {$user->name} aktif kembali."])->response();

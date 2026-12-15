@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
-use App\Enums\PermissionKey;
 use App\Enums\Species;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\Breed;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +12,7 @@ class IndexBreedsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->canAny([PermissionKey::BreedsView->value, PermissionKey::AnimalsCreate->value, PermissionKey::AnimalsUpdate->value]);
+        return $this->user()?->can('lookup', Breed::class) ?? false;
     }
 
     /**

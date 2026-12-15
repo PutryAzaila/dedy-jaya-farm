@@ -11,6 +11,11 @@ use Illuminate\Validation\Rule;
  */
 class RecordAnimalIndexRequest extends ApiFormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can('view-record-picker') ?? false;
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */

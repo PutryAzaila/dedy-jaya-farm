@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\V1\Sales\CorrectSaleRequest;
 use App\Http\Requests\Api\V1\Sales\IndexSaleCorrectionsRequest;
 use App\Http\Resources\V1\Sales\SaleCorrectionResource;
 use App\Models\Sale;
+use App\Models\SaleCorrection;
 use App\Repositories\Contracts\SaleCorrectionRepository;
 use App\Repositories\Eloquent\EloquentSaleCorrectionRepository;
 use App\Services\Sales\SaleService;
@@ -35,7 +35,7 @@ class SaleCorrectionController extends ApiController
     {
         $saleId = $request->route('sale');
 
-        if (is_numeric($saleId) && $request->user()?->can(PermissionKey::SaleCorrectionsCreate->value) && $corrections->existsForSale((int) $saleId)) {
+        if (is_numeric($saleId) && $request->user()?->can('create', SaleCorrection::class) && $corrections->existsForSale((int) $saleId)) {
             throw BusinessRuleException::withMessages(['sale' => 'Penjualan ini sudah dikoreksi sebelumnya, jadi tidak bisa dikoreksi lagi. Lihat riwayat koreksi untuk detailnya.']);
         }
 

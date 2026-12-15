@@ -8,9 +8,10 @@ use App\Services\Sales\SalesStatsService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 /**
- * Blade shell of /dashboard/penjualan (route needs one of PermissionKey::salesArea()). Tabs are
+ * Blade shell of /dashboard/penjualan (gate "view-sales-area": one of PermissionKey::salesArea()). Tabs are
  * filtered by their view permission; action buttons by their own permission; data comes from /api/v1.
  */
 class SalesPageController extends Controller
@@ -19,6 +20,8 @@ class SalesPageController extends Controller
 
     public function __invoke(Request $request, SalesStatsService $stats): View
     {
+        Gate::authorize('view-sales-area');
+
         $user = $request->user();
         $canRequests = $user->can(PermissionKey::BookingRequestsView->value);
         $canBookings = $user->can(PermissionKey::BookingsView->value);

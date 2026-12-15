@@ -7,6 +7,7 @@ use App\Models\QrTag;
 use App\Services\Qr\QrCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * QR images on the fly (cached by encoded URL). ?download=1 sends them as a file "QR-{code}.ext".
@@ -17,11 +18,15 @@ class QrTagImageController extends ApiController
 
     public function svg(Request $request, QrTag $qrTag): Response
     {
+        Gate::authorize('viewImage', $qrTag);
+
         return $this->image($request, $qrTag, $this->qr->svg($this->qr->urlFor($qrTag->code)), 'image/svg+xml', 'svg');
     }
 
     public function png(Request $request, QrTag $qrTag): Response
     {
+        Gate::authorize('viewImage', $qrTag);
+
         return $this->image($request, $qrTag, $this->qr->png($this->qr->urlFor($qrTag->code)), 'image/png', 'png');
     }
 

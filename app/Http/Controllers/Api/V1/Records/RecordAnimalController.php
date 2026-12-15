@@ -8,6 +8,7 @@ use App\Http\Resources\V1\Records\RecordAnimalResource;
 use App\Models\Animal;
 use App\Repositories\Contracts\RecordAnimalRepository;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Animal picker for the quick record flows (search by tag, name or scanned QR code).
@@ -27,6 +28,8 @@ class RecordAnimalController extends ApiController
 
     public function show(Animal $animal): RecordAnimalResource
     {
+        Gate::authorize('view-record-picker');
+
         return new RecordAnimalResource($this->animals->loadForPicker($animal));
     }
 }

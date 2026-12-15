@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Qr;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\BulkActionRequest;
+use App\Models\QrTag;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
@@ -12,9 +12,9 @@ use Illuminate\Validation\Rules\Exists;
  */
 class BulkDeleteQrTagsRequest extends BulkActionRequest
 {
-    protected function permission(): PermissionKey
+    public function authorize(): bool
     {
-        return PermissionKey::QrDelete;
+        return $this->user()?->can('delete', QrTag::class) ?? false;
     }
 
     protected function scope(): Exists

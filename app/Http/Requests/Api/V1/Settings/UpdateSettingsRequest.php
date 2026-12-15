@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1\Settings;
 
 use App\Enums\AnimalStatus;
+use App\Enums\PermissionKey;
 use App\Enums\SettingsGroup;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Support\PublicBaseUrl;
@@ -19,12 +20,9 @@ class UpdateSettingsRequest extends ApiFormRequest
 {
     public const int MAX_FEATURED = 9;
 
-    /**
-     * Authorization is handled by the route's can:dashboard:settings:update middleware.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can(PermissionKey::SettingsUpdate->value) ?? false;
     }
 
     public function group(): SettingsGroup

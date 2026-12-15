@@ -12,6 +12,11 @@ class CompleteHealthTaskRequest extends ApiFormRequest
 {
     use HealthRecordMessages;
 
+    public function authorize(): bool
+    {
+        return $this->user()?->can('complete', $this->route('healthRecord')) ?? false;
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */

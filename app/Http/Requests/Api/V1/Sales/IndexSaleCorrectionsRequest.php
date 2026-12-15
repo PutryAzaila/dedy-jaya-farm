@@ -2,14 +2,14 @@
 
 namespace App\Http\Requests\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\SaleCorrection;
 
 class IndexSaleCorrectionsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::SaleCorrectionsView->value);
+        return $this->user()?->can('viewAny', SaleCorrection::class) ?? false;
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Models\Breed;
 use App\Services\Animals\BreedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Breeds: lookup for the animal form combobox (and "Tambah ras" there) plus the breeds page
@@ -55,6 +56,8 @@ class BreedController extends ApiController
 
     public function destroy(Breed $breed): JsonResponse
     {
+        Gate::authorize('delete', $breed);
+
         $this->breeds->delete($breed);
 
         return $this->message("Ras \"{$breed->name}\" sudah dihapus.");

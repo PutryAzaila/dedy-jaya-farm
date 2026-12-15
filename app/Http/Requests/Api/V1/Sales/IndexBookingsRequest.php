@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Data\Sales\SalesListFilters;
-use App\Enums\PermissionKey;
 use App\Enums\Species;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\Booking;
 use Illuminate\Validation\Rule;
 
 /**
@@ -15,7 +15,7 @@ class IndexBookingsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingsView->value);
+        return $this->user()?->can('viewAny', Booking::class) ?? false;
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1\Qr;
 
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\QrTag;
 use App\Support\Qr\QrCodeSequence;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -11,7 +12,7 @@ class StoreQrTagRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', QrTag::class) ?? false;
     }
 
     protected function prepareForValidation(): void

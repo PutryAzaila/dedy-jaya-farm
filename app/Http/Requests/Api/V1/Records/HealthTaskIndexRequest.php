@@ -5,6 +5,7 @@ namespace App\Http\Requests\Api\V1\Records;
 use App\Enums\HealthTaskGroup;
 use App\Enums\Species;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\HealthRecord;
 use Illuminate\Validation\Rule;
 
 /**
@@ -12,6 +13,11 @@ use Illuminate\Validation\Rule;
  */
 class HealthTaskIndexRequest extends ApiFormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can('viewAny', HealthRecord::class) ?? false;
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */

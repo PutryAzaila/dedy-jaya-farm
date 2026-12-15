@@ -2,20 +2,22 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Enums\PermissionKey;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Exists;
 
 /**
  * Base request of every bulk action: `ids` is a list of 1..100 distinct integer ids that all
- * exist in the action's scope (one query for the whole list). Subclasses name the permission,
+ * exist in the action's scope (one query for the whole list). Subclasses authorize the action,
  * the scope, the item noun used in messages and any extra fields.
  */
 abstract class BulkActionRequest extends ApiFormRequest
 {
     public const int MAX_ITEMS = 100;
 
-    abstract protected function permission(): PermissionKey;
+    /**
+     * The policy check of the action, e.g. $this->user()?->can('publish', Animal::class).
+     */
+    abstract public function authorize(): bool;
 
     /**
      * Rows the ids must exist in (e.g. animals that are not in the trash).
@@ -26,11 +28,6 @@ abstract class BulkActionRequest extends ApiFormRequest
      * Noun for messages, e.g. "ternak", "jadwal", "QR".
      */
     abstract protected function itemNoun(): string;
-
-    public function authorize(): bool
-    {
-        return $this->user()?->can($this->permission()->value) ?? false;
-    }
 
     /**
      * @return array<string, ValidationRule|array<mixed>|string>

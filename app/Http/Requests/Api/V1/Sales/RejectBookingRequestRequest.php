@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 
 class RejectBookingRequestRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingRequestsReject->value);
+        return $this->user()?->can('reject', $this->route('bookingRequest')) ?? false;
     }
 
     /**

@@ -3,13 +3,14 @@
 namespace App\Http\Requests\Api\V1\Qr;
 
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\QrTag;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class AnimalOptionsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('assign', QrTag::class) ?? false;
     }
 
     /**

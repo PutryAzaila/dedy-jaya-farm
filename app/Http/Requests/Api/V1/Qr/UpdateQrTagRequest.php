@@ -9,7 +9,7 @@ class UpdateQrTagRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('update', $this->route('qrTag')) ?? false;
     }
 
     protected function prepareForValidation(): void

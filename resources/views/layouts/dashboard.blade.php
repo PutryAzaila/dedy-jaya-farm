@@ -48,7 +48,7 @@
             ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*'), 'permission' => 'dashboard:animals:view'],
             ['label' => 'Ras Ternak', 'icon' => 'tag', 'url' => url('/dashboard/ras'), 'active' => request()->is('dashboard/ras*'), 'permission' => 'dashboard:breeds:view'],
             ['label' => 'Kesehatan & Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'permission' => 'dashboard:health:view'],
-            ['label' => 'Booking & Penjualan', 'icon' => 'cash', 'url' => url('/dashboard/penjualan'), 'active' => request()->is('dashboard/penjualan*', 'dashboard/booking*'), 'permissions' => ['dashboard:bookings:view', 'dashboard:booking-requests:view', 'dashboard:sales:view', 'dashboard:sale-corrections:view']],
+            ['label' => 'Booking & Penjualan', 'icon' => 'cash', 'url' => url('/dashboard/penjualan'), 'active' => request()->is('dashboard/penjualan*', 'dashboard/booking*'), 'permission' => 'view-sales-area'],
             ['label' => 'QR Code', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'permission' => 'dashboard:qr:view'],
             ['label' => 'Laporan', 'icon' => 'chart', 'url' => url('/dashboard/laporan'), 'active' => request()->is('dashboard/laporan*'), 'permission' => 'dashboard:reports:view'],
         ]],

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
 use App\Models\Booking;
@@ -16,7 +15,7 @@ class UpdateBookingRequest extends ApiFormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingsExtend->value);
+        return $this->user()?->can('extend', $this->route('booking')) ?? false;
     }
 
     /**

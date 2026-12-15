@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 
 class CancelBookingRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingsCancel->value);
+        return $this->user()?->can('cancel', $this->route('booking')) ?? false;
     }
 
     /**

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Records;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\BulkActionRequest;
+use App\Models\HealthRecord;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -14,9 +14,9 @@ use Illuminate\Validation\Rules\Exists;
  */
 class BulkCompleteHealthTasksRequest extends BulkActionRequest
 {
-    protected function permission(): PermissionKey
+    public function authorize(): bool
     {
-        return PermissionKey::HealthComplete;
+        return $this->user()?->can('complete', HealthRecord::class) ?? false;
     }
 
     protected function scope(): Exists

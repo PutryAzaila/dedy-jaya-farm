@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Roles & permissions (dashboard:roles:*).
@@ -22,16 +23,22 @@ class RoleController extends ApiController
 
     public function index(): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', Role::class);
+
         return RoleResource::collection($this->roles->list());
     }
 
     public function permissions(Request $request): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', Role::class);
+
         return PermissionGroupResource::collection($this->roles->permissionGroups($request->user()));
     }
 
     public function show(Role $role): RoleResource
     {
+        Gate::authorize('view', $role);
+
         return RoleResource::make($this->roles->show($role));
     }
 
@@ -54,6 +61,8 @@ class RoleController extends ApiController
 
     public function destroy(Request $request, Role $role): JsonResponse
     {
+        Gate::authorize('delete', $role);
+
         $this->roles->delete($request->user(), $role);
 
         return $this->message("Peran {$role->name} sudah dihapus.");

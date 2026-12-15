@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\Qr\AssignQrTagRequest;
 use App\Http\Resources\V1\Qr\QrTagResource;
 use App\Models\QrTag;
 use App\Services\Qr\QrTagService;
+use Illuminate\Support\Facades\Gate;
 
 class QrTagAssignmentController extends ApiController
 {
@@ -38,6 +39,8 @@ class QrTagAssignmentController extends ApiController
 
     public function destroy(QrTag $qrTag): QrTagResource
     {
+        Gate::authorize('release', $qrTag);
+
         $animal = $this->qrTags->release($qrTag);
 
         return (new QrTagResource($this->qrTags->forDisplay($qrTag->fresh())))

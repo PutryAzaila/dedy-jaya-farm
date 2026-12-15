@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1\Animals;
 
-use App\Enums\PermissionKey;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\V1\Animals\ReorderAnimalPhotosRequest;
 use App\Http\Requests\Api\V1\Animals\StoreAnimalPhotosRequest;
@@ -46,7 +45,7 @@ class AnimalPhotoController extends ApiController
 
     public function cover(Animal $animal, AnimalPhoto $photo): JsonResponse
     {
-        Gate::authorize(PermissionKey::AnimalPhotosManage->value);
+        Gate::authorize('managePhotos', $animal);
 
         $this->photos->setCover($animal, $photo);
 
@@ -55,7 +54,7 @@ class AnimalPhotoController extends ApiController
 
     public function destroy(Animal $animal, AnimalPhoto $photo): JsonResponse
     {
-        Gate::authorize(PermissionKey::AnimalPhotosManage->value);
+        Gate::authorize('managePhotos', $animal);
 
         $this->photos->delete($animal, $photo);
 

@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Api\V1\Qr;
 
 use App\Data\Qr\AnimalQrOverview;
-use App\Enums\PermissionKey;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Resources\V1\Qr\AnimalQrResource;
 use App\Models\Animal;
+use App\Models\QrTag;
 use App\Services\Qr\QrTagService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * The QR tab on the animal detail page: view, "Buat & pasang QR" in one step, release.
@@ -21,11 +22,15 @@ class AnimalQrTagController extends ApiController
 
     public function show(Request $request, Animal $animal): AnimalQrResource
     {
+        Gate::authorize('viewAny', QrTag::class);
+
         return new AnimalQrResource($this->overview($request, $animal));
     }
 
     public function store(Request $request, Animal $animal): JsonResponse
     {
+        Gate::authorize('createAndAssign', QrTag::class);
+
         $tag = $this->qrTags->createAndAssign($animal, $request->user()?->id);
 
         return (new AnimalQrResource($this->overview($request, $animal->fresh())))
@@ -36,6 +41,8 @@ class AnimalQrTagController extends ApiController
 
     public function destroy(Request $request, Animal $animal): AnimalQrResource
     {
+        Gate::authorize('release', QrTag::class);
+
         $tag = $this->qrTags->releaseForAnimal($animal);
 
         if ($tag === null) {
@@ -48,6 +55,6 @@ class AnimalQrTagController extends ApiController
 
     private function overview(Request $request, Animal $animal): AnimalQrOverview
     {
-        return $this->qrTags->overviewFor($animal, (bool) $request->user()?->can(PermissionKey::QrAssign->value));
+        return $this->qrTags->overviewFor($animal, (bool) $request->user()?->can('assign', QrTag::class));
     }
 }

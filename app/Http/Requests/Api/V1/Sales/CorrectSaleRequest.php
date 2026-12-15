@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Sales;
 
-use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use App\Models\SaleCorrection;
 
 /**
  * Owner-level "Koreksi penjualan": cancel a recorded sale with a reason (dashboard:sale-corrections:create).
@@ -12,7 +12,7 @@ class CorrectSaleRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::SaleCorrectionsCreate->value);
+        return $this->user()?->can('create', SaleCorrection::class) ?? false;
     }
 
     /**

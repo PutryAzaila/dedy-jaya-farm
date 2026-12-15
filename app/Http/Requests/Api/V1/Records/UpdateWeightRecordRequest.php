@@ -7,6 +7,11 @@ use App\Models\WeightRecord;
 
 class UpdateWeightRecordRequest extends WeightRecordRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can('update', $this->route('weightRecord')) ?? false;
+    }
+
     protected function species(): Species
     {
         /** @var WeightRecord $record */

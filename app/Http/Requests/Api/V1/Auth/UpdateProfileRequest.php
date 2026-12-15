@@ -2,11 +2,17 @@
 
 namespace App\Http\Requests\Api\V1\Auth;
 
+use App\Enums\PermissionKey;
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends ApiFormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->can(PermissionKey::ProfileUpdate->value) ?? false;
+    }
+
     /**
      * @return array<string, mixed>
      */

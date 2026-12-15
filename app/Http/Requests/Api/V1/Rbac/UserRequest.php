@@ -4,6 +4,8 @@ namespace App\Http\Requests\Api\V1\Rbac;
 
 use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -13,6 +15,16 @@ use Illuminate\Validation\Rules\Password;
  */
 class UserRequest extends ApiFormRequest
 {
+    /**
+     * UserPolicy::create, or UserPolicy::update for PUT (its owner / higher-access message is kept).
+     */
+    public function authorize(): Response
+    {
+        return $this->route('user') instanceof User
+            ? Gate::forUser($this->user())->inspect('update', $this->route('user'))
+            : Gate::forUser($this->user())->inspect('create', User::class);
+    }
+
     /**
      * @return array<string, mixed>
      */
