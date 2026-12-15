@@ -11,9 +11,13 @@ return [
     | API, giving you convenient access to each backend using identical
     | syntax for each. The default queue connection is defined below.
     |
+    | This app defaults to "sync": jobs (e.g. photo processing) run right away
+    | in the request, so no queue worker is needed. Set QUEUE_CONNECTION to
+    | "database" (and run `php artisan queue:work`) to move them to a worker.
+    |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'database'),
+    'default' => env('QUEUE_CONNECTION', 'sync'),
 
     /*
     |--------------------------------------------------------------------------

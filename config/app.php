@@ -28,12 +28,6 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
-    'demo_admin' => [
-        'name' => env('DEMO_ADMIN_NAME', 'Admin Demo'),
-        'email' => env('DEMO_ADMIN_EMAIL', 'admin@dedijayafarm.test'),
-        'password' => env('DEMO_ADMIN_PASSWORD', 'DedyJayaDemo!2026'),
-    ],
-
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
@@ -71,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------

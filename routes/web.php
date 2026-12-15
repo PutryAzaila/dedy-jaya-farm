@@ -1,64 +1,146 @@
 <?php
 
-use App\Http\Controllers\AdminAuthController;
-use App\Http\Controllers\AdminCowController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AdminGoatController;
-use App\Http\Controllers\AdminGoatTagController;
-use App\Http\Controllers\AdminHealthRecordController;
-use App\Http\Controllers\AdminLivestockTagController;
-use App\Http\Controllers\AdminQrCodeController;
-use App\Http\Controllers\AdminSettingsController;
-use App\Http\Controllers\AdminWeightLogController;
-use App\Http\Controllers\PublicCatalogController;
-use App\Http\Controllers\PublicGoatController;
-use App\Http\Controllers\PublicHomeController;
-use App\Http\Controllers\PublicLivestockSearchController;
-use App\Http\Controllers\PublicTagController;
+use App\Http\Controllers\Web\Animals\AnimalPageController as DashboardAnimalPageController;
+use App\Http\Controllers\Web\Animals\BreedPageController;
+use App\Http\Controllers\Web\Auth\LogoutController;
+use App\Http\Controllers\Web\Dashboard\DashboardPageController;
+use App\Http\Controllers\Web\Public\AnimalPageController;
+use App\Http\Controllers\Web\Public\CatalogController;
+use App\Http\Controllers\Web\Public\ContactPageController;
+use App\Http\Controllers\Web\Public\HomeController;
+use App\Http\Controllers\Web\Public\LegacyCatalogRedirectController;
+use App\Http\Controllers\Web\Public\LowercasePathRedirectController;
+use App\Http\Controllers\Web\Public\SoldGalleryController;
+use App\Http\Controllers\Web\Qr\QrDashboardController;
+use App\Http\Controllers\Web\Qr\QrResolveController;
+use App\Http\Controllers\Web\Rbac\RbacPageController;
+use App\Http\Controllers\Web\Records\RecordPageController;
+use App\Http\Controllers\Web\Sales\SalesPageController;
+use App\Http\Controllers\Web\Seo\SeoFileController;
+use App\Http\Controllers\Web\Setup\SetupPageController;
+use App\Providers\SearchServiceProvider;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', PublicHomeController::class)->name('home');
-Route::get('/cari', PublicLivestockSearchController::class)->name('livestock.search');
-Route::get('/katalog', [PublicCatalogController::class, 'index'])->name('catalog');
-Route::get('/qr/{token}', [PublicTagController::class, 'show'])->name('tags.show');
-Route::get('/sapi/{slug}', [PublicCatalogController::class, 'show'])->name('cows.show');
-Route::get('/kambing', [PublicGoatController::class, 'index'])->name('goats.index');
-Route::get('/kambing/{slug}', [PublicGoatController::class, 'show'])->name('goats.show');
+/*
+|--------------------------------------------------------------------------
+| Web routes
+|--------------------------------------------------------------------------
+|
+| Web routes only render Blade shells, SEO files, the QR resolver and print
+| pages: every dashboard read/write goes through /api/v1 (routes/api.php).
+| Fixed paths come first so the public {species} patterns never shadow them.
+|
+*/
 
-Route::middleware('guest')->group(function () {
-    Route::get('/admin/login', [AdminAuthController::class, 'create'])->name('admin.login');
-    Route::post('/admin/login', [AdminAuthController::class, 'store'])->middleware('throttle:6,1');
+/*
+| SEO files: robots.txt, sitemaps and llms.txt. Stateless (no session or cookies) so the
+| public Cache-Control lets proxies and CDNs cache them.
+*/
+Route::controller(SeoFileController::class)->name('seo.')->withoutMiddleware(SeoFileController::STATEFUL_MIDDLEWARE)->group(function (): void {
+    Route::get('robots.txt', 'robots')->name('robots');
+    Route::get('sitemap.xml', 'sitemapIndex')->name('sitemap');
+    Route::get('sitemaps/pages.xml', 'sitemapPages')->name('sitemap.pages');
+    Route::get('sitemaps/animals.xml', 'sitemapAnimals')->name('sitemap.animals');
+    Route::get('llms.txt', 'llms')->name('llms');
+    Route::get('llms-full.txt', 'llmsFull')->name('llms-full');
 });
 
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
-    Route::get('/', AdminDashboardController::class)->name('dashboard');
-    Route::get('/tags', [AdminLivestockTagController::class, 'index'])->name('tags.index');
-    Route::post('/tags', [AdminLivestockTagController::class, 'store'])->name('tags.store');
-    Route::get('/goat-tags', [AdminGoatTagController::class, 'index'])->name('goat-tags.index');
-    Route::post('/goat-tags', [AdminGoatTagController::class, 'store'])->name('goat-tags.store');
-    Route::get('/goat-tags/{tag:code}/qr.svg', [AdminGoatTagController::class, 'svg'])->name('goat-tags.qr.svg');
-    Route::get('/goat-tags/{tag:code}/qr.png', [AdminGoatTagController::class, 'png'])->name('goat-tags.qr.png');
-    Route::resource('cows', AdminCowController::class)->except(['destroy']);
-    Route::resource('goats', AdminGoatController::class)->except(['destroy']);
-    Route::patch('/cows/{cow}/sold', [AdminCowController::class, 'markSold'])->name('cows.sold');
-    Route::post('/cows/{cow}/bookings', [AdminCowController::class, 'book'])->name('cows.bookings.store');
-    Route::patch('/cows/{cow}/bookings/cancel', [AdminCowController::class, 'cancelBooking'])->name('cows.bookings.cancel');
-    Route::post('/goats/{goat}/sold', [AdminGoatController::class, 'markSold'])->name('goats.sold');
-    Route::post('/goats/{goat}/bookings', [AdminGoatController::class, 'book'])->name('goats.bookings.store');
-    Route::patch('/goats/{goat}/bookings/cancel', [AdminGoatController::class, 'cancelBooking'])->name('goats.bookings.cancel');
-    Route::post('/goats/{goat}/tag', [AdminGoatController::class, 'assignTag'])->name('goats.tag.assign');
-    Route::post('/goats/{goat}/weights', [AdminGoatController::class, 'storeWeight'])->name('goats.weights.store');
-    Route::delete('/goats/{goat}/weights/{weightLog}', [AdminGoatController::class, 'destroyWeight'])->name('goats.weights.destroy');
-    Route::post('/goats/{goat}/health-records', [AdminGoatController::class, 'storeHealth'])->name('goats.health-records.store');
-    Route::delete('/goats/{goat}/health-records/{healthRecord}', [AdminGoatController::class, 'destroyHealth'])->name('goats.health-records.destroy');
-    Route::post('/cows/{cow}/tag', [AdminCowController::class, 'assignTag'])->name('cows.tag.assign');
-    Route::get('/tags/{tag:code}/qr.svg', [AdminQrCodeController::class, 'svg'])->name('tags.qr.svg');
-    Route::get('/tags/{tag:code}/qr.png', [AdminQrCodeController::class, 'png'])->name('tags.qr.png');
-    Route::post('/cows/{cow}/weights', [AdminWeightLogController::class, 'store'])->name('cows.weights.store');
-    Route::delete('/cows/{cow}/weights/{weightLog}', [AdminWeightLogController::class, 'destroy'])->name('cows.weights.destroy');
-    Route::post('/cows/{cow}/health-records', [AdminHealthRecordController::class, 'store'])->name('cows.health-records.store');
-    Route::delete('/cows/{cow}/health-records/{healthRecord}', [AdminHealthRecordController::class, 'destroy'])->name('cows.health-records.destroy');
-    Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
-    Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+/*
+| QR resolver /q/{code}: case-insensitive codes, rate limited per IP so scripted
+| code guessing cannot flood qr_scans.
+*/
+Route::get('q/{code}', QrResolveController::class)
+    ->where('code', '[A-Za-z0-9-]{1,20}')
+    ->middleware('throttle:public-api')
+    ->name('qr.resolve');
+
+/*
+| Setup wizard shell (404 once setup is complete).
+*/
+Route::get('setup', SetupPageController::class)->name('setup');
+
+/*
+| Authentication pages and legacy login redirects.
+*/
+Route::redirect('login', '/dashboard/masuk');
+Route::redirect('admin', '/dashboard/masuk');
+
+Route::view('dashboard/masuk', 'pages.auth.login')->middleware('guest')->name('login');
+
+/*
+| Dashboard shells (/dashboard/*). Data comes from /api/v1. Routes only require login: each
+| controller method authorizes through its policy or gate (AuthorizationServiceProvider).
+*/
+Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function (): void {
+    Route::controller(DashboardPageController::class)->group(function (): void {
+        Route::get('/', 'home')->name('home');
+        Route::get('profil', 'profile')->name('profile');
+        Route::get('laporan', 'reports')->name('reports');
+        Route::get('pengaturan', 'settings')->name('settings');
+    });
+
+    Route::controller(DashboardAnimalPageController::class)->prefix('ternak')->name('animals.')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::get('sampah', 'trash')->name('trash');
+        Route::get('{animal}', 'show')->whereNumber('animal')->name('show');
+        Route::get('{animal}/ubah', 'edit')->whereNumber('animal')->name('edit');
+    });
+
+    Route::get('ras', BreedPageController::class)->name('breeds.index');
+
+    Route::controller(RecordPageController::class)->group(function (): void {
+        Route::get('kesehatan', 'healthOverview')->name('health.index');
+        Route::get('catat/timbang', 'weigh')->name('records.weigh');
+        Route::get('catat/kesehatan', 'health')->name('records.health');
+    });
+
+    Route::get('penjualan', SalesPageController::class)->name('sales.index');
+
+    Route::controller(QrDashboardController::class)->prefix('qr')->name('qr.')->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::get('cetak', 'print')->name('print');
+    });
+
+    Route::controller(RbacPageController::class)->group(function (): void {
+        Route::get('pengguna', 'users')->name('users.index');
+        Route::get('peran', 'roles')->name('roles.index');
+    });
 });
+
+Route::post('dashboard/keluar', LogoutController::class)->middleware('auth')->name('logout');
+
+/*
+| Old /katalog and /cari pages redirect to the species catalogs (/cari picks the species from
+| the words). The no-JS hero search form still submits to /cari.
+*/
+Route::controller(LegacyCatalogRedirectController::class)->group(function (): void {
+    Route::get('katalog', 'catalog')->name('catalog.index');
+    Route::get('cari', 'search')->middleware('throttle:'.SearchServiceProvider::PAGE_RATE_LIMITER)->name('search');
+});
+
+/*
+| Public pages: home, contact, sold gallery, species catalogs (smart search + filters; the
+| search runs on the server, hence the rate limit) and animal pages.
+*/
+Route::get('/', HomeController::class)->name('home');
+Route::get('kontak', ContactPageController::class)->name('contact');
+Route::get('terjual', SoldGalleryController::class)->name('sold.index');
+
+Route::whereIn('species', ['sapi', 'kambing'])->group(function (): void {
+    Route::get('{species}', CatalogController::class)->middleware('throttle:'.SearchServiceProvider::PAGE_RATE_LIMITER)->name('catalog.species');
+    Route::get('{species}/{slug}', AnimalPageController::class)->where('slug', '[A-Za-z0-9-]+')->name('animals.show');
+});
+
+/*
+| Mixed-case public paths (/Sapi, /KAMBING, /Kontak/...) 301 to the lowercase path. Last of the
+| public routes, so it only sees paths the lowercase routes above did not match.
+*/
+Route::get('{path}', LowercasePathRedirectController::class)->where('path', LowercasePathRedirectController::PATH_PATTERN)->name('public.lowercase');
+
+/*
+| Local-only design system style guide.
+*/
+if (app()->isLocal()) {
+    Route::view('dev/styleguide', 'pages.dev.styleguide')->name('dev.styleguide');
+}
