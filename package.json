@@ -15,5 +15,13 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@alpinejs/collapse": "^3.17.6",
+        "@alpinejs/focus": "^3.17.6",
+        "@alpinejs/intersect": "^3.17.6",
+        "@alpinejs/persist": "^3.17.6",
+        "alpinejs": "^3.17.6",
+        "chart.js": "^4.6.3"
     }
 }
