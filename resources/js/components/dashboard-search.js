@@ -5,6 +5,8 @@ import { toneClass } from '../pages/dashboard/animals/shared';
 
 const MIN_LENGTH = 2;
 const PREVIEW_LIMIT = 6;
+/** Pause after the last keystroke before searching (also set on the input as x-on:input.debounce). */
+export const DASHBOARD_SEARCH_DEBOUNCE = 450;
 
 /**
  * Dashboard top-bar search with a live preview of matching animals (all statuses, incl. sold/archived),
@@ -13,6 +15,10 @@ const PREVIEW_LIMIT = 6;
  *
  * x-data="dashboardSearch({ q: '…', listUrl: '/dashboard/ternak' })"
  * Keyboard: ↓/↑ move through the results, Enter opens the highlighted animal (or the full list), Esc closes.
+ *
+ * Debounced on the input itself (x-on:input.debounce.450ms="onInput()"), so nothing runs while the operator is
+ * still typing; createSearch then sends at once, aborts an older request and skips a repeated term.
+ * The previous results stay on screen until the new ones arrive (no flashing skeleton between keystrokes).
  */
 export function dashboardSearch({ q = '', listUrl = '/dashboard/ternak' } = {}) {
     let search = null;
@@ -32,6 +38,7 @@ export function dashboardSearch({ q = '', listUrl = '/dashboard/ternak' } = {}) 
             search = createSearch({
                 request: (term, signal) => api.get('animals', { q: term, status: 'all', per_page: PREVIEW_LIMIT }, { signal, silent: true }),
                 minLength: MIN_LENGTH,
+                delay: 0,
                 onPendingChange: (busy) => (this.loading = busy),
             });
         },
@@ -75,16 +82,18 @@ export function dashboardSearch({ q = '', listUrl = '/dashboard/ternak' } = {}) 
         async onInput() {
             this.active = -1;
             this.failed = false;
-            this.show();
 
             if (this.tooShort) {
-                search.cancel?.();
+                search.cancel();
                 this.results = [];
                 this.total = 0;
                 this.searched = '';
+                this.close();
 
                 return;
             }
+
+            this.show();
 
             try {
                 const result = await search.run(this.trimmed);
@@ -130,7 +139,8 @@ export function dashboardSearch({ q = '', listUrl = '/dashboard/ternak' } = {}) 
         },
 
         submit(event) {
-            const animal = this.results[this.active];
+            // Only trust the highlighted row when it belongs to what is typed now (Enter during the debounce pause).
+            const animal = this.searched.toLowerCase() === this.trimmed.toLowerCase() ? this.results[this.active] : null;
 
             if (animal) {
                 event.preventDefault();

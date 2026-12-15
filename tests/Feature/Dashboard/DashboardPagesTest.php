@@ -67,6 +67,7 @@ class DashboardPagesTest extends TestCase
             ->assertOk()
             ->assertSee('id="cari-dashboard"', false)
             ->assertSee('dashboardSearch(', false)
+            ->assertSee('x-on:input.debounce.450ms="onInput()"', false)
             ->assertSee('id="cari-dashboard-hasil"', false);
 
         $role = Role::factory()->create();

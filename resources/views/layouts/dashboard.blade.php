@@ -180,19 +180,17 @@
                     <label for="cari-dashboard" class="sr-only">Cari ternak</label>
                     <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-soft" />
                     <input id="cari-dashboard" x-ref="input" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / nomor ternak…" autocomplete="off" maxlength="100"
-                        x-model="query" @input="onInput()" @focus="if (trimmed) { show(); if (!searched) onInput(); }"
+                        x-model="query" x-on:input.debounce.450ms="onInput()" @focus="if (!tooShort) { show(); if (!searched) onInput(); }"
                         @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)"
                         role="combobox" aria-autocomplete="list" aria-controls="cari-dashboard-hasil" :aria-expanded="open.toString()"
                         :aria-activedescendant="active >= 0 ? `cari-dashboard-opsi-${active}` : null"
                         class="min-h-11 w-full rounded-xl border-0 bg-white pr-10 pl-11 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
                     <span x-show="loading" x-cloak class="absolute top-1/2 right-3.5 size-4 -translate-y-1/2 animate-spin rounded-full border-2 border-brand-200 border-t-brand-700" aria-hidden="true"></span>
 
-                    <div x-show="open && trimmed" x-cloak x-ref="panel" id="cari-dashboard-hasil" role="listbox" aria-label="Hasil pencarian ternak"
+                    <div x-show="open && !tooShort" x-cloak x-ref="panel" id="cari-dashboard-hasil" role="listbox" aria-label="Hasil pencarian ternak"
                         x-transition:enter="transition ease-out duration-150 motion-reduce:transition-none" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
                         x-transition:leave="transition ease-in duration-100 motion-reduce:transition-none" x-transition:leave-end="opacity-0"
                         class="scroll-area absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,30rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl bg-white p-2 text-left shadow-lift ring-1 ring-brand-900/10">
-                        <p x-show="tooShort" class="px-3 py-3 text-ink-muted">Ketik minimal 2 huruf untuk mencari.</p>
-
                         <template x-if="!tooShort && loading && !results.length">
                             <div class="flex flex-col gap-1" aria-hidden="true">
                                 <template x-for="i in 3" :key="i">
