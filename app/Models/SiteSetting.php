@@ -2,24 +2,22 @@
 
 namespace App\Models;
 
+use Database\Factories\SiteSettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Raw key/value row. Always read and write through App\Services\SettingsService,
+ * which applies types, defaults and caching.
+ *
+ * @property int $id
+ * @property string $key
+ * @property ?string $value
+ */
 #[Fillable(['key', 'value'])]
 class SiteSetting extends Model
 {
-    public static function get(string $key, ?string $default = null): ?string
-    {
-        return static::query()->where('key', $key)->value('value') ?? $default;
-    }
-
-    /**
-     * @param  array<string, string|null>  $settings
-     */
-    public static function setMany(array $settings): void
-    {
-        foreach ($settings as $key => $value) {
-            static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
-        }
-    }
+    /** @use HasFactory<SiteSettingFactory> */
+    use HasFactory;
 }
