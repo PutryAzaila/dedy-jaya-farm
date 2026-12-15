@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Gallery photo. While the image job has not run yet, url fields are null and is_processing is true.
+ * Gallery photo. While the image job has not run yet, url fields are null and is_processing is true;
+ * is_failed is true when the job gave up (delete the photo and upload it again).
  *
  * @mixin AnimalPhoto
  */
@@ -31,7 +32,9 @@ class AnimalPhotoResource extends JsonResource
             'caption' => $this->caption,
             'sort_order' => $this->sort_order,
             'is_cover' => $this->is_cover,
-            'is_processing' => $variants === null,
+            'is_processing' => $variants === null && $this->processing_failed_at === null,
+            'is_failed' => $variants === null && $this->processing_failed_at !== null,
+            'failed_message' => $variants === null && $this->processing_failed_at !== null ? 'Gagal diproses, coba unggah ulang' : null,
         ];
     }
 }

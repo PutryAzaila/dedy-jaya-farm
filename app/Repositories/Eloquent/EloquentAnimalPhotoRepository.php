@@ -57,11 +57,16 @@ class EloquentAnimalPhotoRepository implements AnimalPhotoRepository
                 return false;
             }
 
-            $current->forceFill(['variants' => $variants])->save();
+            $current->forceFill(['variants' => $variants, 'processing_failed_at' => null])->save();
             $photo->setRawAttributes($current->getAttributes(), true);
 
             return true;
         });
+    }
+
+    public function markProcessingFailed(AnimalPhoto $photo): void
+    {
+        AnimalPhoto::query()->whereKey($photo->getKey())->whereNull('variants')->update(['processing_failed_at' => now()]);
     }
 
     public function setCover(Animal $animal, AnimalPhoto $photo): void

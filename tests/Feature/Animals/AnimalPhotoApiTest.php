@@ -93,6 +93,32 @@ class AnimalPhotoApiTest extends TestCase
         $this->assertSame(1, $animal->photos()->where('is_cover', true)->count());
     }
 
+    public function test_failed_processing_job_marks_the_photo_and_the_api_reports_it(): void
+    {
+        $animal = Animal::factory()->cow()->create();
+        $photo = AnimalPhoto::factory()->unprocessed()->create(['animal_id' => $animal->id]);
+
+        (new ProcessAnimalPhoto($photo))->failed(new \RuntimeException('boom'));
+
+        $this->assertNotNull($photo->fresh()->processing_failed_at);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->getJson("/api/v1/animals/{$animal->id}/photos")
+            ->assertOk()
+            ->assertJsonPath('data.0.is_processing', false)
+            ->assertJsonPath('data.0.is_failed', true)
+            ->assertJsonPath('data.0.failed_message', 'Gagal diproses, coba unggah ulang');
+    }
+
+    public function test_failed_handler_does_not_flag_a_photo_that_already_has_variants(): void
+    {
+        $photo = AnimalPhoto::factory()->create();
+
+        (new ProcessAnimalPhoto($photo))->failed(new \RuntimeException('late'));
+
+        $this->assertNull($photo->fresh()->processing_failed_at);
+    }
+
     public function test_processing_job_cleans_up_when_the_photo_was_deleted_meanwhile(): void
     {
         Queue::fake();

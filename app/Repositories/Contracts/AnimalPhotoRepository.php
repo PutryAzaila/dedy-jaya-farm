@@ -40,6 +40,11 @@ interface AnimalPhotoRepository
      */
     public function saveVariants(AnimalPhoto $photo, array $variants): bool;
 
+    /**
+     * Flag a photo whose variants could never be built (no-op when it was deleted or already has variants).
+     */
+    public function markProcessingFailed(AnimalPhoto $photo): void;
+
     public function setCover(Animal $animal, AnimalPhoto $photo): void;
 
     /**

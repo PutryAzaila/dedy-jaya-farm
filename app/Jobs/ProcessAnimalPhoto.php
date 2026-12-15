@@ -43,4 +43,12 @@ class ProcessAnimalPhoto implements ShouldQueue
             $images->deleteFiles(null, $stale);
         }
     }
+
+    /**
+     * All retries are exhausted: flag the photo so the admin sees "Gagal diproses" instead of a spinner forever.
+     */
+    public function failed(?\Throwable $exception): void
+    {
+        app(AnimalPhotoRepository::class)->markProcessingFailed($this->photo);
+    }
 }

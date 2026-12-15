@@ -57,8 +57,11 @@
             <li class="relative flex flex-col overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-cream-300 motion-safe:animate-fade-in"
                 :class="photo.is_cover && 'ring-4 ring-accent-400'">
                 <div class="relative aspect-square bg-cream-200">
-                    <template x-if="!photo.is_processing">
+                    <template x-if="!photo.is_processing && !photo.is_failed">
                         <img :src="photo.thumb_url" :srcset="photo.srcset" sizes="(min-width: 1024px) 25vw, 50vw" :alt="`Foto ke-${index + 1}${photo.is_cover ? ' (sampul)' : ''}`" class="size-full object-cover" loading="lazy">
+                    </template>
+                    <template x-if="photo.is_failed">
+                        <div class="grid size-full place-items-center bg-danger-50 p-2 text-center text-sm font-semibold text-danger-700" role="alert" x-text="photo.failed_message">Gagal diproses, coba unggah ulang</div>
                     </template>
                     <template x-if="photo.is_processing">
                         <div class="skeleton grid size-full place-items-center text-sm font-semibold text-ink-muted">Diproses…</div>
