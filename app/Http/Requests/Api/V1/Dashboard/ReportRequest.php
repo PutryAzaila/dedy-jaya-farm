@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Requests\Api\V1\Dashboard;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class ReportRequest extends FormRequest
+{
+    public const int FIRST_YEAR = 2000;
+
+    /**
+     * Authorization is handled by the route's can:dashboard.finance middleware.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'year' => ['sometimes', 'integer', 'between:'.self::FIRST_YEAR.','.now()->year],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'year.integer' => 'Tahun laporan tidak valid.',
+            'year.between' => 'Tahun laporan tidak valid.',
+        ];
+    }
+
+    public function year(): int
+    {
+        return (int) ($this->validated('year') ?? now()->year);
+    }
+}
