@@ -30,7 +30,7 @@
     <div class="flex items-center gap-3 border-b border-line py-2 pr-2 pl-5 sm:hidden">
         <p class="min-w-0 flex-1 truncate text-lg font-bold text-brand-900">{{ $title ?? 'Pilih' }}</p>
         <button type="button" class="tap grid place-items-center rounded-full text-ink-muted hover:bg-cream-200" @click="closePanel(true)">
-            <x-icon name="x" class="size-6" /><span class="sr-only">Tutup</span>
+            <x-ui.icon name="x" class="size-6" /><span class="sr-only">Tutup</span>
         </button>
     </div>
     {{ $slot }}

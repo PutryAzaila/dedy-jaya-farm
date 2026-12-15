@@ -44,7 +44,7 @@ class DashboardPagesTest extends TestCase
 
         $this->actingAs(User::factory()->owner()->create())->get('/dashboard/pengaturan')
             ->assertOk()
-            ->assertSee('data-page="dashboard/settings"', false)
+            ->assertSee('data-page="dashboard/settings/index"', false)
             ->assertSee('Profil peternakan')
             ->assertSee('Alamat web &amp; QR', false);
     }

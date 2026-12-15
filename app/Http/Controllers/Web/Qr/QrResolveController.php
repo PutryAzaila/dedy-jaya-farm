@@ -28,7 +28,7 @@ class QrResolveController extends Controller
             return redirect()->away((string) $resolution->redirectUrl, 302);
         }
 
-        return view('qr.unassigned', [
+        return view('pages.public.qr-unassigned', [
             'code' => $resolution->tag->code,
             'farmName' => $settings->farmName(),
             'whatsapp' => $settings->whatsapp(),

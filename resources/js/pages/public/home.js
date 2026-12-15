@@ -1,9 +1,9 @@
 /**
  * Home page. The hero search is a plain GET form to /cari (works without JS). When the
- * SEARCH module ships resources/js/alpine/search-box.js exporting mountSearchBox(form),
+ * SEARCH module ships resources/js/components/search-box.js exporting mountSearchBox(form),
  * it is loaded lazily and enhances the form with live suggestions.
  */
-const searchBoxModules = import.meta.glob('../../alpine/search-box.js');
+const searchBoxModules = import.meta.glob('../../components/search-box.js');
 
 export default async function init(Alpine) {
     const loader = Object.values(searchBoxModules)[0];

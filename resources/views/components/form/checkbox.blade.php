@@ -47,7 +47,7 @@
         <input type="checkbox" id="{{ $id }}" @if ($name) name="{{ $name }}" @endif value="{{ $value }}" class="peer sr-only" @checked($isChecked)
             @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif {{ $attributes }}>
         <span class="grid size-6 shrink-0 place-items-center rounded-md bg-white ring-2 ring-inset ring-cream-400 transition group-hover:ring-brand-400 peer-checked:bg-brand-700 peer-checked:ring-brand-700 peer-focus-visible:shadow-[var(--shadow-focus)] peer-aria-[invalid=true]:ring-danger-600 [&>svg]:scale-50 [&>svg]:opacity-0 peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100" aria-hidden="true">
-            <x-icon name="check" class="size-4 text-white transition" stroke-width="3" />
+            <x-ui.icon name="check" class="size-4 text-white transition" stroke-width="3" />
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
             <span class="font-semibold break-words text-brand-900">{{ $label ?? $slot }}</span>
@@ -57,6 +57,6 @@
         </span>
     </label>
     @if ($error)
-        <p id="{{ $id }}-error" class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-icon name="alert" class="mt-0.5 size-4" />{{ $error }}</p>
+        <p id="{{ $id }}-error" class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-ui.icon name="alert" class="mt-0.5 size-4" />{{ $error }}</p>
     @endif
 </div>

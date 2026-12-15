@@ -3,7 +3,7 @@
     Always noindex. Loads resources/js/dashboard.js (PWA/SW + dashboard components).
 
     Usage:
-      @extends('layouts.dashboard', ['title' => 'Ternak', 'page' => 'dashboard/animals-index', 'breadcrumbs' => [...], 'back' => url('/dashboard')])
+      @extends('layouts.dashboard', ['title' => 'Ternak', 'page' => 'dashboard/animals/index', 'breadcrumbs' => [...], 'back' => url('/dashboard')])
       @section('content') … @endsection
 
     Variables (all optional):
@@ -108,7 +108,7 @@
     {{-- Desktop sidebar --}}
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-brand-900/8 bg-white lg:flex [view-transition-name:app-nav]" data-print-hide>
         <div class="flex h-[4.5rem] items-center border-b border-line px-5">
-            <x-logo :name="$farmName" href="{{ url('/dashboard') }}" />
+            <x-layout.logo :name="$farmName" href="{{ url('/dashboard') }}" />
         </div>
         <nav aria-label="Menu pengelola" class="flex-1 overflow-y-auto px-3 py-4">
             @foreach ($menu as $group)
@@ -121,7 +121,7 @@
                             <li>
                                 <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                                     class="focus-ring flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold text-ink-muted transition hover:bg-brand-50 hover:text-brand-900 aria-[current=page]:bg-brand-800 aria-[current=page]:text-white">
-                                    <x-icon :name="$item['icon']" class="size-6" />{{ $item['label'] }}
+                                    <x-ui.icon :name="$item['icon']" class="size-6" />{{ $item['label'] }}
                                 </a>
                             </li>
                         @endforeach
@@ -131,7 +131,7 @@
         </nav>
         <div class="border-t border-line p-4">
             <a href="{{ url('/') }}" target="_blank" class="focus-ring flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
-                <x-icon name="external" class="size-5" /> Lihat website
+                <x-ui.icon name="external" class="size-5" /> Lihat website
             </a>
         </div>
     </aside>
@@ -142,15 +142,15 @@
             <div class="flex h-[3.75rem] items-center gap-1 px-2">
                 @if (! empty($back))
                     <a href="{{ $back }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50">
-                        <x-icon name="arrow-left" class="size-6" /><span class="sr-only">Kembali</span>
+                        <x-ui.icon name="arrow-left" class="size-6" /><span class="sr-only">Kembali</span>
                     </a>
                 @else
-                    <x-logo :name="$farmName" mark-only href="{{ url('/dashboard') }}" class="ml-1.5 mr-1" />
+                    <x-layout.logo :name="$farmName" mark-only href="{{ url('/dashboard') }}" class="ml-1.5 mr-1" />
                 @endif
                 <p class="min-w-0 flex-1 truncate px-1 text-lg font-bold text-brand-900">{{ $title ?? 'Beranda' }}</p>
                 @stack('appbar-actions')
                 <a href="{{ url('/dashboard/ternak') }}?cari=1" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50">
-                    <x-icon name="search" class="size-6" /><span class="sr-only">Cari ternak</span>
+                    <x-ui.icon name="search" class="size-6" /><span class="sr-only">Cari ternak</span>
                 </a>
             </div>
         </header>
@@ -159,14 +159,14 @@
         <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100/95 px-8 backdrop-blur-md lg:flex" data-print-hide>
             <div class="min-w-0 flex-1">
                 @if (! empty($breadcrumbs))
-                    <x-breadcrumbs :items="$breadcrumbs" />
+                    <x-layout.breadcrumbs :items="$breadcrumbs" />
                 @else
                     <p class="truncate text-lg font-bold text-brand-900">{{ $title ?? 'Beranda' }}</p>
                 @endif
             </div>
             <form action="{{ url('/dashboard/ternak') }}" method="get" role="search" class="relative w-72 xl:w-80">
                 <label for="cari-dashboard" class="sr-only">Cari ternak</label>
-                <x-icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-soft" />
+                <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-soft" />
                 <input id="cari-dashboard" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / nomor ternak…"
                     class="min-h-11 w-full rounded-xl border-0 bg-white pr-3 pl-11 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
             </form>
@@ -176,16 +176,16 @@
                         class="focus-ring flex min-h-11 items-center gap-2 rounded-xl py-1 pr-2 pl-1 hover:bg-brand-50">
                         <span class="grid size-10 place-items-center rounded-full bg-accent-300 font-bold text-brand-950">{{ $initials }}</span>
                         <span class="max-w-32 truncate font-semibold text-brand-900">{{ $user->name }}</span>
-                        <x-icon name="chevron-down" class="size-4 text-ink-soft" />
+                        <x-ui.icon name="chevron-down" class="size-4 text-ink-soft" />
                     </button>
                     <div x-show="open" x-cloak x-transition.origin.top.right role="menu"
                         class="absolute right-0 mt-2 w-60 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-line">
                         @if ($canViewProfile)
-                            <a role="menuitem" href="{{ url('/dashboard/profil') }}" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-brand-50"><x-icon name="user" /> Profil & kata sandi</a>
+                            <a role="menuitem" href="{{ url('/dashboard/profil') }}" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-brand-50"><x-ui.icon name="user" /> Profil & kata sandi</a>
                         @endif
                         <form method="post" action="{{ $logoutUrl }}">
                             @csrf
-                            <button role="menuitem" type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 font-medium text-danger-700 hover:bg-danger-50"><x-icon name="logout" /> Keluar</button>
+                            <button role="menuitem" type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 font-medium text-danger-700 hover:bg-danger-50"><x-ui.icon name="logout" /> Keluar</button>
                         </form>
                     </div>
                 </div>
@@ -205,7 +205,7 @@
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                             class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-brand-800">
-                            <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon :name="$item['icon']" class="size-6" /></span>
+                            <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-ui.icon :name="$item['icon']" class="size-6" /></span>
                             {{ $item['label'] }}
                         </a>
                     </li>
@@ -214,7 +214,7 @@
                     <button type="button" @click="$dispatch('open-modal', 'aksi-catat')"
                         class="focus-ring group -mt-5 flex flex-col items-center gap-1 rounded-2xl text-xs font-bold text-brand-900">
                         <span class="grid size-14 place-items-center rounded-full bg-accent-400 text-brand-950 shadow-lift ring-4 ring-cream-100 transition motion-safe:group-active:scale-95">
-                            <x-icon name="plus" class="size-7" stroke-width="2.6" />
+                            <x-ui.icon name="plus" class="size-7" stroke-width="2.6" />
                         </span>
                         Catat
                     </button>
@@ -223,7 +223,7 @@
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                             class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-brand-800">
-                            <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon :name="$item['icon']" class="size-6" /></span>
+                            <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-ui.icon :name="$item['icon']" class="size-6" /></span>
                             {{ $item['label'] }}
                         </a>
                     </li>
@@ -231,7 +231,7 @@
                 <li>
                     <button type="button" @click="$dispatch('open-modal', 'menu-lainnya')" @if ($moreActive) aria-current="page" @endif
                         class="group flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-brand-800">
-                        <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon name="menu" class="size-6" /></span>
+                        <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-ui.icon name="menu" class="size-6" /></span>
                         Lainnya
                     </button>
                 </li>
@@ -240,27 +240,27 @@
     @endunless
 
     {{-- "+ Catat" action sheet --}}
-    <x-bottom-sheet name="aksi-catat" title="Mau mencatat apa?">
+    <x-ui.bottom-sheet name="aksi-catat" title="Mau mencatat apa?">
         <ul class="flex flex-col gap-2 pb-2">
             @forelse ($quickActions as $action)
                 <li>
                     <a href="{{ $action['url'] }}" class="focus-ring flex min-h-16 items-center gap-4 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-line hover:ring-brand-300">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-800"><x-icon :name="$action['icon']" class="size-6" /></span>
+                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-800"><x-ui.icon :name="$action['icon']" class="size-6" /></span>
                         <span class="flex flex-1 flex-col">
                             <span class="font-bold text-brand-900">{{ $action['label'] }}</span>
                             @isset($action['description'])<span class="text-sm text-ink-muted">{{ $action['description'] }}</span>@endisset
                         </span>
-                        <x-icon name="chevron-right" class="size-5 text-ink-soft" />
+                        <x-ui.icon name="chevron-right" class="size-5 text-ink-soft" />
                     </a>
                 </li>
             @empty
                 <li class="text-ink-muted">Belum ada tindakan yang bisa Anda lakukan.</li>
             @endforelse
         </ul>
-    </x-bottom-sheet>
+    </x-ui.bottom-sheet>
 
     {{-- "Lainnya" sheet --}}
-    <x-bottom-sheet name="menu-lainnya" title="Menu lainnya">
+    <x-ui.bottom-sheet name="menu-lainnya" title="Menu lainnya">
         <div class="flex flex-col gap-5 pb-2">
             @if ($user)
                 <div class="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-line">
@@ -285,7 +285,7 @@
                                 <li>
                                     <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                                         class="focus-ring flex min-h-20 flex-col justify-center gap-1.5 rounded-2xl bg-white p-3 font-semibold text-brand-900 ring-1 ring-line aria-[current=page]:ring-2 aria-[current=page]:ring-brand-700">
-                                        <x-icon :name="$item['icon']" class="size-6 text-brand-700" />{{ $item['label'] }}
+                                        <x-ui.icon :name="$item['icon']" class="size-6 text-brand-700" />{{ $item['label'] }}
                                     </a>
                                 </li>
                             @endforeach
@@ -297,24 +297,24 @@
                 <p class="font-bold text-brand-900">Pasang di layar HP</p>
                 <p class="mb-3 text-sm text-ink-muted" x-show="!canInstall && isIos">Ketuk tombol Bagikan di Safari, lalu pilih “Tambah ke Layar Utama”.</p>
                 <div class="flex gap-2">
-                    <x-button size="sm" icon="install" x-show="canInstall" @click="install()">Pasang aplikasi</x-button>
-                    <x-button size="sm" variant="ghost" @click="dismiss()">Nanti saja</x-button>
+                    <x-ui.button size="sm" icon="install" x-show="canInstall" @click="install()">Pasang aplikasi</x-ui.button>
+                    <x-ui.button size="sm" variant="ghost" @click="dismiss()">Nanti saja</x-ui.button>
                 </div>
             </div>
             <div class="flex flex-col gap-2">
-                <a href="{{ url('/') }}" target="_blank" class="focus-ring flex min-h-12 items-center gap-2 rounded-xl px-3 font-semibold text-brand-700 hover:bg-brand-50"><x-icon name="external" /> Lihat website</a>
+                <a href="{{ url('/') }}" target="_blank" class="focus-ring flex min-h-12 items-center gap-2 rounded-xl px-3 font-semibold text-brand-700 hover:bg-brand-50"><x-ui.icon name="external" /> Lihat website</a>
                 @if ($user)
                     <form method="post" action="{{ $logoutUrl }}">
                         @csrf
-                        <button type="submit" class="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 font-semibold text-danger-700 hover:bg-danger-50"><x-icon name="logout" /> Keluar</button>
+                        <button type="submit" class="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 font-semibold text-danger-700 hover:bg-danger-50"><x-ui.icon name="logout" /> Keluar</button>
                     </form>
                 @endif
             </div>
         </div>
-    </x-bottom-sheet>
+    </x-ui.bottom-sheet>
 
-    <x-toast-container offset :flash="session('status') ? ['message' => session('status'), 'tone' => session('status_tone', 'success')] : null" />
-    <x-confirm-dialog />
+    <x-layout.toast-container offset :flash="session('status') ? ['message' => session('status'), 'tone' => session('status_tone', 'success')] : null" />
+    <x-ui.confirm-dialog />
     @stack('modals')
     @stack('scripts')
 </body>

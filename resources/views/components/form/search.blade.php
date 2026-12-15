@@ -68,7 +68,7 @@
     <label for="{{ $id }}" @class(['font-semibold text-brand-900' => $showLabel, 'sr-only' => ! $showLabel])>{{ $label }}</label>
     <div class="flex min-w-0 gap-2">
         <div class="relative flex min-w-0 flex-1 items-center">
-            <x-icon name="search" @class(['pointer-events-none absolute left-4 text-ink-soft', 'size-6' => $lg, 'size-5' => ! $lg]) />
+            <x-ui.icon name="search" @class(['pointer-events-none absolute left-4 text-ink-soft', 'size-6' => $lg, 'size-5' => ! $lg]) />
             <input id="{{ $id }}" x-ref="input" name="{{ $name }}" type="search" value="{{ $initial }}" x-model="q" @input="onInput()" @keydown="onKeydown($event)"
                 @focus="open = results.length > 0" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="{{ $placeholder }}"
                 @if ($url) role="combobox" aria-autocomplete="list" :aria-expanded="open.toString()" aria-controls="{{ $id }}-saran" :aria-activedescendant="activeId" @endif
@@ -86,7 +86,7 @@
                 </span>
                 <button type="button" x-show="q && !loading @if ($loading) && !({{ $loading }}) @endif" x-cloak @click="clear()"
                     class="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-cream-200 hover:text-ink">
-                    <x-icon name="x" class="size-5" /><span class="sr-only">Hapus pencarian</span>
+                    <x-ui.icon name="x" class="size-5" /><span class="sr-only">Hapus pencarian</span>
                 </button>
             </div>
         </div>

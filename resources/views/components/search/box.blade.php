@@ -1,6 +1,6 @@
 {{--
     Smart search box (SEARCH module): a plain GET form to /cari that works without JS.
-    resources/js/alpine/search-box.js enhances it with live suggestions (mountSearchBox / mountAllSearchBoxes).
+    resources/js/components/search-box.js enhances it with live suggestions (mountSearchBox / mountAllSearchBoxes).
 
     @props
       value        string  current query
@@ -23,7 +23,7 @@
     {{ $attributes->class(['flex w-full flex-col gap-3 sm:flex-row']) }}>
     <label for="{{ $id }}-q" class="sr-only">Cari sapi atau kambing</label>
     <div class="relative flex-1" data-search-anchor>
-        <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 z-10 size-6 -translate-y-1/2 text-ink-soft" />
+        <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-4 z-10 size-6 -translate-y-1/2 text-ink-soft" />
         <input id="{{ $id }}-q" name="q" type="search" value="{{ $value }}" maxlength="200" autocomplete="off" enterkeyhint="search"
             placeholder="{{ $placeholder }}" @if ($autofocus) autofocus @endif
             @class([
@@ -32,5 +32,5 @@
                 'border-0 bg-white shadow-lift' => $tone === 'dark',
             ])>
     </div>
-    <x-button type="submit" :variant="$tone === 'dark' ? 'accent' : 'primary'" size="lg" icon="search">Cari</x-button>
+    <x-ui.button type="submit" :variant="$tone === 'dark' ? 'accent' : 'primary'" size="lg" icon="search">Cari</x-ui.button>
 </form>

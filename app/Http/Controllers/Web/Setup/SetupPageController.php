@@ -16,6 +16,6 @@ class SetupPageController extends Controller
     {
         abort_if($setup->isComplete(), Response::HTTP_NOT_FOUND);
 
-        return view('setup.wizard', ['defaults' => $setup->defaults()]);
+        return view('pages.setup.wizard', ['defaults' => $setup->defaults()]);
     }
 }

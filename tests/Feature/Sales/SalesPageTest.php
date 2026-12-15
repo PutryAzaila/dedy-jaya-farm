@@ -20,8 +20,8 @@ class SalesPageTest extends TestCase
         $this->actingAs(User::factory()->owner()->create())
             ->get('/dashboard/penjualan')
             ->assertOk()
-            ->assertViewIs('dashboard.sales.index')
-            ->assertSee('data-page="dashboard/sales-index"', false)
+            ->assertViewIs('pages.dashboard.sales.index')
+            ->assertSee('data-page="dashboard/sales/index"', false)
             ->assertSee('Permintaan')
             ->assertSee('Booking aktif')
             ->assertSee('Terjual')
@@ -59,7 +59,7 @@ class SalesPageTest extends TestCase
         $animal = Animal::factory()->create();
         $this->actingAs(User::factory()->owner()->create());
 
-        $html = view('dashboard.animals.tabs.booking', ['animal' => $animal])->render();
+        $html = view('pages.dashboard.animals.tabs.booking', ['animal' => $animal])->render();
 
         $this->assertStringContainsString("animalBookingTab({ animalId: {$animal->id} })", $html);
         $this->assertStringContainsString('salesActions(', $html);
@@ -70,7 +70,7 @@ class SalesPageTest extends TestCase
         $animal = Animal::factory()->create();
         $this->actingAs(User::factory()->worker()->create());
 
-        $html = view('dashboard.animals.tabs.booking', ['animal' => $animal])->render();
+        $html = view('pages.dashboard.animals.tabs.booking', ['animal' => $animal])->render();
 
         $this->assertStringContainsString('Tidak ada akses', $html);
         $this->assertStringNotContainsString('animalBookingTab', $html);

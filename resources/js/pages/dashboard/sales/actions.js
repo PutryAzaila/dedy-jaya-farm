@@ -9,7 +9,7 @@ import * as fmt from '../../../lib/format';
  *   actions: new-sale {} (pick an animal, then continues as sell) · book {animal} · sell {animal, booking?} · edit-booking {booking} · cancel-booking {booking}
  *            confirm-request {request} · reject-request {request} · correct-sale {sale} · receipt {receipt, title}
  * After a successful change it dispatches window event 'sales-changed' { action, data } so lists can refresh.
- * Markup: resources/views/dashboard/sales/partials/action-sheets.blade.php
+ * Markup: resources/views/pages/dashboard/sales/partials/action-sheets.blade.php
  */
 
 const SHEETS = {
@@ -390,7 +390,7 @@ export function bookingDeadline(booking) {
 }
 
 /**
- * Badge classes per semantic tone (same palette as <x-badge>).
+ * Badge classes per semantic tone (same palette as <x-ui.badge>).
  */
 export const TONE_CLASSES = {
     neutral: 'bg-cream-200 text-ink-muted ring-cream-300',

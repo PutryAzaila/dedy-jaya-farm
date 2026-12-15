@@ -40,7 +40,7 @@
 <x-form.field :label="$label" :for="$id" :hint="$hint" :error="$error ?: null" :alpine-error="$alpineError" :required="$required" :optional="$optional">
     <div class="relative flex items-center">
         @if ($icon)
-            <x-icon :name="$icon" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
+            <x-ui.icon :name="$icon" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
         @elseif ($prefix)
             <span class="pointer-events-none absolute left-4 font-semibold text-ink-muted">{{ $prefix }}</span>
         @endif

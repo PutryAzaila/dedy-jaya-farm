@@ -3,7 +3,7 @@
     Driven by window events from shared/task-actions.js; include once per page.
 --}}
 <div x-data="healthTaskSheets">
-    <x-bottom-sheet name="selesaikan-jadwal" title="Tandai sudah dikerjakan">
+    <x-ui.bottom-sheet name="selesaikan-jadwal" title="Tandai sudah dikerjakan">
         <template x-if="task">
             <form id="form-selesaikan-jadwal" class="flex flex-col gap-5 pb-2" @submit.prevent="submitComplete()">
                 <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
@@ -30,7 +30,7 @@
                     <button type="button" @click="showDetails = !showDetails" :aria-expanded="showDetails.toString()"
                         class="focus-ring flex min-h-14 w-full items-center justify-between rounded-2xl px-4 font-semibold text-brand-900">
                         <span>Obat, petugas, biaya <span class="font-normal text-ink-muted">(boleh kosong)</span></span>
-                        <x-icon name="chevron-down" class="size-5 transition" ::class="showDetails && 'rotate-180'" />
+                        <x-ui.icon name="chevron-down" class="size-5 transition" ::class="showDetails && 'rotate-180'" />
                     </button>
                     <div x-show="showDetails" x-collapse x-cloak>
                         <div class="flex flex-col gap-4 border-t border-line p-4">
@@ -51,12 +51,12 @@
             </form>
         </template>
         <x-slot:footer>
-            <x-button variant="secondary" @click="$dispatch('close-modal', 'selesaikan-jadwal')">Batal</x-button>
-            <x-button type="submit" form="form-selesaikan-jadwal" icon="check" loading-when="busy">Ya, sudah dikerjakan</x-button>
+            <x-ui.button variant="secondary" @click="$dispatch('close-modal', 'selesaikan-jadwal')">Batal</x-ui.button>
+            <x-ui.button type="submit" form="form-selesaikan-jadwal" icon="check" loading-when="busy">Ya, sudah dikerjakan</x-ui.button>
         </x-slot:footer>
-    </x-bottom-sheet>
+    </x-ui.bottom-sheet>
 
-    <x-bottom-sheet name="lewati-jadwal" title="Lewati jadwal ini?" description="Jadwal tidak dihapus, hanya ditandai dilewati beserta alasannya.">
+    <x-ui.bottom-sheet name="lewati-jadwal" title="Lewati jadwal ini?" description="Jadwal tidak dihapus, hanya ditandai dilewati beserta alasannya.">
         <template x-if="task">
             <form id="form-lewati-jadwal" class="flex flex-col gap-4 pb-2" @submit.prevent="submitSkip()">
                 <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
@@ -78,8 +78,8 @@
             </form>
         </template>
         <x-slot:footer>
-            <x-button variant="secondary" @click="$dispatch('close-modal', 'lewati-jadwal')">Batal</x-button>
-            <x-button type="submit" form="form-lewati-jadwal" variant="danger" loading-when="busy">Ya, lewati jadwal</x-button>
+            <x-ui.button variant="secondary" @click="$dispatch('close-modal', 'lewati-jadwal')">Batal</x-ui.button>
+            <x-ui.button type="submit" form="form-lewati-jadwal" variant="danger" loading-when="busy">Ya, lewati jadwal</x-ui.button>
         </x-slot:footer>
-    </x-bottom-sheet>
+    </x-ui.bottom-sheet>
 </div>

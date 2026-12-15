@@ -19,7 +19,7 @@ class CatalogPageTest extends TestCase
 
         $this->get('/katalog')
             ->assertOk()
-            ->assertViewIs('public.catalog')
+            ->assertViewIs('pages.public.catalog')
             ->assertSee('Sapiku')
             ->assertSee('Kambingku')
             ->assertDontSee('Laku')

@@ -42,8 +42,8 @@
     <div class="rounded-2xl bg-white ring-1 ring-line">
         <button type="button" @click="wmore = !wmore" :aria-expanded="wmore.toString()" aria-controls="{{ $prefix }}-tambahan"
             class="focus-ring flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl px-4 text-left font-semibold text-brand-900">
-            <span class="flex items-center gap-2"><x-icon name="camera" class="size-5 text-brand-700" /> Foto, catatan, video <span class="font-normal text-ink-muted">(boleh kosong)</span></span>
-            <x-icon name="chevron-down" class="size-5 transition" ::class="wmore && 'rotate-180'" />
+            <span class="flex items-center gap-2"><x-ui.icon name="camera" class="size-5 text-brand-700" /> Foto, catatan, video <span class="font-normal text-ink-muted">(boleh kosong)</span></span>
+            <x-ui.icon name="chevron-down" class="size-5 transition" ::class="wmore && 'rotate-180'" />
         </button>
         <div id="{{ $prefix }}-tambahan" x-show="wmore" x-collapse x-cloak>
             <div class="flex flex-col gap-4 border-t border-line p-4">
@@ -54,12 +54,12 @@
                             <img :src="wphoto.url || wphoto.existingUrl" alt="Foto timbangan" class="h-40 w-auto rounded-xl object-cover ring-1 ring-line">
                             <button type="button" @click="wphoto.url ? clearWeightPhoto() : removeExistingWeightPhoto()"
                                 class="tap absolute -top-3 -right-3 grid place-items-center rounded-full bg-white text-danger-700 shadow ring-1 ring-line">
-                                <x-icon name="trash" class="size-5" /><span class="sr-only">Hapus foto</span>
+                                <x-ui.icon name="trash" class="size-5" /><span class="sr-only">Hapus foto</span>
                             </button>
                         </div>
                     </template>
                     <label class="focus-ring inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-control bg-cream-100 px-4 font-semibold text-brand-800 ring-1 ring-cream-300 hover:bg-brand-50 has-[:focus-visible]:shadow-[var(--shadow-focus)]">
-                        <x-icon name="camera" class="size-5" />
+                        <x-ui.icon name="camera" class="size-5" />
                         <span x-text="wphoto.processing ? 'Menyiapkan foto…' : ((wphoto.url || wphoto.existingUrl) ? 'Ganti foto' : 'Ambil / pilih foto')"></span>
                         <input type="file" accept="image/*" capture="environment" class="sr-only" @change="pickWeightPhoto($event)">
                     </label>

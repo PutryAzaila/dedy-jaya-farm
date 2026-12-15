@@ -1,6 +1,6 @@
 import { api } from '../../../lib/api';
 import { notify } from '../../../lib/notify';
-import { failureMessage, flattenFieldErrors, initials, isEmail, passwordStrength } from '../../auth/form-helpers';
+import { failureMessage, flattenFieldErrors, initials, isEmail, passwordStrength } from '../../../lib/form-helpers';
 
 const blankUser = () => ({ name: '', email: '', phone: '', password: '', password_confirmation: '', role_ids: [] });
 

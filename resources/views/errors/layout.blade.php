@@ -6,7 +6,7 @@
     Variables:
       $code           int|string  HTTP status shown big
       $title          string      short heading
-      $illustration   string      <x-illustration> name
+      $illustration   string      <x-ui.illustration> name
       $selfContained  bool        5xx: skip SettingsService/session lookups entirely
     Sections: message (plain explanation), actions (buttons), extra (e.g. search box).
 --}}
@@ -72,7 +72,7 @@
 <body class="bg-cream-100">
     <main class="err-main flex min-h-dvh items-center justify-center px-4 py-10">
         <div class="err-card w-full max-w-xl rounded-sheet bg-white px-6 py-8 text-center shadow-lift sm:px-10 sm:py-10 motion-safe:animate-pop">
-            <x-illustration :name="$illustration ?? 'cow'" class="err-art mx-auto w-44" />
+            <x-ui.illustration :name="$illustration ?? 'cow'" class="err-art mx-auto w-44" />
             <p class="err-code nums mt-2 text-5xl font-extrabold tracking-tight text-accent-700">{{ $code ?? '' }}</p>
             <h1 class="err-title mt-3 text-2xl text-brand-900 sm:text-3xl">{{ $title ?? 'Terjadi kesalahan' }}</h1>
             <div class="err-text mx-auto mt-3 max-w-md text-ink-muted">
@@ -83,7 +83,7 @@
                 @yield('actions')
                 @if ($waUrl && ! ($hideWhatsapp ?? false))
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="err-btn err-btn-wa inline-flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto rounded-control bg-whatsapp px-5 font-semibold text-white hover:bg-whatsapp-dark focus-ring">
-                        <x-icon name="whatsapp" class="size-5" /> Hubungi via WhatsApp
+                        <x-ui.icon name="whatsapp" class="size-5" /> Hubungi via WhatsApp
                     </a>
                 @endif
             </div>

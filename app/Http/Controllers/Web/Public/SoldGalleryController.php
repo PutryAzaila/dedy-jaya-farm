@@ -18,7 +18,7 @@ class SoldGalleryController extends Controller
     {
         $page = $catalog->catalog(new CatalogFilters(status: AnimalStatus::Sold), url('/terjual'));
 
-        return view('public.sold', [
+        return view('pages.public.sold', [
             'results' => $page,
             'cards' => collect($page->items())->map(fn (Animal $animal): array => (new PublicAnimalCardResource($animal))->resolve($request))->all(),
             'seo' => $seo->sold($page),

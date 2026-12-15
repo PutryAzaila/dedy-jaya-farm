@@ -61,16 +61,16 @@ Route::get('setup', SetupPageController::class)->name('setup');
 Route::redirect('login', '/dashboard/masuk');
 Route::redirect('admin', '/dashboard/masuk');
 
-Route::view('dashboard/masuk', 'auth.login')->middleware('guest')->name('login');
+Route::view('dashboard/masuk', 'pages.auth.login')->middleware('guest')->name('login');
 
 /*
 | Dashboard shells (/dashboard/*). Data comes from /api/v1. Every page names the
 | permission it needs; the same keys hide menus and buttons in the views.
 */
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function (): void {
-    Route::view('/', 'dashboard.home')->can(PermissionKey::HomeView)->name('home');
-    Route::view('profil', 'dashboard.profile')->can(PermissionKey::ProfileView)->name('profile');
-    Route::view('laporan', 'dashboard.reports')->can(PermissionKey::ReportsView)->name('reports');
+    Route::view('/', 'pages.dashboard.home')->can(PermissionKey::HomeView)->name('home');
+    Route::view('profil', 'pages.dashboard.profile')->can(PermissionKey::ProfileView)->name('profile');
+    Route::view('laporan', 'pages.dashboard.reports')->can(PermissionKey::ReportsView)->name('reports');
 
     Route::controller(DashboardAnimalPageController::class)->prefix('ternak')->name('animals.')->group(function (): void {
         Route::get('/', 'index')->can(PermissionKey::AnimalsView)->name('index');
@@ -95,9 +95,9 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
         Route::get('cetak', 'print')->can(PermissionKey::QrPrint)->name('print');
     });
 
-    Route::view('pengaturan', 'dashboard.settings.index')->can(PermissionKey::SettingsView)->name('settings');
-    Route::view('pengguna', 'dashboard.rbac.users')->can(PermissionKey::UsersView)->name('users.index');
-    Route::view('peran', 'dashboard.rbac.roles')->can(PermissionKey::RolesView)->name('roles.index');
+    Route::view('pengaturan', 'pages.dashboard.settings.index')->can(PermissionKey::SettingsView)->name('settings');
+    Route::view('pengguna', 'pages.dashboard.rbac.users')->can(PermissionKey::UsersView)->name('users.index');
+    Route::view('peran', 'pages.dashboard.rbac.roles')->can(PermissionKey::RolesView)->name('roles.index');
 });
 
 Route::post('dashboard/keluar', LogoutController::class)->middleware('auth')->name('logout');
@@ -126,5 +126,5 @@ Route::whereIn('species', ['sapi', 'kambing'])->group(function (): void {
 | Local-only design system style guide.
 */
 if (app()->isLocal()) {
-    Route::view('dev/styleguide', 'dev.styleguide')->name('dev.styleguide');
+    Route::view('dev/styleguide', 'pages.dev.styleguide')->name('dev.styleguide');
 }

@@ -2,7 +2,7 @@
  * Helpers shared by the dashboard "Ternak" page modules (list, form, detail, trash).
  */
 
-/** Badge classes per semantic tone (mirrors <x-badge>). */
+/** Badge classes per semantic tone (mirrors <x-ui.badge>). */
 export const TONE_CLASSES = {
     neutral: 'bg-cream-200 text-ink-muted ring-cream-300',
     brand: 'bg-brand-50 text-brand-800 ring-brand-200',

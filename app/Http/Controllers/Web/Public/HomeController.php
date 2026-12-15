@@ -17,7 +17,7 @@ class HomeController extends Controller
     {
         $home = $settings->all();
 
-        return view('public.home', [
+        return view('pages.public.home', [
             'home' => $home,
             'featured' => $home['home_show_featured']
                 ? $catalog->featured()->map(fn (Animal $animal): array => (new PublicAnimalCardResource($animal))->resolve($request))->all()

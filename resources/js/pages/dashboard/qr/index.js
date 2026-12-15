@@ -1,6 +1,6 @@
 import { api } from '../../../lib/api';
 import { notify } from '../../../lib/notify';
-import { copyText } from '../../../alpine/components';
+import { copyText } from '../../../components/shared';
 import { animalLabel, errorMessage, printLink, scanText } from './shared';
 
 /**

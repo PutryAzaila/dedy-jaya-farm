@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * Contract keys: id, species{value,label}, slug, url, display_name, name, tag_number, breed{id,name,slug}|null,
  * gender{value,label}, age_label, current_weight_kg, price_range_label, price_min, price_max,
  * status{value,label,tone}, is_qurban_eligible, photo{url,src,srcset,alt,width,height}|null.
- * Flat aliases read by <x-animal-card>/<x-animal-card-template>: species_label, gender_label, weight_kg, price_label.
+ * Flat aliases read by <x-animal.card>/<x-animal.card-template>: species_label, gender_label, weight_kg, price_label.
  *
  * @mixin Animal
  */

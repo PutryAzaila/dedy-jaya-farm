@@ -84,7 +84,7 @@
     {{ $attributes->class(['relative min-w-0']) }}>
     <x-form.field :label="$label" :for="$id" :hint="$hint" :error="$error ?: null" :alpine-error="$alpineError" :required="$required" :optional="$optional">
         <div x-ref="anchor" class="relative flex items-center">
-            <x-icon :name="$icon" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
+            <x-ui.icon :name="$icon" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
             <input id="{{ $id }}" x-ref="trigger" type="text" role="combobox" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false"
                 :aria-expanded="open.toString()" :aria-controls="listId" :aria-activedescendant="activeId"
                 x-model="query" @input="onInput()" @focus="onFocus()" @click="open || show()" @keydown="onKeydown($event)"
@@ -100,11 +100,11 @@
                 </span>
                 <button type="button" x-show="query && !loading && !disabled" x-cloak @click="clear()" tabindex="-1"
                     class="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-cream-200 hover:text-ink">
-                    <x-icon name="x" class="size-5" /><span class="sr-only">Hapus pilihan</span>
+                    <x-ui.icon name="x" class="size-5" /><span class="sr-only">Hapus pilihan</span>
                 </button>
                 <button type="button" @click="toggle()" tabindex="-1" :disabled="disabled" aria-hidden="true"
                     class="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-cream-200">
-                    <x-icon name="chevron-down" class="size-5 transition" ::class="open && 'rotate-180'" />
+                    <x-ui.icon name="chevron-down" class="size-5 transition" ::class="open && 'rotate-180'" />
                 </button>
             </div>
         </div>
@@ -115,7 +115,7 @@
             <input type="hidden" name="{{ $createName }}" :value="created ?? ''" value="">
         @endif
         <p x-show="created" x-cloak class="flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-            <x-icon name="plus" class="size-4" /><span x-text="`“${created}” akan ditambahkan sebagai pilihan baru.`"></span>
+            <x-ui.icon name="plus" class="size-4" /><span x-text="`“${created}” akan ditambahkan sebagai pilihan baru.`"></span>
         </p>
     </x-form.field>
 
@@ -123,7 +123,7 @@
         <div class="border-b border-line p-3 sm:hidden">
             <label for="{{ $id }}-sheet" class="sr-only">{{ $label ?? 'Cari' }}</label>
             <div class="relative flex items-center">
-                <x-icon name="search" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
+                <x-ui.icon name="search" class="pointer-events-none absolute left-4 size-5 text-ink-soft" />
                 <input id="{{ $id }}-sheet" x-ref="sheetInput" type="text" role="combobox" aria-autocomplete="list" autocomplete="off"
                     :aria-expanded="open.toString()" :aria-controls="listId" :aria-activedescendant="activeId" x-model="query" @input="onInput()" @keydown="onKeydown($event)" placeholder="{{ $placeholder }}"
                     @mousedown.stop
@@ -139,13 +139,13 @@
                         <span class="break-words" x-text="option.label"></span>
                         <span x-show="option.description" class="text-sm font-normal text-ink-muted" x-text="option.description"></span>
                     </span>
-                    <x-icon name="check" class="size-5 shrink-0 text-brand-700" x-show="isSelected(option)" />
+                    <x-ui.icon name="check" class="size-5 shrink-0 text-brand-700" x-show="isSelected(option)" />
                 </li>
             </template>
             <li x-show="showCreate" :id="`${listId}-${items.length}`" role="option" aria-selected="false" :data-active="(active === items.length).toString()"
                 @click="create()" @mousemove="active = items.length"
                 class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 font-semibold text-brand-800 select-none data-[active=true]:bg-brand-50">
-                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100"><x-icon name="plus" class="size-5" /></span>
+                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-100"><x-ui.icon name="plus" class="size-5" /></span>
                 <span class="min-w-0 flex-1 break-words" x-text="createLabel"></span>
             </li>
             <li x-show="loading && items.length === 0" class="flex flex-col gap-2 p-2" role="presentation" aria-hidden="true">

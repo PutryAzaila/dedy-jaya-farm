@@ -1,6 +1,6 @@
 import { api } from '../../lib/api';
 import { notify } from '../../lib/notify';
-import { failureMessage, initials, isEmail } from '../auth/form-helpers';
+import { failureMessage, initials, isEmail } from '../../lib/form-helpers';
 
 /**
  * /dashboard/profil: own profile (GET /api/v1/me, PUT /api/v1/me/profile) and password (PUT /api/v1/me/password).

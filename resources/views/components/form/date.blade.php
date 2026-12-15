@@ -69,7 +69,7 @@
             @if ($error) aria-invalid="true" @elseif ($alpineError) x-bind:aria-invalid="{{ $alpineError }} ? 'true' : 'false'" @endif
             @disabled($disabled) :disabled="disabled" @click="toggle()" @keydown.down.prevent="show()"
             class="group flex min-h-12 w-full min-w-0 items-center gap-3 rounded-control bg-white py-2.5 pr-3 pl-4 text-left text-base shadow-sm ring-1 ring-inset ring-cream-300 transition hover:ring-brand-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 aria-expanded:ring-2 aria-expanded:ring-brand-600 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger-600 disabled:bg-cream-100">
-            <x-icon name="calendar" class="size-5 shrink-0 text-brand-700" />
+            <x-ui.icon name="calendar" class="size-5 shrink-0 text-brand-700" />
             <span class="min-w-0 flex-1 truncate" :class="value ? 'font-semibold text-ink' : 'text-ink-soft'" x-text="label || @js($placeholder)">{{ $displayInitial ?? $placeholder }}</span>
             <span id="{{ $id }}-relative" x-show="value" x-text="relative" class="hidden shrink-0 rounded-full bg-cream-100 px-2.5 py-0.5 text-sm font-semibold text-ink-muted min-[380px]:inline"></span>
         </button>
@@ -98,16 +98,16 @@
             <div class="flex items-center gap-1">
                 <button type="button" @click="view === 'days' ? shiftMonths(-1) : shiftYear(-1)" :disabled="view === 'days' && !canPrevMonth"
                     class="tap grid place-items-center rounded-full text-brand-800 hover:bg-brand-50 disabled:opacity-35">
-                    <x-icon name="chevron-left" class="size-6" /><span class="sr-only" x-text="view === 'days' ? 'Bulan sebelumnya' : 'Tahun sebelumnya'"></span>
+                    <x-ui.icon name="chevron-left" class="size-6" /><span class="sr-only" x-text="view === 'days' ? 'Bulan sebelumnya' : 'Tahun sebelumnya'"></span>
                 </button>
                 <button type="button" @click="view = view === 'days' ? 'months' : 'days'" :aria-expanded="(view === 'months').toString()"
                     class="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 text-lg font-bold text-brand-900 hover:bg-brand-50" aria-live="polite">
                     <span x-text="view === 'days' ? monthLabel : String(year)"></span>
-                    <x-icon name="chevron-down" class="size-4 text-ink-muted transition" ::class="view === 'months' && 'rotate-180'" />
+                    <x-ui.icon name="chevron-down" class="size-4 text-ink-muted transition" ::class="view === 'months' && 'rotate-180'" />
                 </button>
                 <button type="button" @click="view === 'days' ? shiftMonths(1) : shiftYear(1)" :disabled="view === 'days' && !canNextMonth"
                     class="tap grid place-items-center rounded-full text-brand-800 hover:bg-brand-50 disabled:opacity-35">
-                    <x-icon name="chevron-right" class="size-6" /><span class="sr-only" x-text="view === 'days' ? 'Bulan berikutnya' : 'Tahun berikutnya'"></span>
+                    <x-ui.icon name="chevron-right" class="size-6" /><span class="sr-only" x-text="view === 'days' ? 'Bulan berikutnya' : 'Tahun berikutnya'"></span>
                 </button>
             </div>
 

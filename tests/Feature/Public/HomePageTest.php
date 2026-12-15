@@ -19,7 +19,7 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertViewIs('public.home')
+            ->assertViewIs('pages.public.home')
             ->assertSee('Ternak sehat dari kandang kami')
             ->assertSee('id="hero-search"', false)
             ->assertSee('action="'.url('/cari').'"', false)

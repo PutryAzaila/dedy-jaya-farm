@@ -1,5 +1,5 @@
 import { api } from '../../lib/api';
-import { failureMessage, isEmail } from './form-helpers';
+import { failureMessage, isEmail } from '../../lib/form-helpers';
 
 /**
  * Login page (/dashboard/masuk): POST /api/v1/auth/login, then go to the page the user wanted.

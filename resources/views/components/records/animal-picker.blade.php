@@ -22,7 +22,7 @@
             placeholder="Ketik nomor, nama, atau kode QR" x-model="picker.q" loading="picker.loading"
             @search="picker.q = $event.detail.q; pickerLoad({ autoSelect: $event.detail.submit === true })" />
         <template x-if="picker.scanSupported">
-            <x-button variant="accent" size="lg" icon="qr" @click="startScan()">Pindai QR</x-button>
+            <x-ui.button variant="accent" size="lg" icon="qr" @click="startScan()">Pindai QR</x-ui.button>
         </template>
     </div>
 
@@ -31,26 +31,26 @@
 
     {{-- Loading --}}
     <div x-show="picker.loading" aria-busy="true" class="flex flex-col gap-3">
-        <x-skeleton variant="list-item" :count="4" />
+        <x-ui.skeleton variant="list-item" :count="4" />
     </div>
 
     {{-- Error --}}
     <template x-if="!picker.loading && picker.error">
-        <x-empty-state title="Daftar ternak belum bisa dimuat" illustration="broken-fence" compact>
+        <x-ui.empty-state title="Daftar ternak belum bisa dimuat" illustration="broken-fence" compact>
             <span x-text="picker.error"></span>
-            <x-slot:actions><x-button icon="refresh" @click="pickerLoad()">Coba lagi</x-button></x-slot:actions>
-        </x-empty-state>
+            <x-slot:actions><x-ui.button icon="refresh" @click="pickerLoad()">Coba lagi</x-ui.button></x-slot:actions>
+        </x-ui.empty-state>
     </template>
 
     {{-- Empty --}}
     <template x-if="!picker.loading && !picker.error && picker.items.length === 0">
-        <x-empty-state title="Ternak tidak ditemukan" illustration="magnifier" compact>
+        <x-ui.empty-state title="Ternak tidak ditemukan" illustration="magnifier" compact>
             <span x-show="picker.q">Tidak ada ternak dengan nomor, nama, atau QR “<span x-text="picker.q"></span>”. Periksa ejaannya atau hapus pencarian.</span>
             <span x-show="!picker.q">Belum ada ternak yang bisa dicatat. Ternak yang sudah terjual atau diarsipkan tidak muncul di sini.</span>
             <x-slot:actions>
-                <x-button variant="secondary" icon="x" x-show="picker.q" @click="pickerClearSearch()">Hapus pencarian</x-button>
+                <x-ui.button variant="secondary" icon="x" x-show="picker.q" @click="pickerClearSearch()">Hapus pencarian</x-ui.button>
             </x-slot:actions>
-        </x-empty-state>
+        </x-ui.empty-state>
     </template>
 
     {{-- List --}}
@@ -63,8 +63,8 @@
                         <template x-if="animal.thumb_url"><img :src="animal.thumb_url" alt="" class="size-full object-cover" loading="lazy"></template>
                         <template x-if="!animal.thumb_url">
                             <span>
-                                <x-icon name="cow" class="size-7" x-show="animal.species.value === 'cow'" />
-                                <x-icon name="goat" class="size-7" x-show="animal.species.value !== 'cow'" />
+                                <x-ui.icon name="cow" class="size-7" x-show="animal.species.value === 'cow'" />
+                                <x-ui.icon name="goat" class="size-7" x-show="animal.species.value !== 'cow'" />
                             </span>
                         </template>
                     </span>
@@ -78,25 +78,25 @@
                     <template x-if="animal.status.value === 'booked'">
                         <x-records.tone-badge tone="animal.status.tone" text="animal.status.label" class="hidden sm:inline-flex" />
                     </template>
-                    <x-icon name="chevron-right" class="size-6 shrink-0 text-ink-soft" />
+                    <x-ui.icon name="chevron-right" class="size-6 shrink-0 text-ink-soft" />
                 </button>
             </li>
         </template>
     </ul>
 
     <div x-show="!picker.loading && picker.next" x-cloak class="flex justify-center">
-        <x-button variant="secondary" icon="chevron-down" loading-when="picker.loadingMore" @click="pickerMore()">Muat lagi</x-button>
+        <x-ui.button variant="secondary" icon="chevron-down" loading-when="picker.loadingMore" @click="pickerMore()">Muat lagi</x-ui.button>
     </div>
 
     {{-- QR scanner --}}
-    <x-bottom-sheet name="pindai-qr" title="Arahkan kamera ke QR ternak" description="QR yang terbaca langsung memilih ternaknya." @overlay-closed="stopScan(false)">
+    <x-ui.bottom-sheet name="pindai-qr" title="Arahkan kamera ke QR ternak" description="QR yang terbaca langsung memilih ternaknya." @overlay-closed="stopScan(false)">
         <div class="flex flex-col gap-3 pb-2">
             <div class="relative aspect-square w-full overflow-hidden rounded-2xl bg-brand-950">
                 <video id="pindai-qr-video" playsinline muted class="size-full object-cover"></video>
                 <div class="pointer-events-none absolute inset-[18%] rounded-3xl border-4 border-accent-300/90 motion-safe:animate-pulse" aria-hidden="true"></div>
             </div>
             <p x-show="picker.scanError" x-cloak class="font-semibold text-danger-700" role="alert" x-text="picker.scanError"></p>
-            <x-button variant="secondary" block @click="stopScan()">Tutup kamera</x-button>
+            <x-ui.button variant="secondary" block @click="stopScan()">Tutup kamera</x-ui.button>
         </div>
-    </x-bottom-sheet>
+    </x-ui.bottom-sheet>
 </section>

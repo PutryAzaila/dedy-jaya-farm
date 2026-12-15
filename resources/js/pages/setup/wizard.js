@@ -1,6 +1,6 @@
 import { api } from '../../lib/api';
 import { notify } from '../../lib/notify';
-import { failureMessage, isEmail, passwordStrength, whatsappPreview } from '../auth/form-helpers';
+import { failureMessage, isEmail, passwordStrength, whatsappPreview } from '../../lib/form-helpers';
 
 const FIELD_STEPS = {
     farm_name: 1,

@@ -14,19 +14,19 @@ class RecordPageController extends Controller
 {
     public function healthOverview(): View
     {
-        return view('dashboard.records.health-overview');
+        return view('pages.dashboard.records.health-overview');
     }
 
     public function weigh(Request $request): View
     {
-        return view('dashboard.records.weigh', [
+        return view('pages.dashboard.records.weigh', [
             'config' => ['preselectId' => $this->preselectId($request)],
         ]);
     }
 
     public function health(Request $request): View
     {
-        return view('dashboard.records.health', [
+        return view('pages.dashboard.records.health', [
             'config' => [
                 'preselectId' => $this->preselectId($request),
                 'mode' => $request->boolean('jadwal') ? 'scheduled' : 'done',

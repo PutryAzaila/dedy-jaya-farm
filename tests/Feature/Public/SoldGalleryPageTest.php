@@ -18,7 +18,7 @@ class SoldGalleryPageTest extends TestCase
 
         $this->get('/terjual')
             ->assertOk()
-            ->assertViewIs('public.sold')
+            ->assertViewIs('pages.public.sold')
             ->assertSee('Laku')
             ->assertSee('Sudah terjual')
             ->assertDontSee('MasihTersedia')

@@ -1,6 +1,6 @@
 import { api } from '../../../lib/api';
 import { notify } from '../../../lib/notify';
-import { failureMessage, flattenFieldErrors } from '../../auth/form-helpers';
+import { failureMessage, flattenFieldErrors } from '../../../lib/form-helpers';
 
 /** Every role needs these to open the dashboard at all; pre-ticked for a new role (when grantable). */
 const BASIC_PERMISSIONS = ['dashboard:home:view', 'dashboard:profile:view', 'dashboard:profile:update'];

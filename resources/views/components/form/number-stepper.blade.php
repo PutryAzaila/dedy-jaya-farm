@@ -68,7 +68,7 @@
     <x-form.field :label="$label" :for="$id" :hint="$hint" :error="$error ?: null" :alpine-error="$alpineError" :required="$required" :optional="$optional">
         <div class="flex min-w-0 items-stretch gap-2">
             <button type="button" class="{{ $button }}" @click="bump(-1)" :disabled="disabled || !canDecrease" tabindex="-1" @disabled($disabled)>
-                <x-icon name="minus" class="{{ $lg ? 'size-7' : 'size-5' }}" stroke-width="2.6" /><span class="sr-only">Kurangi {{ rtrim(rtrim(number_format((float) $step, 2, ',', ''), '0'), ',') }}{{ $unit ? ' '.$unit : '' }}</span>
+                <x-ui.icon name="minus" class="{{ $lg ? 'size-7' : 'size-5' }}" stroke-width="2.6" /><span class="sr-only">Kurangi {{ rtrim(rtrim(number_format((float) $step, 2, ',', ''), '0'), ',') }}{{ $unit ? ' '.$unit : '' }}</span>
             </button>
             <div class="relative min-w-0 flex-1">
                 <input id="{{ $id }}" type="text" inputmode="decimal" autocomplete="off" role="spinbutton"
@@ -93,7 +93,7 @@
                 @endif
             </div>
             <button type="button" class="{{ $button }}" @click="bump(1)" :disabled="disabled || !canIncrease" tabindex="-1" @disabled($disabled)>
-                <x-icon name="plus" class="{{ $lg ? 'size-7' : 'size-5' }}" stroke-width="2.6" /><span class="sr-only">Tambah {{ rtrim(rtrim(number_format((float) $step, 2, ',', ''), '0'), ',') }}{{ $unit ? ' '.$unit : '' }}</span>
+                <x-ui.icon name="plus" class="{{ $lg ? 'size-7' : 'size-5' }}" stroke-width="2.6" /><span class="sr-only">Tambah {{ rtrim(rtrim(number_format((float) $step, 2, ',', ''), '0'), ',') }}{{ $unit ? ' '.$unit : '' }}</span>
             </button>
         </div>
         @if ($chips)

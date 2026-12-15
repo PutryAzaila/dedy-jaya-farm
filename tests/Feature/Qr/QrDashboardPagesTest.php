@@ -33,7 +33,7 @@ class QrDashboardPagesTest extends TestCase
         $this->actingAs(User::factory()->owner()->create())
             ->get('/dashboard/qr')
             ->assertOk()
-            ->assertViewIs('dashboard.qr.index')
+            ->assertViewIs('pages.dashboard.qr.index')
             ->assertSee('data-page="dashboard/qr/index"', false)
             ->assertSee('QR Code')
             ->assertSee('aria-busy', false);
@@ -51,7 +51,7 @@ class QrDashboardPagesTest extends TestCase
         $this->actingAs(User::factory()->owner()->create())
             ->get("/dashboard/qr/cetak?ids[]={$chosen->id}&ids[]={$blank->id}")
             ->assertOk()
-            ->assertViewIs('dashboard.qr.print')
+            ->assertViewIs('pages.dashboard.qr.print')
             ->assertSee('Dedy Jaya Farm')
             ->assertSee('Q001')
             ->assertSee('Jumbo')
@@ -98,7 +98,7 @@ class QrDashboardPagesTest extends TestCase
     {
         $animal = Animal::factory()->available()->create();
 
-        $html = view('dashboard.animals.tabs.qr', ['animal' => $animal])->render();
+        $html = view('pages.dashboard.animals.tabs.qr', ['animal' => $animal])->render();
 
         $this->assertStringContainsString('animalQrTab', $html);
         $this->assertStringContainsString((string) $animal->id, $html);

@@ -42,7 +42,7 @@ class CatalogController extends Controller
         $filters = CatalogFilters::fromQuery($query, $species);
         $page = $this->catalog->catalog($filters, url($species === null ? '/katalog' : '/'.$species->urlPrefix()));
 
-        return view('public.catalog', [
+        return view('pages.public.catalog', [
             'species' => $species,
             'filters' => $filters,
             'results' => $page,

@@ -17,22 +17,22 @@ class AnimalPageController extends Controller
 {
     public function index(): View
     {
-        return view('dashboard.animals.index');
+        return view('pages.dashboard.animals.index');
     }
 
     public function create(): View
     {
-        return view('dashboard.animals.form', ['animal' => null, 'options' => $this->formOptions()]);
+        return view('pages.dashboard.animals.form', ['animal' => null, 'options' => $this->formOptions()]);
     }
 
     public function edit(Animal $animal): View
     {
-        return view('dashboard.animals.form', ['animal' => $animal, 'options' => $this->formOptions()]);
+        return view('pages.dashboard.animals.form', ['animal' => $animal, 'options' => $this->formOptions()]);
     }
 
     public function show(Animal $animal): View
     {
-        return view('dashboard.animals.show', [
+        return view('pages.dashboard.animals.show', [
             'animal' => $animal,
             'archiveReasons' => collect(ArchiveReason::cases())->mapWithKeys(fn (ArchiveReason $reason): array => [$reason->value => $reason->label()])->all(),
         ]);
@@ -40,7 +40,7 @@ class AnimalPageController extends Controller
 
     public function trash(): View
     {
-        return view('dashboard.animals.trash');
+        return view('pages.dashboard.animals.trash');
     }
 
     /**

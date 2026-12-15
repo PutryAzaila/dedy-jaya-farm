@@ -49,7 +49,7 @@
                     @checked($checked !== '' && $checked === (string) $optionValue) @if ($required) required @endif {{ $attributes }}>
                 @isset($option['icon'])
                     <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-cream-100 text-brand-800 peer-checked:bg-brand-800 peer-checked:text-white">
-                        <x-icon :name="$option['icon']" class="size-6" />
+                        <x-ui.icon :name="$option['icon']" class="size-6" />
                     </span>
                 @endisset
                 <span class="flex min-w-0 flex-1 flex-col">
@@ -59,7 +59,7 @@
                     @endisset
                 </span>
                 <span class="grid size-6 shrink-0 place-items-center rounded-full bg-white ring-2 ring-inset ring-cream-400 transition peer-checked:bg-brand-700 peer-checked:ring-brand-700 [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100" aria-hidden="true">
-                    <x-icon name="check" class="size-4 text-white" stroke-width="3" />
+                    <x-ui.icon name="check" class="size-4 text-white" stroke-width="3" />
                 </span>
             </label>
         @endforeach
@@ -68,10 +68,10 @@
         <p class="text-sm text-ink-muted">{{ $hint }}</p>
     @endif
     @if ($error)
-        <p class="flex items-center gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-icon name="alert" class="size-4" />{{ $error }}</p>
+        <p class="flex items-center gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-ui.icon name="alert" class="size-4" />{{ $error }}</p>
     @elseif ($alpineError)
         <p class="flex items-center gap-1.5 text-sm font-semibold text-danger-700" role="alert" x-show="{{ $alpineError }}" x-cloak>
-            <x-icon name="alert" class="size-4" /><span x-text="{{ $alpineError }}"></span>
+            <x-ui.icon name="alert" class="size-4" /><span x-text="{{ $alpineError }}"></span>
         </p>
     @endif
 </fieldset>

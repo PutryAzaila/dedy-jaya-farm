@@ -8,7 +8,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
 @if (! empty($seo))
-    <x-seo :seo="$seo" />
+    <x-layout.seo :seo="$seo" />
 @else
     <title>{{ filled($title ?? null) ? $title.' - '.($farmName ?? config('app.name')) : ($farmName ?? config('app.name')) }}</title>
 @endif

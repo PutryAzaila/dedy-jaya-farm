@@ -69,12 +69,12 @@ class RecordsPagesTest extends RecordsTestCase
         $animal = Animal::factory()->goat()->create();
         $this->actingAs($this->worker());
 
-        $weights = view('dashboard.animals.tabs.weights', ['animal' => $animal])->render();
+        $weights = view('pages.dashboard.animals.tabs.weights', ['animal' => $animal])->render();
         $this->assertStringContainsString('animalWeightsTab', $weights);
         $this->assertStringContainsString('"animalId":'.$animal->id, $weights);
         $this->assertStringContainsString('"maxWeightKg":500', $weights);
 
-        $health = view('dashboard.animals.tabs.health', ['animal' => $animal])->render();
+        $health = view('pages.dashboard.animals.tabs.health', ['animal' => $animal])->render();
         $this->assertStringContainsString('animalHealthTab', $health);
         $this->assertStringContainsString('"animalId":'.$animal->id, $health);
     }

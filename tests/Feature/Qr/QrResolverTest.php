@@ -58,7 +58,7 @@ class QrResolverTest extends TestCase
 
         $this->get('/q/Q020')
             ->assertOk()
-            ->assertViewIs('qr.unassigned')
+            ->assertViewIs('pages.public.qr-unassigned')
             ->assertSee('Tag sedang disiapkan')
             ->assertSee('Q020')
             ->assertSee('wa.me/6281234567890', false)
@@ -81,7 +81,7 @@ class QrResolverTest extends TestCase
         $trashed->delete();
 
         foreach (['Q030', 'Q031', 'Q032'] as $code) {
-            $this->get("/q/{$code}")->assertOk()->assertViewIs('qr.unassigned');
+            $this->get("/q/{$code}")->assertOk()->assertViewIs('pages.public.qr-unassigned');
         }
     }
 

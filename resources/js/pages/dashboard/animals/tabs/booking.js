@@ -3,7 +3,7 @@ import { registerSalesActions } from '../../sales/actions';
 
 /**
  * Animal detail tab "Booking & Jual". Loaded by pages/dashboard/animals/show.js (import.meta.glob('./tabs/*.js')).
- * Markup: resources/views/dashboard/animals/tabs/booking.blade.php.
+ * Markup: resources/views/pages/dashboard/animals/tabs/booking.blade.php.
  * After a booking/sale change it re-fetches and dispatches window 'animal-status-changed' { id, status }.
  */
 export default function init(Alpine) {

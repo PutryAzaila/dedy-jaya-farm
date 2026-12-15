@@ -31,12 +31,12 @@
 
     @if ($error)
         <p @if ($for) id="{{ $for }}-error" @endif class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert">
-            <x-icon name="alert" class="mt-0.5 size-4" />{{ $error }}
+            <x-ui.icon name="alert" class="mt-0.5 size-4" />{{ $error }}
         </p>
     @elseif ($alpineError)
         <p @if ($for) id="{{ $for }}-error" @endif class="flex items-start gap-1.5 text-sm font-semibold text-danger-700" role="alert"
             x-show="{{ $alpineError }}" x-cloak>
-            <x-icon name="alert" class="mt-0.5 size-4" /><span x-text="{{ $alpineError }}"></span>
+            <x-ui.icon name="alert" class="mt-0.5 size-4" /><span x-text="{{ $alpineError }}"></span>
         </p>
     @endif
 </div>

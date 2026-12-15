@@ -37,7 +37,7 @@ class AnimalPageController extends Controller
         $weights = $catalog->weights($animal);
         $health = $catalog->health($animal);
 
-        return view('public.animal', [
+        return view('pages.public.animal', [
             'animal' => $animal,
             'profile' => (new PublicAnimalResource($animal))->resolve($request),
             'weights' => $weights,

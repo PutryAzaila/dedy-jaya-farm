@@ -15,12 +15,12 @@
         <div class="grid grid-cols-2 gap-3">
             <button type="button" @click="setHealthType('done')" :aria-pressed="(hform.type === 'done').toString()"
                 class="focus-ring flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl bg-white p-4 text-left ring-1 ring-cream-300 transition aria-pressed:bg-brand-50 aria-pressed:ring-2 aria-pressed:ring-brand-700">
-                <span class="flex items-center gap-2 font-bold text-brand-900"><x-icon name="check-circle" class="size-6 text-success-600" /> Sudah dilakukan</span>
+                <span class="flex items-center gap-2 font-bold text-brand-900"><x-ui.icon name="check-circle" class="size-6 text-success-600" /> Sudah dilakukan</span>
                 <span class="text-sm text-ink-muted">Catat yang sudah dikerjakan</span>
             </button>
             <button type="button" @click="setHealthType('scheduled')" :aria-pressed="(hform.type === 'scheduled').toString()"
                 class="focus-ring flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl bg-white p-4 text-left ring-1 ring-cream-300 transition aria-pressed:bg-brand-50 aria-pressed:ring-2 aria-pressed:ring-brand-700">
-                <span class="flex items-center gap-2 font-bold text-brand-900"><x-icon name="calendar" class="size-6 text-info-600" /> Jadwalkan</span>
+                <span class="flex items-center gap-2 font-bold text-brand-900"><x-ui.icon name="calendar" class="size-6 text-info-600" /> Jadwalkan</span>
                 <span class="text-sm text-ink-muted">Ingatkan untuk nanti</span>
             </button>
         </div>
@@ -110,7 +110,7 @@
         <button type="button" @click="hmore = !hmore" :aria-expanded="hmore.toString()" aria-controls="{{ $prefix }}-rincian"
             class="focus-ring flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl px-4 text-left font-semibold text-brand-900">
             <span>Obat, petugas, biaya, keterangan <span class="font-normal text-ink-muted">(boleh kosong)</span></span>
-            <x-icon name="chevron-down" class="size-5 transition" ::class="hmore && 'rotate-180'" />
+            <x-ui.icon name="chevron-down" class="size-5 transition" ::class="hmore && 'rotate-180'" />
         </button>
         <div id="{{ $prefix }}-rincian" x-show="hmore" x-collapse x-cloak>
             <div class="flex flex-col gap-4 border-t border-line p-4">

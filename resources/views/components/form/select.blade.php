@@ -62,7 +62,7 @@
             ])>
             <span class="min-w-0 flex-1 truncate" :class="selected ? 'text-ink' : 'text-ink-soft'"
                 x-text="display || placeholder">{{ $selectedLabel ?? $placeholder }}</span>
-            <x-icon name="chevron-down" class="size-5 shrink-0 text-ink-muted transition group-aria-expanded:rotate-180" />
+            <x-ui.icon name="chevron-down" class="size-5 shrink-0 text-ink-muted transition group-aria-expanded:rotate-180" />
         </button>
         @if ($name)
             <input type="hidden" name="{{ $name }}" :value="value ?? ''" value="{{ $selected }}">
@@ -82,7 +82,7 @@
                         <span class="break-words" x-text="option.label"></span>
                         <span x-show="option.description" class="text-sm font-normal text-ink-muted" x-text="option.description"></span>
                     </span>
-                    <x-icon name="check" class="size-5 shrink-0 text-brand-700" x-show="isSelected(option)" />
+                    <x-ui.icon name="check" class="size-5 shrink-0 text-brand-700" x-show="isSelected(option)" />
                 </li>
             </template>
             <li x-show="options.length === 0" class="px-3 py-4 text-ink-muted" role="presentation">Belum ada pilihan.</li>
@@ -91,6 +91,6 @@
 
     @php $icons = collect($normalized)->pluck('icon')->filter()->unique(); @endphp
     @foreach ($icons as $icon)
-        <template x-ref="icon-{{ $icon }}"><x-icon :name="$icon" class="size-5" /></template>
+        <template x-ref="icon-{{ $icon }}"><x-ui.icon :name="$icon" class="size-5" /></template>
     @endforeach
 </div>

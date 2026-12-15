@@ -1,6 +1,6 @@
 import { latest } from '../../lib/api';
 import * as fmt from '../../lib/format';
-import { mountAllSearchBoxes, registerSearchBox, rememberSearch, searchUrl } from '../../alpine/search-box';
+import { mountAllSearchBoxes, registerSearchBox, rememberSearch, searchUrl } from '../../components/search-box';
 
 /**
  * /cari — the first page of results is server-rendered; this module adds the typeahead,

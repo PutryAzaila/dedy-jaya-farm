@@ -60,7 +60,7 @@
                     @checked($checked === (string) $optionValue) @if ($required) required @endif
                     @if ($error) aria-invalid="true" @endif {{ $attributes->except('class') }}>
                 @isset($option['icon'])
-                    <x-icon :name="$option['icon']" class="size-5 shrink-0" />
+                    <x-ui.icon :name="$option['icon']" class="size-5 shrink-0" />
                 @endisset
                 <span class="flex min-w-0 flex-col leading-tight">
                     <span class="break-words">{{ $option['label'] }}</span>
@@ -78,10 +78,10 @@
         <p class="text-sm text-ink-muted">{{ $hint }}</p>
     @endif
     @if ($error)
-        <p class="flex items-center gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-icon name="alert" class="size-4" />{{ $error }}</p>
+        <p class="flex items-center gap-1.5 text-sm font-semibold text-danger-700" role="alert"><x-ui.icon name="alert" class="size-4" />{{ $error }}</p>
     @elseif ($alpineError)
         <p class="flex items-center gap-1.5 text-sm font-semibold text-danger-700" role="alert" x-show="{{ $alpineError }}" x-cloak>
-            <x-icon name="alert" class="size-4" /><span x-text="{{ $alpineError }}"></span>
+            <x-ui.icon name="alert" class="size-4" /><span x-text="{{ $alpineError }}"></span>
         </p>
     @endif
 </fieldset>

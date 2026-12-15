@@ -21,7 +21,7 @@ class QrDashboardController extends Controller
 
     public function index(): View
     {
-        return view('dashboard.qr.index');
+        return view('pages.dashboard.qr.index');
     }
 
     public function print(Request $request, QrTagService $qrTags, QrCodeService $qr, SettingsService $settings): View
@@ -50,7 +50,7 @@ class QrDashboardController extends Controller
 
         $skipped = $this->requestedSkip($request, $size);
 
-        return view('dashboard.qr.print', [
+        return view('pages.dashboard.qr.print', [
             'labels' => $labels,
             'skipped' => $skipped,
             'sheets' => collect(array_fill(0, $skipped, null))->concat($labels)->chunk($size->perSheet()),

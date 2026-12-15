@@ -5,7 +5,7 @@ import { animalLabel, errorMessage, printLink, scanText } from '../../qr/shared'
 
 /**
  * Animal detail → "QR" tab (QR module). Loaded by pages/dashboard/animals/show.js.
- * Markup: resources/views/dashboard/animals/tabs/qr.blade.php → x-data="animalQrTab({...})".
+ * Markup: resources/views/pages/dashboard/animals/tabs/qr.blade.php → x-data="animalQrTab({...})".
  * API: GET/POST/DELETE animals/{id}/qr-tag, GET qr-tags?status=kosong, POST qr-tags/{id}/assign.
  */
 export default function init(Alpine) {

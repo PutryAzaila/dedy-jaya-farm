@@ -38,7 +38,7 @@ class AnimalPageTest extends TestCase
         $response = $this->get("/sapi/{$animal->slug}");
 
         $response->assertOk()
-            ->assertViewIs('public.animal')
+            ->assertViewIs('pages.public.animal')
             ->assertSee('<h1', false)
             ->assertSee('Bima')
             ->assertSee('DJF-1001')

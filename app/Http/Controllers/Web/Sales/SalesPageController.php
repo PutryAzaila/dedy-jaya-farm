@@ -32,7 +32,7 @@ class SalesPageController extends Controller
             'koreksi' => $canCorrections ? ['label' => 'Koreksi', 'icon' => 'undo'] : null,
         ]);
 
-        return view('dashboard.sales.index', [
+        return view('pages.dashboard.sales.index', [
             'tabs' => $tabs,
             'monthOptions' => $this->monthOptions(),
             'permissions' => [

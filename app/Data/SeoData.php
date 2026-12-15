@@ -3,7 +3,7 @@
 namespace App\Data;
 
 /**
- * Everything <x-seo> needs to render the head tags of one public page.
+ * Everything <x-layout.seo> needs to render the head tags of one public page.
  *
  * @phpstan-type SeoImage array{url: string, width?: int, height?: int, alt?: string, type?: string}
  */
@@ -31,7 +31,7 @@ final readonly class SeoData
     ) {}
 
     /**
-     * Snake-case keys understood by the <x-seo> component.
+     * Snake-case keys understood by the <x-layout.seo> component.
      *
      * @return array<string, mixed>
      */

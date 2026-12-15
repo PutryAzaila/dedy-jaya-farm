@@ -25,7 +25,7 @@ class SearchPageController extends Controller
         $collection = new SearchResultCollection($result);
         $farmName = $settings->farmName();
 
-        return view('search.index', [
+        return view('pages.public.search', [
             'query' => $query,
             'result' => $result,
             'cards' => $collection->resolve($request),
