@@ -28,7 +28,7 @@
 
         {{-- Loading --}}
         <div x-show="loading" class="flex flex-col gap-4" aria-busy="true">
-            <div class="grid gap-3 sm:grid-cols-3"><x-skeleton variant="stat" :count="3" /></div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3"><x-skeleton variant="stat" :count="3" /></div>
             <x-skeleton variant="chart" :label="false" />
         </div>
 
@@ -47,7 +47,7 @@
                 {{-- Sales summary --}}
                 <section aria-labelledby="judul-penjualan" class="flex flex-col gap-4">
                     <h2 id="judul-penjualan" class="text-lg font-bold text-brand-900" x-text="`Penjualan tahun ${report.year}`"></h2>
-                    <div class="grid gap-3 sm:grid-cols-3" x-reveal.stagger>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3" x-reveal.stagger>
                         <div class="flex flex-col gap-1 rounded-card bg-white p-5 shadow-card print:shadow-none print:ring-1 print:ring-line">
                             <span class="text-sm font-semibold text-ink-muted">Ternak terjual</span>
                             <span class="nums text-3xl font-extrabold text-brand-900" x-text="`${$fmt.number(report.totals.count)} ekor`"></span>
@@ -119,32 +119,34 @@
                     </template>
                 </section>
 
-                <div class="grid gap-6 lg:grid-cols-2 print:grid-cols-2">
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 print:grid-cols-2">
                     {{-- Stock --}}
                     <section aria-labelledby="judul-stok" class="flex flex-col gap-3 break-inside-avoid">
                         <h2 id="judul-stok" class="text-lg font-bold text-brand-900">Jumlah ternak sekarang</h2>
                         <x-card padding="none">
-                            <table class="w-full text-left">
-                                <caption class="sr-only">Jumlah ternak per jenis</caption>
-                                <thead class="bg-cream-100 text-sm text-ink-muted">
-                                    <tr>
-                                        <th scope="col" class="px-4 py-3 font-semibold">Jenis</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold">Tersedia</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold">Dipesan</th>
-                                        <th scope="col" class="px-4 py-3 text-right font-semibold">Jumlah</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="nums divide-y divide-line">
-                                    <template x-for="row in report.stock.by_species" :key="row.species.value">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left">
+                                    <caption class="sr-only">Jumlah ternak per jenis</caption>
+                                    <thead class="bg-cream-100 text-sm text-ink-muted">
                                         <tr>
-                                            <th scope="row" class="px-4 py-3 font-semibold" x-text="row.species.label"></th>
-                                            <td class="px-4 py-3 text-right" x-text="row.available"></td>
-                                            <td class="px-4 py-3 text-right" x-text="row.booked"></td>
-                                            <td class="px-4 py-3 text-right font-bold text-brand-900" x-text="row.total"></td>
+                                            <th scope="col" class="px-3 py-3 sm:px-4 font-semibold">Jenis</th>
+                                            <th scope="col" class="px-3 py-3 sm:px-4 text-right font-semibold">Tersedia</th>
+                                            <th scope="col" class="px-3 py-3 sm:px-4 text-right font-semibold">Dipesan</th>
+                                            <th scope="col" class="px-3 py-3 sm:px-4 text-right font-semibold">Jumlah</th>
                                         </tr>
-                                    </template>
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody class="nums divide-y divide-line">
+                                        <template x-for="row in report.stock.by_species" :key="row.species.value">
+                                            <tr>
+                                                <th scope="row" class="px-3 py-3 sm:px-4 font-semibold" x-text="row.species.label"></th>
+                                                <td class="px-3 py-3 sm:px-4 text-right" x-text="row.available"></td>
+                                                <td class="px-3 py-3 sm:px-4 text-right" x-text="row.booked"></td>
+                                                <td class="px-3 py-3 sm:px-4 text-right font-bold text-brand-900" x-text="row.total"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
                             <x-slot:footer>
                                 <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
                                     <template x-for="row in report.stock.by_status" :key="row.status.value">

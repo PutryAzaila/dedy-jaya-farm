@@ -54,7 +54,7 @@
             </x-alert>
         @endif
 
-        <div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
             {{-- Gallery --}}
             <section aria-label="Foto {{ $name }}" class="flex flex-col gap-3" x-data="{ active: 0, count: {{ count($photos) }} }">
                 <div class="relative overflow-hidden rounded-sheet bg-cream-200 shadow-card">
@@ -240,7 +240,7 @@
             @if (count($upcoming))
                 <div class="flex flex-col gap-3">
                     <h3 class="font-bold text-brand-900">Jadwal berikutnya</h3>
-                    <ul class="grid gap-3 sm:grid-cols-2">
+                    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         @foreach ($upcoming as $record)
                             <li class="flex items-start gap-3 rounded-2xl bg-info-50 p-4 ring-1 ring-info-100">
                                 <x-icon name="calendar" class="mt-0.5 size-6 shrink-0 text-info-700" />
@@ -284,7 +284,7 @@
                     <h2 id="judul-serupa" class="text-2xl font-extrabold text-brand-900">Ternak serupa</h2>
                     <x-button variant="outline" size="sm" href="{{ url('/'.$animal->species->urlPrefix()) }}" icon-right="arrow-right">Semua {{ strtolower($speciesLabel) }}</x-button>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
                     @foreach ($similar as $card)
                         <x-animal-card :animal="$card" />
                     @endforeach
@@ -297,10 +297,10 @@
             <div class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-brand-900/10 bg-cream-50/95 px-4 pt-3 pb-3 backdrop-blur lg:hidden" data-print-hide>
                 <div class="flex gap-3">
                     @if ($profile['booking_request_allowed'])
-                        <x-button variant="outline" size="lg" class="flex-1" @click="$dispatch('open-modal', 'ajukan-booking')">Booking</x-button>
+                        <x-button variant="outline" class="min-w-0 flex-1" @click="$dispatch('open-modal', 'ajukan-booking')">Booking</x-button>
                     @endif
                     @if ($profile['whatsapp_url'])
-                        <x-button variant="whatsapp" size="lg" icon="whatsapp" class="flex-[2]" :href="$profile['whatsapp_url']" target="_blank" rel="noopener">WhatsApp</x-button>
+                        <x-button variant="whatsapp" icon="whatsapp" class="min-w-0 flex-[2]" :href="$profile['whatsapp_url']" target="_blank" rel="noopener">WhatsApp</x-button>
                     @endif
                 </div>
             </div>

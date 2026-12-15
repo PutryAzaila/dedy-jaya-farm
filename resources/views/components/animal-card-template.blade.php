@@ -3,7 +3,7 @@
     with the loop variable named `animal` (same keys as <x-animal-card>).
 
     Usage:
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <template x-for="animal in items" :key="animal.id"><x-animal-card-template /></template>
       </div>
 --}}

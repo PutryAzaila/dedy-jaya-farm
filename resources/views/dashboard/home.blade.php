@@ -106,7 +106,7 @@
                     </button>
                 </div>
 
-                <div x-show="loading.today" class="grid gap-3 md:grid-cols-2" aria-busy="true">
+                <div x-show="loading.today" class="grid grid-cols-1 gap-3 md:grid-cols-2" aria-busy="true">
                     <x-skeleton variant="list-item" :count="4" />
                 </div>
 
@@ -127,7 +127,7 @@
                     </x-card>
                 </template>
 
-                <div x-show="!loading.today && today && (today.task_count > 0 || today.health_tasks?.counts.this_week > 0)" x-cloak class="grid gap-4 md:grid-cols-2" x-reveal.stagger>
+                <div x-show="!loading.today && today && (today.task_count > 0 || today.health_tasks?.counts.this_week > 0)" x-cloak class="grid grid-cols-1 gap-4 md:grid-cols-2" x-reveal.stagger>
                     {{-- Overdue health --}}
                     <template x-if="today?.health_tasks?.counts.overdue > 0">
                         @include('dashboard.partials.task-card', [
@@ -200,7 +200,7 @@
                         </div>
 
                         <template x-if="stats.finance">
-                            <div class="grid gap-4 lg:grid-cols-3">
+                            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
                                 <x-card class="lg:col-span-2">
                                     <x-slot:header>
                                         <span>Pendapatan 6 bulan terakhir</span>

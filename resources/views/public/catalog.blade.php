@@ -89,7 +89,7 @@
 
         <section aria-label="Daftar {{ $what }}" :aria-busy="loading.toString()">
             {{-- Loading a new filtered list --}}
-            <div x-show="loading && !appending" x-cloak class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div x-show="loading && !appending" x-cloak class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <x-skeleton variant="animal-card" :count="8" />
             </div>
 
@@ -124,7 +124,7 @@
                 </x-card>
             </div>
 
-            <div x-show="!(loading && !appending) && !(error && !failedAppend)" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div x-show="!(loading && !appending) && !(error && !failedAppend)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @foreach ($cards as $card)
                     <x-animal-card :animal="$card" :priority="$loop->first" x-show="showServerCards" />
                 @endforeach

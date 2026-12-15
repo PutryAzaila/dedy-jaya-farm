@@ -16,7 +16,7 @@
     $tag = $href ? 'a' : 'span';
 @endphp
 
-<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class(['focus-ring inline-flex items-center gap-2.5 rounded-xl']) }}>
+<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class(['focus-ring inline-flex min-w-0 items-center gap-2.5 rounded-xl']) }}>
     <svg viewBox="0 0 48 48" class="size-10 shrink-0" aria-hidden="true">
         <rect width="48" height="48" rx="14" fill="{{ $light ? '#f7f6f1' : '#21462f' }}" />
         <path d="M14 15c-3-1-5-4-4.5-7 2 1.8 4.3 3 6.8 3.6M34 15c3-1 5-4 4.5-7-2 1.8-4.3 3-6.8 3.6" stroke="#e7a54a" stroke-width="2.6" fill="none" stroke-linecap="round" />
@@ -27,8 +27,8 @@
         <path d="M24 9c1.8-2.6 4.6-3.6 7-3-1.2 2.6-3.8 3.8-7 3z" fill="#8fbca0" />
     </svg>
     @unless ($markOnly)
-        <span class="flex flex-col leading-tight">
-            <span class="text-lg font-extrabold tracking-tight {{ $light ? 'text-white' : 'text-brand-900' }}">{{ $name }}</span>
+        <span class="flex min-w-0 flex-col leading-tight">
+            <span class="truncate text-lg font-extrabold tracking-tight {{ $light ? 'text-white' : 'text-brand-900' }}">{{ $name }}</span>
             @if ($tagline)
                 <span class="text-xs font-medium {{ $light ? 'text-white/70' : 'text-ink-muted' }}">{{ $tagline }}</span>
             @endif

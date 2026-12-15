@@ -13,7 +13,7 @@
             </x-slot:actions>
         </x-page-header>
 
-        <div x-show="loading" aria-busy="true" class="grid gap-4 md:grid-cols-2">
+        <div x-show="loading" aria-busy="true" class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <x-skeleton variant="card" :count="2" />
         </div>
 
@@ -26,7 +26,7 @@
             </x-card>
         </div>
 
-        <ul x-show="!loading && !loadError" x-cloak class="grid gap-4 md:grid-cols-2">
+        <ul x-show="!loading && !loadError" x-cloak class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <template x-for="(role, index) in roles" :key="role.id">
                 <li class="flex flex-col gap-3 rounded-card bg-white p-5 shadow-card ring-1 ring-brand-900/5 motion-safe:animate-pop" :style="`animation-delay: ${Math.min(index, 8) * 50}ms`">
                     <div class="flex items-start gap-3">

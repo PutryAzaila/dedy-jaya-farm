@@ -36,7 +36,7 @@
                                     <p class="text-ink-muted">Belum ada pembeli yang memesan.</p>
                                 </div>
                             </div>
-                            <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 @can('bookings.manage')
                                     <button type="button" class="hover-lift focus-ring flex flex-col items-start gap-1 rounded-2xl bg-accent-50 p-4 text-left ring-1 ring-accent-200"
                                         @click="$dispatch('sales-action', { action: 'book', animal: data.animal })">

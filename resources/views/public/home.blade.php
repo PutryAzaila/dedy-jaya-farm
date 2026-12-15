@@ -17,7 +17,7 @@
     @if ($home['home_show_hero'])
         <section class="relative overflow-hidden bg-brand-900 text-white" aria-labelledby="judul-beranda">
             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(231_165_74/0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgb(95_154_119/0.35),transparent_50%)]" aria-hidden="true"></div>
-            <div class="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+            <div class="container-page relative grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
                 <div class="flex flex-col gap-5 motion-safe:animate-fade-up">
                     @if ($home['hero_eyebrow'])
                         <p class="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-accent-200 ring-1 ring-white/15">
@@ -99,7 +99,7 @@
             </div>
 
             @if (count($featured))
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" x-reveal.stagger>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" x-reveal.stagger>
                     @foreach ($featured as $card)
                         <x-animal-card :animal="$card" :priority="$loop->first && ! $home['home_show_hero']" />
                     @endforeach
@@ -124,7 +124,7 @@
             <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Mudah dan jelas</p>
             <h2 id="judul-cara" class="text-2xl font-extrabold text-brand-900 sm:text-3xl">Cara membeli</h2>
         </div>
-        <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
+        <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
             @foreach ($steps as $step)
                 <li class="surface relative flex flex-col gap-3 p-5">
                     <span class="flex items-center gap-3">
@@ -140,7 +140,7 @@
 
     @if ($home['home_show_care_story'])
         <section id="cerita-perawatan" class="container-page scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="judul-perawatan">
-            <div class="grid gap-8 overflow-hidden rounded-sheet bg-cream-200/70 p-6 sm:p-10 lg:grid-cols-2 lg:items-center" x-reveal>
+            <div class="grid grid-cols-1 gap-8 overflow-hidden rounded-sheet bg-cream-200/70 p-6 sm:p-10 lg:grid-cols-2 lg:items-center" x-reveal>
                 <div class="flex flex-col gap-4">
                     <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Cara kami merawat</p>
                     <h2 id="judul-perawatan" class="text-2xl font-extrabold text-brand-900 sm:text-3xl">{{ $home['about_title'] ?: 'Dirawat setiap hari, dicatat dengan jujur' }}</h2>
@@ -177,7 +177,7 @@
 
     @if ($home['home_show_contact'])
         <section id="hubungi" class="container-page scroll-mt-24 pt-14 sm:pt-20" aria-labelledby="judul-kontak">
-            <div class="grid gap-6 rounded-sheet bg-brand-800 p-6 text-white sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center" x-reveal>
+            <div class="grid grid-cols-1 gap-6 rounded-sheet bg-brand-800 p-6 text-white sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center" x-reveal>
                 <div class="flex flex-col gap-3">
                     <h2 id="judul-kontak" class="text-2xl font-extrabold sm:text-3xl">Mau lihat langsung atau tanya harga?</h2>
                     <p class="text-lg text-white/85">Kirim pesan WhatsApp, kami balas secepatnya. Anda juga boleh datang ke kandang.</p>

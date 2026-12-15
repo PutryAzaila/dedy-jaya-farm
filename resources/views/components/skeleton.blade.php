@@ -8,7 +8,7 @@
       lines    int  number of lines for `lines`/`text-block` (default 3)
       cols     int  columns for `table-row` (default 4)
       label    bool render sr-only loading text (default true)
-    Usage: <div class="grid gap-4 sm:grid-cols-2" aria-busy="true"><x-skeleton variant="animal-card" :count="4" /></div>
+    Usage: <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-busy="true"><x-skeleton variant="animal-card" :count="4" /></div>
 --}}
 @props(['variant' => 'line', 'count' => 1, 'lines' => 3, 'cols' => 4, 'label' => true])
 

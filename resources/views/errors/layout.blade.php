@@ -65,7 +65,7 @@
             .err-btn-secondary{background:#fff;color:#21462f;box-shadow:inset 0 0 0 1px #bbd7c5}
             .err-btn-wa{background:#1f8f4e;color:#fff}
             .err-search{margin-top:1.5rem;display:flex;gap:.5rem}
-            .err-input{flex:1;min-height:3rem;border-radius:.875rem;border:1px solid #e0dac7;padding:0 1rem;font:inherit}
+            .err-input{flex:1;min-width:0;min-height:3rem;border-radius:.875rem;border:1px solid #e0dac7;padding:0 1rem;font:inherit}
             .err-foot{margin-top:1.5rem;font-size:.9rem;color:#6b786f}
             .err-foot a{color:#28523b}
             a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #dc8a2a;outline-offset:2px}

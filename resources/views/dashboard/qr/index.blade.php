@@ -73,7 +73,7 @@
             <span class="flex items-center gap-2"><x-icon name="info" class="size-5" /> Cara pakai QR (3 langkah)</span>
             <x-icon name="chevron-down" class="size-5 transition group-open:rotate-180" />
         </summary>
-        <ol class="mt-3 grid gap-3 text-ink sm:grid-cols-3">
+        <ol class="mt-3 grid grid-cols-1 gap-3 text-ink sm:grid-cols-3">
             <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-800 font-bold text-white">1</span><span><b>Buat QR</b> untuk ternak, atau buat beberapa QR kosong sekaligus.</span></li>
             <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-800 font-bold text-white">2</span><span><b>Cetak label</b>, lalu laminating supaya tahan hujan, dan pasang di kandang atau kalung ternak.</span></li>
             <li class="flex gap-3"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-800 font-bold text-white">3</span><span><b>Pembeli memindai</b> dengan kamera HP dan langsung melihat berat, umur, dan riwayat kesehatan.</span></li>
@@ -103,7 +103,7 @@
 
     {{-- List --}}
     <section aria-label="Daftar QR" aria-live="polite">
-        <div x-show="loading" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+        <div x-show="loading" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
             <x-skeleton variant="list-item" :count="6" class="rounded-card bg-white p-4 shadow-card" />
         </div>
 
@@ -131,7 +131,7 @@
             </div>
         </template>
 
-        <ul x-show="!loading && items.length > 0" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul x-show="!loading && items.length > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <template x-for="(tag, index) in items" :key="tag.id">
                 <li class="flex flex-col gap-4 rounded-card border bg-white p-4 shadow-card transition motion-safe:animate-fade-up"
                     :class="isSelected(tag.id) ? 'border-brand-600 ring-2 ring-brand-600' : 'border-brand-900/6'"
@@ -200,7 +200,7 @@
     {{-- Sheet: create --}}
     <x-bottom-sheet name="qr-buat" title="Buat QR baru" size="lg">
         <div class="flex flex-col gap-5 px-5 pb-6 sm:px-6">
-            <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Jenis QR">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Jenis QR">
                 <button type="button" role="radio" :aria-checked="createMode === 'animal'" @click="createMode = 'animal'; searchAnimals()"
                     class="flex gap-3 rounded-card bg-white p-4 text-left ring-1 ring-inset transition focus-ring"
                     :class="createMode === 'animal' ? 'ring-2 ring-brand-700 bg-brand-50' : 'ring-cream-300'">

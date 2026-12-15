@@ -69,7 +69,7 @@
                             <span class="text-sm text-ink-muted" x-text="'· ' + task.category.label"></span>
                         </p>
                     </div>
-                    <div class="flex gap-2" x-show="can.manage">
+                    <div class="flex flex-wrap gap-2" x-show="can.manage">
                         <x-button icon="check" class="flex-1 sm:flex-none" @click="complete(task)">Sudah dikerjakan</x-button>
                         <x-button variant="ghost" @click="skip(task)">Lewati</x-button>
                         <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(task)"><span class="sr-only">Ubah jadwal</span></x-button>

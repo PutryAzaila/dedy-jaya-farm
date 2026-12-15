@@ -20,7 +20,7 @@
     </x-card>
     <x-card>
         <x-slot:header>Kontak lain <span class="text-sm font-normal text-ink-soft">(boleh kosong)</span></x-slot:header>
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <x-form.input name="contact_phone" id="set-phone" type="tel" inputmode="tel" label="Nomor telepon" icon="phone"
                 x-model="forms.kontak.contact_phone" alpine-error="errors.kontak?.contact_phone" />
             <x-form.input name="contact_email" id="set-email" type="email" inputmode="email" label="Email" icon="mail"

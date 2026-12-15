@@ -101,13 +101,13 @@
 
         <section class="{{ $section }}">
             <h2 class="text-2xl">Stat & kartu</h2>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
                 <x-stat-tile label="Sapi tersedia" :value="12" icon="cow" hint="3 sudah dipesan" />
                 <x-stat-tile label="Kambing tersedia" :value="48" icon="goat" tone="accent" />
                 <x-stat-tile label="Pendapatan Desember" :value="125000000" format="rupiahShort" display="Rp 125 jt" icon="cash" tone="success" />
                 <x-stat-tile label="Jadwal terlambat" :value="2" icon="alert" tone="danger" href="#" />
             </div>
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <x-card>
                     <x-slot:header>Jadwal minggu ini <x-badge tone="warn">4</x-badge></x-slot:header>
                     <p class="text-ink-muted">Isi kartu biasa.</p>
@@ -119,20 +119,20 @@
 
         <section class="{{ $section }}">
             <h2 class="text-2xl">Kartu ternak (server & Alpine)</h2>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($sampleAnimals as $animal)
                     <x-animal-card :animal="$animal" :priority="$loop->first" />
                 @endforeach
                 <x-animal-card skeleton />
             </div>
-            <div x-data="{ items: @js($sampleAnimals) }" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div x-data="{ items: @js($sampleAnimals) }" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <template x-for="animal in items" :key="animal.id"><x-animal-card-template /></template>
             </div>
         </section>
 
         <section class="{{ $section }}">
             <h2 class="text-2xl">Skeleton</h2>
-            <div class="grid gap-4 md:grid-cols-3" aria-busy="true">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3" aria-busy="true">
                 <x-skeleton variant="stat" />
                 <x-skeleton variant="card" :label="false" />
                 <x-skeleton variant="chart" :label="false" />
@@ -154,7 +154,7 @@
         <section class="{{ $section }}">
             <h2 class="text-2xl">Formulir</h2>
             <x-card>
-                <form class="grid gap-5 md:grid-cols-2" x-data="{ form: { price_min: 25000000, weighed_at: null, species: 'cow' }, errors: { name: 'Nama wajib diisi.' } }" @submit.prevent>
+                <form class="grid grid-cols-1 gap-5 md:grid-cols-2" x-data="{ form: { price_min: 25000000, weighed_at: null, species: 'cow' }, errors: { name: 'Nama wajib diisi.' } }" @submit.prevent>
                     <x-form.input name="name" label="Nama ternak" placeholder="Contoh: Bima" required alpine-error="errors.name" />
                     <x-form.input name="weight_kg" label="Bobot" type="number" step="0.1" inputmode="decimal" suffix="kg" icon="scale" hint="Gunakan titik atau koma untuk desimal." />
                     <x-form.rupiah name="price_min" label="Harga" model="form.price_min" />

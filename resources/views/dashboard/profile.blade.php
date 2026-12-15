@@ -9,7 +9,7 @@
     <div class="flex flex-col gap-6">
         <x-page-header title="Profil & kata sandi" subtitle="Data diri Anda dan kata sandi untuk masuk." />
 
-        <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
             {{-- Profile --}}
             <x-card x-data="profileForm" x-reveal>
                 <x-slot:header><span class="flex items-center gap-2"><x-icon name="user" class="size-5" /> Data diri</span></x-slot:header>

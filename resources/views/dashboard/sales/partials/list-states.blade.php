@@ -4,7 +4,7 @@
     @var string $emptyText
     @var string $illustration
 --}}
-<div x-show="initialLoading" class="grid gap-4 lg:grid-cols-2" aria-busy="true">
+<div x-show="initialLoading" class="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-busy="true">
     <x-skeleton variant="list-item" :count="4" />
 </div>
 

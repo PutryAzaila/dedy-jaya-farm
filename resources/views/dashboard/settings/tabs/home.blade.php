@@ -25,7 +25,7 @@
 
     <x-card>
         <x-slot:header>Bagian yang tampil di halaman depan</x-slot:header>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             @foreach ($sections as $key => [$label, $description])
                 <x-form.toggle :name="$key" :id="'set-'.$key" :label="$label" :description="$description" x-model="forms.beranda.{{ $key }}" />
             @endforeach

@@ -22,8 +22,8 @@
         <form action="{{ url('/cari') }}" method="get" role="search" class="err-search mx-auto mt-6 flex max-w-md gap-2">
             <label for="cari-404" class="sr-only">Cari ternak</label>
             <input id="cari-404" type="search" name="q" placeholder="Contoh: sapi limosin 400 kg" autocomplete="off"
-                class="err-input min-h-12 flex-1 rounded-control border-0 bg-white px-4 text-base shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none">
-            <button type="submit" class="err-btn err-btn-primary inline-flex min-h-12 items-center gap-2 rounded-control bg-brand-800 px-5 font-semibold text-white hover:bg-brand-700 focus-ring"><x-icon name="search" class="size-5" /> Cari</button>
+                class="err-input min-h-12 min-w-0 flex-1 rounded-control border-0 bg-white px-4 text-base shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none">
+            <button type="submit" class="err-btn err-btn-primary inline-flex min-h-12 shrink-0 items-center gap-2 rounded-control bg-brand-800 px-5 font-semibold text-white hover:bg-brand-700 focus-ring"><x-icon name="search" class="size-5" /> Cari</button>
         </form>
     @endunless
 @endsection

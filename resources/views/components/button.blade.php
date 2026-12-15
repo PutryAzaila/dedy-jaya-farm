@@ -11,6 +11,7 @@
       loading     bool         server-side loading state (disabled + spinner)
       loadingWhen string|null  Alpine expression; shows spinner & disables while truthy, e.g. loading-when="saving"
       block       bool         full width
+    Labels wrap (centered) instead of overflowing narrow screens or the A+ text size.
     Slots: default (label), `leading` (custom left content)
     Usage: <x-button variant="whatsapp" icon="whatsapp" href="https://wa.me/…" target="_blank">Tanya via WhatsApp</x-button>
 --}}
@@ -37,13 +38,13 @@
         'whatsapp' => 'bg-whatsapp text-white shadow-sm hover:bg-whatsapp-dark',
     ];
     $sizes = [
-        'sm' => 'min-h-11 gap-1.5 rounded-xl px-3.5 text-sm',
-        'md' => 'min-h-12 gap-2 rounded-control px-5 text-base',
-        'lg' => 'min-h-14 gap-2.5 rounded-control px-6 text-lg',
+        'sm' => 'min-h-11 gap-1.5 rounded-xl px-3.5 py-2 text-sm',
+        'md' => 'min-h-12 gap-2 rounded-control px-5 py-2.5 text-base',
+        'lg' => 'min-h-14 gap-2.5 rounded-control px-6 py-3 text-lg',
     ];
     $iconSize = ['sm' => 'size-4', 'md' => 'size-5', 'lg' => 'size-6'][$size] ?? 'size-5';
     $classes = implode(' ', [
-        'relative inline-flex select-none items-center justify-center font-semibold whitespace-nowrap transition',
+        'relative inline-flex max-w-full select-none items-center justify-center text-center leading-tight font-semibold transition',
         'motion-safe:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55',
         $variants[$variant] ?? $variants['primary'],
         $sizes[$size] ?? $sizes['md'],
@@ -70,11 +71,11 @@
         @if ($loadingWhen) x-bind:class="({{ $loadingWhen }}) && 'invisible'" @endif>
         {{ $leading ?? '' }}
         @if ($icon)
-            <x-icon :name="$icon" :class="$iconSize" />
+            <x-icon :name="$icon" :class="$iconSize.' shrink-0'" />
         @endif
         {{ $slot }}
         @if ($iconRight)
-            <x-icon :name="$iconRight" :class="$iconSize" />
+            <x-icon :name="$iconRight" :class="$iconSize.' shrink-0'" />
         @endif
     </span>
 </{{ $tag }}>

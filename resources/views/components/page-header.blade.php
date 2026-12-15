@@ -15,7 +15,7 @@
 <header {{ $attributes->class(['flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between']) }}>
     <div class="flex min-w-0 flex-col gap-1.5">
         @if ($back)
-            <a href="{{ $back }}" class="focus-ring -ml-1 mb-1 inline-flex w-fit items-center gap-1 rounded-lg px-1 font-semibold text-brand-700 hover:text-brand-900">
+            <a href="{{ $back }}" class="focus-ring -ml-1 inline-flex min-h-11 w-fit items-center gap-1 rounded-lg px-1 font-semibold text-brand-700 hover:text-brand-900">
                 <x-icon name="arrow-left" class="size-5" />{{ $backLabel }}
             </a>
         @endif
@@ -29,6 +29,6 @@
         {{ $slot }}
     </div>
     @isset($actions)
-        <div class="flex flex-wrap gap-3 [&>*]:flex-1 sm:[&>*]:flex-none">{{ $actions }}</div>
+        <div class="flex flex-wrap gap-3 sm:shrink-0 [&>*]:flex-1 sm:[&>*]:flex-none">{{ $actions }}</div>
     @endisset
 </header>

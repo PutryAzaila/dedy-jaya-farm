@@ -10,7 +10,7 @@
     data-animal-id="{{ $qrAnimalId }}" class="flex flex-col gap-5">
 
     {{-- Loading --}}
-    <div x-show="loading" class="grid gap-5 md:grid-cols-[auto_1fr]" aria-busy="true">
+    <div x-show="loading" class="grid grid-cols-1 gap-5 md:grid-cols-[auto_1fr]" aria-busy="true">
         <div class="skeleton size-56 rounded-card" aria-hidden="true"></div>
         <div class="flex flex-col gap-3"><x-skeleton variant="lines" :lines="4" /></div>
     </div>
@@ -102,7 +102,7 @@
                             Semua label sudah terpasang. Pakai tombol "Buat &amp; pasang QR" di atas.
                         </x-empty-state>
                     </template>
-                    <ul x-show="!freeTags.loading && freeTags.items.length > 0" class="grid gap-2 sm:grid-cols-2">
+                    <ul x-show="!freeTags.loading && freeTags.items.length > 0" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <template x-for="tag in freeTags.items" :key="tag.id">
                             <li>
                                 <button type="button" @click="attachExisting(tag)" :disabled="busy"

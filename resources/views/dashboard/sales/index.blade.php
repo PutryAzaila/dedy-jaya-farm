@@ -96,7 +96,7 @@
                             'illustration' => 'empty-box',
                         ])
 
-                        <div class="grid gap-4 lg:grid-cols-2" x-show="!initialLoading">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2" x-show="!initialLoading">
                             <template x-for="request in items" :key="request.id">
                                 <article class="flex flex-col gap-4 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-900/6 motion-safe:animate-fade-up">
                                     <div class="flex items-start gap-3" x-data="{ get animal() { return request.animal } }">
@@ -160,7 +160,7 @@
                             'illustration' => 'barn',
                         ])
 
-                        <div class="grid gap-4 lg:grid-cols-2" x-show="!initialLoading">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2" x-show="!initialLoading">
                             <template x-for="booking in items" :key="booking.id">
                                 <article class="flex flex-col gap-4 rounded-card border-l-4 bg-white p-4 shadow-card ring-1 ring-brand-900/6 motion-safe:animate-fade-up"
                                     :class="{ 'border-danger-600': booking.urgency === 'expired', 'border-warn-600': booking.urgency === 'soon', 'border-accent-400': booking.urgency === 'normal' }">
@@ -224,7 +224,7 @@
                             'illustration' => 'cow',
                         ])
 
-                        <div class="grid gap-4 lg:grid-cols-2" x-show="!initialLoading">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2" x-show="!initialLoading">
                             <template x-for="sale in items" :key="sale.id">
                                 <article class="flex flex-col gap-4 rounded-card border-l-4 border-brand-600 bg-white p-4 shadow-card ring-1 ring-brand-900/6 motion-safe:animate-fade-up">
                                     <div class="flex items-start gap-3" x-data="{ get animal() { return sale.animal } }">

@@ -43,7 +43,7 @@
     <a href="#konten" class="sr-only z-[90] rounded-xl bg-brand-800 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Langsung ke isi</a>
 
     <header x-data="{ menuOpen: false }" class="safe-top sticky top-0 z-40 border-b border-brand-900/8 bg-cream-100/90 backdrop-blur-md [view-transition-name:site-header]" data-print-hide>
-        <div class="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
+        <div class="container-page flex h-16 items-center justify-between gap-3 lg:h-20">
             <x-logo :name="$farmName" href="{{ url('/') }}" />
 
             <nav aria-label="Menu utama" class="hidden lg:block">
@@ -59,7 +59,7 @@
                 </ul>
             </nav>
 
-            <div class="flex items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2">
                 <a href="{{ url('/cari') }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50 lg:hidden">
                     <x-icon name="search" class="size-6" /><span class="sr-only">Cari ternak</span>
                 </a>
@@ -112,7 +112,7 @@
     </main>
 
     <footer id="kontak" class="mt-16 bg-brand-900 text-white/85" data-print-hide>
-        <div class="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="container-page grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
             <div class="flex flex-col gap-3">
                 <x-logo :name="$farmName" light />
                 @if ($farm['farm_tagline'] ?? null)
@@ -165,7 +165,7 @@
         <div class="border-t border-white/10">
             <div class="container-page flex flex-col gap-3 py-5 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
                 <p>&copy; {{ now()->year }} {{ $farmName }}. Semua hak dilindungi.</p>
-                <a href="{{ url('/dashboard/masuk') }}" rel="nofollow" class="focus-ring inline-flex w-fit items-center gap-1.5 rounded font-medium hover:text-white">
+                <a href="{{ url('/dashboard/masuk') }}" rel="nofollow" class="focus-ring inline-flex min-h-11 w-fit items-center gap-1.5 rounded font-medium hover:text-white">
                     <x-icon name="lock" class="size-4" /> Masuk Pengelola
                 </a>
             </div>

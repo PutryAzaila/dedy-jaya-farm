@@ -75,7 +75,7 @@
 
         {{-- Loading skeleton (server-rendered at real size) --}}
         <div x-show="initialLoading" aria-busy="true">
-            <div class="grid gap-3 sm:grid-cols-2 lg:hidden">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
                 <x-skeleton variant="list-item" :count="5" />
             </div>
             <div class="hidden overflow-hidden rounded-card bg-white shadow-card lg:block">
@@ -116,7 +116,7 @@
         </template>
 
         {{-- Mobile / tablet cards --}}
-        <ul class="grid gap-3 sm:grid-cols-2 lg:hidden" x-show="!initialLoading && items.length" x-cloak>
+        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden" x-show="!initialLoading && items.length" x-cloak>
             <template x-for="animal in items" :key="animal.id">
                 <li>
                     <a :href="animal.admin_url"
