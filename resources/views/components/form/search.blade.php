@@ -81,11 +81,11 @@
                     'shadow-lift ring-2 ring-transparent focus:ring-accent-400' => $tone === 'dark',
                 ])>
             <div class="absolute right-1 flex items-center">
-                <span @if ($loading) x-show="loading || ({{ $loading }})" @else x-show="loading" @endif x-cloak class="grid size-10 place-items-center" role="status">
+                <span @if ($loading) x-show="loading || ({{ $loading }})" @else x-show="loading" @endif x-cloak class="grid size-11 place-items-center" role="status">
                     <span class="size-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-700" aria-hidden="true"></span><span class="sr-only">Mencari…</span>
                 </span>
                 <button type="button" x-show="q && !loading @if ($loading) && !({{ $loading }}) @endif" x-cloak @click="clear()"
-                    class="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-cream-200 hover:text-ink">
+                    class="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-cream-200 hover:text-ink">
                     <x-icon name="x" class="size-5" /><span class="sr-only">Hapus pencarian</span>
                 </button>
             </div>

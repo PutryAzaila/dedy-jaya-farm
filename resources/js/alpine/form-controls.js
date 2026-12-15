@@ -21,12 +21,35 @@ const MOBILE_QUERY = '(max-width: 639.98px)';
 const PANEL_MAX_HEIGHT = 352;
 const isMobile = () => window.matchMedia?.(MOBILE_QUERY).matches ?? false;
 const same = (a, b) => a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
+const searchText = (option) => fold([option.label, option.description, option.slug, ...(Array.isArray(option.aliases) ? option.aliases : [])].filter(Boolean).join(' '));
 const fold = (text) =>
     String(text ?? '')
         .toLowerCase()
         .normalize('NFD')
         .replace(/[̀-ͯ]/g, '')
         .trim();
+
+/**
+ * Return focus to a trigger. On phones a text input is focused read-only for a moment, so the
+ * on-screen keyboard does not pop up again right after the sheet closed.
+ */
+function focusQuietly(element, fromSheet = false) {
+    if (!element) {
+        return;
+    }
+
+    const isTextInput = fromSheet && element.tagName === 'INPUT' && !element.readOnly;
+
+    if (isTextInput) {
+        element.readOnly = true;
+    }
+
+    element.focus({ preventScroll: true });
+
+    if (isTextInput) {
+        setTimeout(() => (element.readOnly = false), 50);
+    }
+}
 
 let uid = 0;
 const nextId = (prefix) => `${prefix}-${++uid}`;
@@ -50,6 +73,26 @@ export function normalizeOptions(options) {
     return Object.entries(options).map(([value, option]) =>
         option !== null && typeof option === 'object' ? { value, ...option, label: String(option.label ?? value) } : { value, label: String(option) },
     );
+}
+
+/** Bottom of the usable viewport: above fixed bottom bars (sticky save bar, bottom menu) marked [data-bottom-bar]. */
+function visibleBottom() {
+    let bottom = window.innerHeight;
+
+    document.querySelectorAll('[data-bottom-bar]').forEach((bar) => {
+        const rect = bar.getBoundingClientRect();
+
+        if (rect.height > 0 && rect.top > window.innerHeight / 2) {
+            bottom = Math.min(bottom, rect.top);
+        }
+    });
+
+    return bottom;
+}
+
+/** Full content height of a panel, even while its max-height makes the inner area scroll. */
+function naturalHeight(panel) {
+    return [...panel.children].reduce((total, child) => total + (child.offsetParent ? child.scrollHeight : 0), 0);
 }
 
 /**
@@ -91,7 +134,7 @@ function popover() {
             window.removeEventListener('scroll', this._reposition, true);
 
             if (focusTrigger) {
-                this.$nextTick(() => this.$refs.trigger?.focus({ preventScroll: true }));
+                this.$nextTick(() => focusQuietly(this.$refs.trigger, this.sheet));
             }
         },
 
@@ -114,11 +157,11 @@ function popover() {
             const rect = trigger.getBoundingClientRect();
             const gap = 6;
             const margin = 8;
-            const below = window.innerHeight - rect.bottom - gap - margin;
+            const below = visibleBottom() - rect.bottom - gap - margin;
             const above = rect.top - gap - margin;
             const limit = Number(panel.dataset.maxHeight || PANEL_MAX_HEIGHT);
-            const wanted = Math.min(panel.scrollHeight || limit, limit);
-            const flip = below < Math.min(wanted, 240) && above > below;
+            const wanted = Math.min(naturalHeight(panel) || limit, limit);
+            const flip = below < wanted && above > below;
             const maxHeight = Math.max(160, Math.min(limit, flip ? above : below));
             const minWidth = Number(panel.dataset.minWidth || 0);
             const width = Math.min(Math.max(rect.width, minWidth), window.innerWidth - margin * 2);
@@ -405,23 +448,33 @@ export function registerFormControls(Alpine) {
             },
 
             get items() {
-                if (url) {
-                    return this.remote;
-                }
-
+                const source = url ? this.remote : this.options;
                 const term = fold(this.query);
 
                 if (!term || term === fold(this.selectedLabel)) {
-                    return this.options.slice(0, limit);
+                    return source.slice(0, limit);
                 }
 
-                return this.options.filter((option) => fold(`${option.label} ${option.description ?? ''}`).includes(term)).slice(0, limit);
+                return source.filter((option) => searchText(option).includes(term)).slice(0, limit);
+            },
+
+            /** True while a typed remote search has not come back yet (debounce or request in flight). */
+            get pending() {
+                return Boolean(url) && (this.loading || this.timer !== null);
             },
 
             get showCreate() {
-                const term = this.query.trim();
+                const term = fold(this.query);
 
-                return creatable && term.length > 0 && !this.allItems.some((option) => fold(option.label) === fold(term));
+                return creatable && term.length > 0 && !this.pending && !this.allItems.some((option) => fold(option.label) === term);
+            },
+
+            /** Index of the row to highlight after typing: an exact name match, else the first row. */
+            bestRow() {
+                const term = fold(this.query);
+                const exact = this.items.findIndex((option) => fold(option.label) === term);
+
+                return exact >= 0 ? exact : this.rows.length ? 0 : -1;
             },
 
             /** Options + the virtual “create” row, for keyboard navigation. */
@@ -463,7 +516,7 @@ export function registerFormControls(Alpine) {
                     const response = await this.fetcher(url, { ...params, [param]: term, per_page: limit }, { silent: true });
                     const rows = response?.data ?? response ?? [];
                     this.remote = (Array.isArray(rows) ? rows : []).map((row) => this.mapRemote(row));
-                    this.active = this.rows.length ? 0 : -1;
+                    this.active = this.bestRow();
                 } catch (error) {
                     if (!error.isAbort) {
                         this.error = 'Gagal memuat pilihan. Coba lagi.';
@@ -497,11 +550,27 @@ export function registerFormControls(Alpine) {
                 }
 
                 this.openPanel();
-                this.active = this.rows.length ? 0 : -1;
+                this.active = this.bestRow();
 
                 if (url) {
                     clearTimeout(this.timer);
-                    this.timer = setTimeout(() => this.fetchRemote(), 250);
+                    this.timer = setTimeout(() => {
+                        this.timer = null;
+                        this.fetchRemote();
+                    }, 250);
+                }
+            },
+
+            /** Run a waiting remote search now (Enter pressed before the debounce fired). */
+            async flushSearch() {
+                if (this.timer !== null) {
+                    clearTimeout(this.timer);
+                    this.timer = null;
+                    await this.fetchRemote();
+                } else if (this.loading) {
+                    await new Promise((resolve) => {
+                        const stop = this.$watch('loading', (busy) => busy || (stop?.(), resolve()));
+                    });
                 }
             },
 
@@ -545,7 +614,7 @@ export function registerFormControls(Alpine) {
                 this.value = row.value;
                 this.query = this.selectedLabel = row.label;
                 this.created = null;
-                this.closePanel(!this.sheet);
+                this.closePanel(true);
                 this.$dispatch('change', { value: this.value, option: row });
             },
 
@@ -559,7 +628,7 @@ export function registerFormControls(Alpine) {
                 this.created = term;
                 this.selectedLabel = term;
                 this.value = freeText ? term : null;
-                this.closePanel(!this.sheet);
+                this.closePanel(true);
                 this.$dispatch('create', { query: term });
                 this.$dispatch('change', { value: this.value, option: null, created: term });
             },
@@ -615,7 +684,13 @@ export function registerFormControls(Alpine) {
 
                         break;
                     case 'Enter':
-                        if (this.open && this.active >= 0) {
+                        if (this.open && this.pending) {
+                            event.preventDefault();
+                            this.flushSearch().then(() => {
+                                this.active = this.bestRow();
+                                this.rows[this.active] ? this.choose(this.rows[this.active]) : this.showCreate && this.create();
+                            });
+                        } else if (this.open && this.active >= 0) {
                             event.preventDefault();
                             this.choose(rows[this.active]);
                         } else if (this.open && this.showCreate) {
@@ -915,8 +990,22 @@ export function registerFormControls(Alpine) {
             this.focusCursor();
         },
 
+        /**
+         * Move focus to the cursor day. The panel may still be hidden for a frame while it is measured and
+         * positioned, so retry on the next frames until the day button really has focus.
+         */
         focusCursor() {
-            this.$nextTick(() => this.$refs.panel?.querySelector(`[data-iso="${this.cursor}"]`)?.focus({ preventScroll: true }));
+            let tries = 0;
+            const attempt = () => {
+                const day = this.$refs.panel?.querySelector(`[data-iso="${this.cursor}"]`);
+                day?.focus({ preventScroll: true });
+
+                if (this.open && document.activeElement !== day && tries++ < 10) {
+                    requestAnimationFrame(attempt);
+                }
+            };
+
+            this.$nextTick(attempt);
         },
 
         set(iso, close = true) {

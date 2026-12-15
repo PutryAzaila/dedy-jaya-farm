@@ -93,17 +93,17 @@
                 @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
                 @if ($error) aria-invalid="true" @elseif ($alpineError) x-bind:aria-invalid="{{ $alpineError }} ? 'true' : 'false'" @endif
                 @disabled($disabled) :disabled="disabled"
-                class="min-h-12 w-full min-w-0 rounded-control border-0 bg-white py-3 pr-22 pl-11 text-base text-ink shadow-sm ring-1 ring-inset ring-cream-300 transition placeholder:text-ink-soft hover:ring-brand-300 focus:ring-2 focus:ring-brand-600 focus:outline-none disabled:bg-cream-100 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger-600">
+                class="min-h-12 w-full min-w-0 rounded-control border-0 bg-white py-3 pr-24 pl-11 text-base text-ink shadow-sm ring-1 ring-inset ring-cream-300 transition placeholder:text-ink-soft hover:ring-brand-300 focus:ring-2 focus:ring-brand-600 focus:outline-none disabled:bg-cream-100 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger-600">
             <div class="absolute right-1 flex items-center">
-                <span x-show="loading" x-cloak class="grid size-10 place-items-center" aria-hidden="true">
+                <span x-show="loading" x-cloak class="grid size-11 place-items-center" aria-hidden="true">
                     <span class="size-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-700"></span>
                 </span>
                 <button type="button" x-show="query && !loading && !disabled" x-cloak @click="clear()" tabindex="-1"
-                    class="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-cream-200 hover:text-ink">
+                    class="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-cream-200 hover:text-ink">
                     <x-icon name="x" class="size-5" /><span class="sr-only">Hapus pilihan</span>
                 </button>
                 <button type="button" @click="toggle()" tabindex="-1" :disabled="disabled" aria-hidden="true"
-                    class="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-cream-200">
+                    class="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-cream-200">
                     <x-icon name="chevron-down" class="size-5 transition" ::class="open && 'rotate-180'" />
                 </button>
             </div>
