@@ -2,6 +2,7 @@
     /dashboard/qr — QR label overview (shell). Data via /api/v1/qr-tags (+ /stats, /animal-options),
     driven by resources/js/pages/dashboard/qr/index.js (Alpine component "qrPage").
     ?aksi=buat opens the "Buat QR" sheet, ?status=terpasang|kosong preselects the filter.
+    Selected tags can be printed together or deleted together ("Hapus terpilih": unused tags only, others skipped).
 --}}
 @extends('layouts.dashboard', [
     'title' => 'QR Code',
@@ -164,18 +165,15 @@
         </ol>
         <p class="mt-3 text-sm text-ink-muted">Label bisa dipakai ulang: saat ternak terjual, QR otomatis dilepas dan bisa dipasang ke ternak lain.</p>
     </details>
-    {{-- Sticky print bar for the selection --}}
-    <div x-show="selected.length > 0" x-cloak
-        x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none" x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
-        class="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-4 lg:bottom-6 lg:left-72">
-        <div class="mx-auto flex max-w-3xl items-center gap-3 rounded-sheet bg-brand-900 p-3 pl-5 text-white shadow-lift">
-            <p class="min-w-0 flex-1 font-semibold"><span class="nums" x-text="selected.length"></span> QR dipilih</p>
-            <x-ui.button variant="ghost" class="text-white hover:bg-white/10" @click="selected = []">Batal</x-ui.button>
-            @can('dashboard:qr:print')
-                <x-ui.button variant="accent" icon="printer" ::href="printLink(selected)" href="#"><span x-text="`Cetak ${selected.length} label`">Cetak</span></x-ui.button>
-            @endcan
-        </div>
-    </div>
+    {{-- Sticky bar for the selection: print labels (dashboard:qr:print), delete unused tags (dashboard:qr:delete) --}}
+    <x-ui.selection-bar count="selected.length" clear="selected = []" noun="QR">
+        @can('dashboard:qr:print')
+            <x-ui.button size="sm" variant="accent" icon="printer" data-bulk-action="print-qr" @click="bulkPrint()"><span x-text="`Cetak ${selected.length} label`">Cetak</span></x-ui.button>
+        @endcan
+        @can('dashboard:qr:delete')
+            <x-ui.button size="sm" variant="danger" icon="trash" data-bulk-action="delete-qr" @click="bulkDelete()">Hapus terpilih</x-ui.button>
+        @endcan
+    </x-ui.selection-bar>
 
     {{-- Sheet: create --}}
     <x-ui.bottom-sheet name="qr-buat" title="Buat QR baru" size="lg">

@@ -1,5 +1,7 @@
 import { api } from '../../../lib/api';
+import { runBulkAction } from '../../../lib/bulk';
 import { notify } from '../../../lib/notify';
+import { BULK_LIMIT } from '../../../lib/selection';
 import { copyText } from '../../../components/shared';
 import { animalLabel, errorMessage, printLink, scanText } from './shared';
 
@@ -144,6 +146,53 @@ export default function init(Alpine) {
 
         printLink(ids = []) {
             return printLink(this.printUrl, ids);
+        },
+
+        /** "Q001, Q002, Q003 +4 lainnya" for the confirmation dialogs. */
+        selectedCodes() {
+            const codes = this.items.filter((tag) => this.selected.includes(tag.id)).map((tag) => tag.code);
+            const shown = codes.slice(0, 3);
+            const rest = this.selected.length - shown.length;
+
+            return shown.join(', ') + (rest > 0 ? ` +${rest} lainnya` : '');
+        },
+
+        async bulkPrint() {
+            const ids = [...this.selected];
+            const confirmed = await Alpine.store('confirm').ask({
+                title: `Cetak ${ids.length} label QR?`,
+                message: 'Halaman cetak dibuka dengan label yang dipilih. Pakai kertas A4 dan skala 100%.',
+                confirmText: 'Buka halaman cetak',
+                details: [{ label: 'Jumlah dipilih', value: String(ids.length) }, { label: 'QR', value: this.selectedCodes() }],
+            });
+
+            if (confirmed) {
+                window.location.assign(this.printLink(ids));
+            }
+        },
+
+        async bulkDelete() {
+            if (this.selected.length > BULK_LIMIT) {
+                notify.warn(`Paling banyak ${BULK_LIMIT} QR sekaligus. Kurangi pilihannya.`);
+
+                return;
+            }
+
+            const data = await runBulkAction(Alpine, {
+                url: 'qr-tags/bulk-delete',
+                ids: [...this.selected],
+                title: `Hapus ${this.selected.length} QR?`,
+                message: 'Hanya QR yang belum pernah dipasang dan belum pernah dipindai yang dihapus. QR lain dilewati dan tetap bisa dipakai ulang.',
+                confirmText: 'Ya, hapus',
+                tone: 'danger',
+                details: [{ label: 'QR', value: this.selectedCodes() }],
+            });
+
+            if (data) {
+                const deleted = new Set(data.processed.map((item) => item.id));
+                this.selected = this.selected.filter((id) => !deleted.has(id));
+                this.refreshAll();
+            }
         },
 
         bulkPreview() {
