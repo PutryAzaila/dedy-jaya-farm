@@ -54,6 +54,22 @@ interface QrTagRepository
 
     public function findAnimal(int $animalId): Animal;
 
+    /**
+     * Tags by id for a bulk action, keyed by id.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, QrTag>
+     */
+    public function findManyForBulk(array $ids): Collection;
+
+    /**
+     * Ids of the tags currently attached to the given animals, in the animals' order.
+     *
+     * @param  list<int>  $animalIds
+     * @return array<int, int> animal id => tag id (animals without a tag are left out)
+     */
+    public function openTagIdsForAnimals(array $animalIds): array;
+
     public function lockTag(int $tagId): QrTag;
 
     public function lockAnimal(int $animalId): Animal;

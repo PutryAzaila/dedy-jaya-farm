@@ -2,6 +2,7 @@
 
 use App\Enums\PermissionKey;
 use App\Http\Controllers\Api\V1\Animals\AnimalArchiveController;
+use App\Http\Controllers\Api\V1\Animals\AnimalBulkController;
 use App\Http\Controllers\Api\V1\Animals\AnimalController;
 use App\Http\Controllers\Api\V1\Animals\AnimalPhotoController;
 use App\Http\Controllers\Api\V1\Animals\AnimalTrashController;
@@ -17,11 +18,13 @@ use App\Http\Controllers\Api\V1\Public\PublicBreedController;
 use App\Http\Controllers\Api\V1\Public\PublicSettingsController;
 use App\Http\Controllers\Api\V1\Qr\AnimalQrTagController;
 use App\Http\Controllers\Api\V1\Qr\QrTagAssignmentController;
+use App\Http\Controllers\Api\V1\Qr\QrTagBulkDeleteController;
 use App\Http\Controllers\Api\V1\Qr\QrTagController;
 use App\Http\Controllers\Api\V1\Qr\QrTagImageController;
 use App\Http\Controllers\Api\V1\Rbac\RoleController;
 use App\Http\Controllers\Api\V1\Rbac\UserController;
 use App\Http\Controllers\Api\V1\Records\HealthRecordController;
+use App\Http\Controllers\Api\V1\Records\HealthTaskBulkCompleteController;
 use App\Http\Controllers\Api\V1\Records\HealthTaskController;
 use App\Http\Controllers\Api\V1\Records\RecordAnimalController;
 use App\Http\Controllers\Api\V1\Records\WeightRecordController;
@@ -129,6 +132,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('animals/{animal}/restore', 'restore')->withTrashed()->whereNumber('animal')->can(PermissionKey::AnimalsRestore)->name('animals.restore');
         });
 
+        /*
+        | Bulk actions answer {data: {processed, skipped}, message}; refused items are skipped with a reason.
+        */
+        Route::controller(AnimalBulkController::class)->prefix('animals')->name('animals.')->group(function (): void {
+            Route::post('bulk/publish', 'publish')->can(PermissionKey::AnimalsPublish)->name('bulk.publish');
+            Route::post('bulk/trash', 'trash')->can(PermissionKey::AnimalsDelete)->name('bulk.trash');
+            Route::post('trash/bulk-restore', 'restore')->can(PermissionKey::AnimalsRestore)->name('trash.bulk-restore');
+        });
+
         Route::apiResource('animals', AnimalController::class)
             ->whereNumber('animal')
             ->middlewareFor(['index', 'show'], 'can:'.PermissionKey::AnimalsView->value)
@@ -178,6 +190,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/', 'index')->can(PermissionKey::HealthView)->name('index');
             Route::get('summary', 'summary')->can(PermissionKey::HealthView)->name('summary');
         });
+
+        Route::post('health-records/bulk-complete', HealthTaskBulkCompleteController::class)->can(PermissionKey::HealthComplete)->name('health-records.bulk-complete');
 
         Route::controller(HealthRecordController::class)->group(function (): void {
             Route::get('animals/{animal}/health-records', 'index')->can(PermissionKey::HealthView)->name('animals.health-records.index');
@@ -242,6 +256,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('animal-options', 'animalOptions')->can(PermissionKey::QrAssign)->name('animal-options');
                 Route::post('/', 'store')->can(PermissionKey::QrCreate)->name('store');
                 Route::post('bulk', 'bulkStore')->can(PermissionKey::QrCreate)->name('bulk');
+                Route::post('bulk-delete', QrTagBulkDeleteController::class)->can(PermissionKey::QrDelete)->name('bulk-delete');
                 Route::get('{qrTag}', 'show')->whereNumber('qrTag')->can(PermissionKey::QrView)->name('show');
                 Route::patch('{qrTag}', 'update')->whereNumber('qrTag')->can(PermissionKey::QrUpdate)->name('update');
                 Route::delete('{qrTag}', 'destroy')->whereNumber('qrTag')->can(PermissionKey::QrDelete)->name('destroy');

@@ -1,7 +1,8 @@
 {{--
     /dashboard/qr/cetak — printable QR labels on A4 (server-rendered so printing is reliable).
     Variables: $labels (Collection of arrays: id, code, svg, display_url, animal_name, tag_number, species, breed),
-               $sheets (labels chunked per A4 page), $size (App\Enums\QrLabelSize), $sizes, $selectedIds, $farmName
+               $sheets (labels chunked per A4 page), $size (App\Enums\QrLabelSize), $sizes, $selectedIds, $farmName,
+               $fromAnimals (opened from the Ternak list with ?ternak[]=), $animalsWithoutTag (selected animals without a QR)
 --}}
 @php
     use App\Enums\QrLabelSize;
@@ -53,12 +54,20 @@
         @if ($labels->isEmpty())
             <div class="flex flex-col items-center gap-4 py-16 text-center">
                 <x-ui.illustration name="empty-box" class="w-40" />
-                <h1 class="text-2xl font-bold text-brand-900">Belum ada QR untuk dicetak</h1>
-                <p class="max-w-md text-ink-muted">Buat QR dulu dan pasang ke ternak, atau pilih QR di halaman QR Code lalu tekan "Cetak".</p>
+                @if ($fromAnimals ?? false)
+                    <h1 class="text-2xl font-bold text-brand-900">Ternak yang dipilih belum punya QR</h1>
+                    <p class="max-w-md text-ink-muted">Pasang QR ke ternak itu dulu (buka ternaknya, tab "QR"), lalu cetak lagi dari daftar ternak.</p>
+                @else
+                    <h1 class="text-2xl font-bold text-brand-900">Belum ada QR untuk dicetak</h1>
+                    <p class="max-w-md text-ink-muted">Buat QR dulu dan pasang ke ternak, atau pilih QR di halaman QR Code lalu tekan "Cetak".</p>
+                @endif
                 <x-ui.button icon="qr" :href="route('dashboard.qr.index', ['aksi' => 'buat'])">Buat QR</x-ui.button>
             </div>
         @else
             <div class="mb-4 flex flex-col gap-2 rounded-xl bg-brand-50 p-3 text-sm text-ink ring-1 ring-brand-100 print:hidden" data-print-hide>
+                @if (($animalsWithoutTag ?? 0) > 0)
+                    <p class="flex items-start gap-2 rounded-lg bg-warn-50 p-2 font-semibold text-warn-700 ring-1 ring-warn-200" role="status"><x-ui.icon name="alert" class="mt-0.5 size-4 shrink-0" />{{ $animalsWithoutTag }} ternak terpilih belum punya QR, jadi tidak ikut dicetak.</p>
+                @endif
                 <p class="font-bold text-brand-900">{{ $labels->count() }} label · {{ $sheets->count() }} lembar A4 @if ($skipped > 0)· {{ $skipped }} tempat dikosongkan di lembar pertama @endif</p>
                 <ol class="list-decimal space-y-0.5 pl-5">
                     <li>Tekan <b>Cetak</b>, lalu pilih ukuran kertas <b>A4</b> dan skala <b>100%</b> (jangan "Sesuaikan ke halaman").</li>

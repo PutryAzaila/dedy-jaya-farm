@@ -1,4 +1,7 @@
 import { api, latest } from '../../../lib/api';
+import { runBulkAction } from '../../../lib/bulk';
+import { notify } from '../../../lib/notify';
+import { BULK_LIMIT, selectable } from '../../../lib/selection';
 import { showFlash, toneClass } from './shared';
 
 const STATUS_KEYS = ['active', 'available', 'booked', 'sold', 'archived', 'all'];
@@ -7,12 +10,22 @@ const SORT_KEYS = ['terbaru', 'lama_belum_ditimbang', 'nomor'];
 const SORTABLE_COLUMNS = ['tag_number', 'name', 'breed', 'weight', 'age', 'price', 'arrived_at', 'status'];
 const STALE_DAYS = 30;
 
+/** "DJF-1, DJF-2, DJF-3 +4 lainnya" for the confirmation dialog. */
+function tagList(animals) {
+    const tags = animals.slice(0, 3).map((animal) => animal.tag_number);
+    const rest = animals.length - tags.length;
+
+    return tags.join(', ') + (rest > 0 ? ` +${rest} lainnya` : '');
+}
+
 /**
  * Dashboard "Ternak" list (data-page="dashboard/animals/index").
  * Filters (q, species, status) live in the URL so Back / refresh keep them.
+ * Bulk actions: select animals (checkboxes, "Pilih semua di halaman ini"), then use the sticky bar.
  */
 export default function init(Alpine) {
     Alpine.data('animalsIndex', () => ({
+        ...selectable(),
         q: '',
         species: '',
         status: 'active',
@@ -42,6 +55,7 @@ export default function init(Alpine) {
 
             this.load();
             showFlash(Alpine, api, () => this.load());
+            this.$watch('selectionCapped', (capped) => capped && notify.warn(`Paling banyak ${BULK_LIMIT} ternak sekaligus.`));
         },
 
         get hasMore() {
@@ -149,6 +163,7 @@ export default function init(Alpine) {
         },
 
         async load() {
+            this.clearSelection();
             this.syncUrl();
             this.initialLoading = true;
             this.error = null;
@@ -202,6 +217,65 @@ export default function init(Alpine) {
         },
 
         toneClass,
+
+        selectionDetails() {
+            return [{ label: 'Ternak', value: tagList(this.selectedItems(this.items)) }];
+        },
+
+        async bulkPublish(isPublished) {
+            const count = this.selectedIds.length;
+            const data = await runBulkAction(Alpine, {
+                url: 'animals/bulk/publish',
+                ids: [...this.selectedIds],
+                payload: { is_published: isPublished },
+                title: isPublished ? `Tampilkan ${count} ternak di website?` : `Sembunyikan ${count} ternak dari website?`,
+                message: isPublished
+                    ? 'Ternak yang dipilih akan muncul lagi di katalog website (kecuali yang diarsipkan). Ternak yang sudah tampil dilewati.'
+                    : 'Ternak yang dipilih tidak muncul di katalog dan halamannya tidak bisa dibuka pembeli. Data di dasbor tetap aman.',
+                confirmText: isPublished ? 'Ya, tampilkan' : 'Ya, sembunyikan',
+                details: this.selectionDetails(),
+            });
+
+            if (data) {
+                const done = new Set(data.processed.map((item) => item.id));
+                this.items = this.items.map((animal) => (done.has(animal.id) ? { ...animal, is_published: isPublished } : animal));
+                this.selectedIds = data.skipped.map((item) => item.id).filter((id) => this.isSelected(id));
+            }
+        },
+
+        async bulkTrash() {
+            const count = this.selectedIds.length;
+            const data = await runBulkAction(Alpine, {
+                url: 'animals/bulk/trash',
+                ids: [...this.selectedIds],
+                title: `Pindahkan ${count} ternak ke Sampah?`,
+                message: 'Ternak hilang dari daftar dan website, QR-nya dilepas. Ternak yang sudah dipesan atau terjual akan dilewati. Anda masih bisa memulihkannya dari Sampah.',
+                confirmText: 'Ya, pindahkan',
+                tone: 'danger',
+                details: this.selectionDetails(),
+            });
+
+            if (data) {
+                this.load();
+            }
+        },
+
+        async bulkPrintQr(printUrl) {
+            const count = this.selectedIds.length;
+            const ids = [...this.selectedIds];
+            const confirmed = await Alpine.store('confirm').ask({
+                title: `Cetak QR untuk ${count} ternak?`,
+                message: 'Halaman cetak dibuka dengan label QR yang terpasang di ternak ini. Ternak yang belum punya QR tidak ikut dicetak.',
+                confirmText: 'Buka halaman cetak',
+                details: [{ label: 'Jumlah dipilih', value: String(count) }, ...this.selectionDetails()],
+            });
+
+            if (confirmed) {
+                const url = new URL(printUrl, window.location.origin);
+                ids.forEach((id) => url.searchParams.append('ternak[]', id));
+                window.location.assign(url.pathname + url.search);
+            }
+        },
 
         /** Short red-dot hint on a card: only for animals that still need work. */
         attention(animal) {

@@ -12,6 +12,7 @@ use App\Repositories\Eloquent\EloquentAdminAnimalRepository;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Dashboard-side persistence and querying of animals (supertype + Cow/Goat subtype rows).
@@ -35,6 +36,14 @@ interface AdminAnimalRepository
      * @return LengthAwarePaginator<int, Animal>
      */
     public function paginateTrashed(int $perPage): LengthAwarePaginator;
+
+    /**
+     * Animals by id for a bulk action, keyed by id: alive animals, or only trashed ones.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Animal>
+     */
+    public function findManyForBulk(array $ids, bool $onlyTrashed = false): Collection;
 
     /**
      * Eager-load everything the admin detail resource needs.

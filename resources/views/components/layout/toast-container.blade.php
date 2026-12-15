@@ -7,6 +7,7 @@
       flash   array|null  ['message' => .., 'tone' => 'success'|'error'|'warn'|'info']
     JS: Alpine.store('toast').success('Bobot tersimpan') ; notify.success(…) from lib/notify ;
         undo: $store.toast.push({ message: 'Catatan dihapus', tone: 'info', action: { label: 'Urungkan', handler: () => restore() } })
+        details: $store.toast.push({ title: '5 berhasil, 2 dilewati', message: '…', tone: 'warn', details: ['Bima (DJF-1): alasan'] }) — expandable list
 --}}
 @props(['offset' => false, 'flash' => null])
 
@@ -26,6 +27,17 @@
             <div class="flex min-w-0 flex-1 flex-col">
                 <p class="font-semibold" x-show="toast.title" x-text="toast.title"></p>
                 <p class="text-[0.95rem] leading-snug text-white/90" x-text="toast.message"></p>
+                <template x-if="toast.details.length">
+                    <details class="group/details mt-1.5" @toggle="$store.toast.pin(toast.id)">
+                        <summary class="focus-ring -mx-1 inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg px-1 text-sm font-bold text-accent-300 hover:text-accent-200">
+                            <span x-text="`Lihat alasan (${toast.details.length})`"></span>
+                            <x-ui.icon name="chevron-down" class="size-4 transition group-open/details:rotate-180" />
+                        </summary>
+                        <ul class="scroll-area mt-1 flex max-h-48 list-disc flex-col gap-1 overflow-y-auto pr-1 pl-5 text-sm leading-snug text-white/85">
+                            <template x-for="(line, index) in toast.details" :key="index"><li x-text="line"></li></template>
+                        </ul>
+                    </details>
+                </template>
             </div>
             <template x-if="toast.action">
                 <button type="button" class="-my-1 min-h-11 shrink-0 rounded-xl px-3 font-bold text-accent-300 hover:bg-white/10"

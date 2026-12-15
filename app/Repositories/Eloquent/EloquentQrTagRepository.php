@@ -204,6 +204,37 @@ class EloquentQrTagRepository implements QrTagRepository
     }
 
     /**
+     * @param  list<int>  $ids
+     * @return Collection<int, QrTag>
+     */
+    public function findManyForBulk(array $ids): Collection
+    {
+        return QrTag::query()->whereKey($ids)->get()->keyBy('id');
+    }
+
+    /**
+     * @param  list<int>  $animalIds
+     * @return array<int, int>
+     */
+    public function openTagIdsForAnimals(array $animalIds): array
+    {
+        $tagIds = QrTagAssignment::query()
+            ->whereIn('animal_id', $animalIds)
+            ->whereNull('released_at')
+            ->pluck('qr_tag_id', 'animal_id');
+
+        $ordered = [];
+
+        foreach ($animalIds as $animalId) {
+            if ($tagIds->has($animalId)) {
+                $ordered[$animalId] = (int) $tagIds->get($animalId);
+            }
+        }
+
+        return $ordered;
+    }
+
+    /**
      * @param  list<int>|null  $ids
      * @return Collection<int, QrTag>
      */

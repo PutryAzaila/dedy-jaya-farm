@@ -6,6 +6,7 @@ use App\Enums\QrLabelSize;
 use App\Http\Controllers\Controller;
 use App\Models\QrTag;
 use App\Services\Qr\QrCodeService;
+use App\Services\Qr\QrTagBulkService;
 use App\Services\Qr\QrTagService;
 use App\Services\SettingsService;
 use Illuminate\Http\Request;
@@ -24,11 +25,20 @@ class QrDashboardController extends Controller
         return view('pages.dashboard.qr.index');
     }
 
-    public function print(Request $request, QrTagService $qrTags, QrCodeService $qr, SettingsService $settings): View
+    /**
+     * ?ids[]= prints the given tags; ?ternak[]= (from the Ternak list) prints the tags attached to those animals.
+     */
+    public function print(Request $request, QrTagService $qrTags, QrTagBulkService $bulk, QrCodeService $qr, SettingsService $settings): View
     {
         $requestedSize = $request->query('ukuran');
         $size = (is_string($requestedSize) ? QrLabelSize::tryFrom($requestedSize) : null) ?? QrLabelSize::Small;
-        $ids = $this->requestedIds($request);
+        $ids = $this->requestedIds($request, 'ids');
+        $animalIds = $ids === null ? $this->requestedIds($request, 'ternak') : null;
+        $animalsWithoutTag = 0;
+
+        if ($animalIds !== null) {
+            ['tag_ids' => $ids, 'animals_without_tag' => $animalsWithoutTag] = $bulk->printSelectionForAnimals($animalIds);
+        }
 
         $labels = $qrTags->printableTags($ids)
             ->take(self::MAX_PRINT_LABELS)
@@ -57,6 +67,8 @@ class QrDashboardController extends Controller
             'size' => $size,
             'sizes' => QrLabelSize::cases(),
             'selectedIds' => $ids ?? [],
+            'fromAnimals' => $animalIds !== null,
+            'animalsWithoutTag' => $animalsWithoutTag,
             'farmName' => $settings->farmName(),
         ]);
     }
@@ -78,9 +90,9 @@ class QrDashboardController extends Controller
     /**
      * @return list<int>|null null = no selection (print every attached tag)
      */
-    private function requestedIds(Request $request): ?array
+    private function requestedIds(Request $request, string $parameter): ?array
     {
-        $ids = $request->query('ids');
+        $ids = $request->query($parameter);
 
         if (! is_array($ids) || $ids === []) {
             return null;

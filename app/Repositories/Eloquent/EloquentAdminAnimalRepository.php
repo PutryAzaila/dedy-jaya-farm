@@ -19,6 +19,7 @@ use App\Repositories\Contracts\AdminAnimalRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class EloquentAdminAnimalRepository implements AdminAnimalRepository
 {
@@ -154,6 +155,19 @@ class EloquentAdminAnimalRepository implements AdminAnimalRepository
             'activeBooking.buyer',
             'currentArchive',
         ]);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return Collection<int, Animal>
+     */
+    public function findManyForBulk(array $ids, bool $onlyTrashed = false): Collection
+    {
+        return Animal::query()
+            ->when($onlyTrashed, fn (Builder $query) => $query->onlyTrashed())
+            ->whereKey($ids)
+            ->get()
+            ->keyBy('id');
     }
 
     public function lockForUpdate(Animal $animal, bool $withTrashed = false): Animal

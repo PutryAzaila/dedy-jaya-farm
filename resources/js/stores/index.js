@@ -3,7 +3,7 @@ import { closeLayer, openLayer } from '../lib/layers';
 
 /**
  * Global Alpine stores:
- *  $store.toast    – push({message, title?, tone, timeout?, action?:{label, handler}}), success(), error(), warn(), info(), dismiss(id)
+ *  $store.toast    – push({message, title?, tone, timeout?, action?:{label, handler}, details?: string[]}), success(), error(), warn(), info(), dismiss(id), pin(id)
  *  $store.confirm  – await ask(options) → boolean · await askReason(options) → string|null (see <x-ui.confirm-dialog> for the API)
  *  $store.auth     – user, permissions, can(slug), canAny([...]), load() (GET /api/v1/me), set(user)
  */
@@ -16,20 +16,30 @@ export function registerStores(Alpine) {
             window.addEventListener('app:toast', (event) => this.push(event.detail));
         },
 
-        push({ message, title = null, tone = 'info', timeout = null, action = null }) {
+        timers: {},
+
+        /** `details` (e.g. reasons of skipped bulk items) render as an expandable list; opening it keeps the toast. */
+        push({ message, title = null, tone = 'info', timeout = null, action = null, details = [] }) {
             const id = this.nextId++;
-            const duration = timeout ?? (action ? 8000 : tone === 'error' ? 7000 : 4500);
-            this.items.push({ id, message, title, tone, action });
+            const hasDetails = Array.isArray(details) && details.length > 0;
+            const duration = timeout ?? (hasDetails ? 15000 : action ? 8000 : tone === 'error' ? 7000 : 4500);
+            this.items.push({ id, message, title, tone, action, details: hasDetails ? details : [] });
 
             if (this.items.length > 4) {
                 this.items.shift();
             }
 
             if (duration > 0) {
-                setTimeout(() => this.dismiss(id), duration);
+                this.timers[id] = setTimeout(() => this.dismiss(id), duration);
             }
 
             return id;
+        },
+
+        /** Stop the auto-dismiss (the user is reading the details). */
+        pin(id) {
+            clearTimeout(this.timers[id]);
+            delete this.timers[id];
         },
 
         success(message, options = {}) {
@@ -51,6 +61,7 @@ export function registerStores(Alpine) {
         },
 
         dismiss(id) {
+            this.pin(id);
             this.items = this.items.filter((item) => item.id !== id);
         },
     });

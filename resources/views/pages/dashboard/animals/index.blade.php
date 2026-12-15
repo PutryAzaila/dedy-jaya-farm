@@ -2,11 +2,17 @@
     Dashboard "Ternak" list (shell). Data: GET /api/v1/animals (+ meta.status_counts),
     loaded by resources/js/pages/dashboard/animals/index.js (Alpine component "animalsIndex").
     Mobile: cards; desktop (lg): table. Filters sync to the URL (?q=&species=&status=).
+    Bulk actions (only rendered for users holding the permission): show / hide on website
+    (dashboard:animals:publish), move to Sampah (dashboard:animals:delete), print QR (dashboard:qr:print).
 --}}
 @php
     $user = auth()->user();
     $canCreate = $user->can('dashboard:animals:create');
     $canRestore = $user->can('dashboard:animals:restore');
+    $canPublish = $user->can('dashboard:animals:publish');
+    $canTrash = $user->can('dashboard:animals:delete');
+    $canPrintQr = $user->can('dashboard:qr:print');
+    $canBulk = $canPublish || $canTrash || $canPrintQr;
     $speciesOptions = ['' => 'Semua', 'cow' => ['label' => 'Sapi', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'icon' => 'goat']];
     $sortOptions = [
         'terbaru' => 'Terbaru masuk',
@@ -59,7 +65,15 @@
             </x-ui.scroll-row>
         </div>
 
-        <p class="text-sm font-semibold text-ink-muted" aria-live="polite" x-show="!initialLoading && !error && items.length" x-text="resultLabel" x-cloak></p>
+        <div class="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1" x-show="!initialLoading && !error && items.length" x-cloak>
+            @if ($canBulk)
+                <div class="-ml-3 flex items-center">
+                    <x-form.select-box checked="allSelected(items)" toggle="toggleAll(items)" indeterminate="someSelected(items)" label="'Pilih semua di halaman ini'" />
+                    <span class="text-sm font-semibold text-brand-900" aria-hidden="true">Pilih semua di halaman ini</span>
+                </div>
+            @endif
+            <p class="text-sm font-semibold text-ink-muted" aria-live="polite" x-text="resultLabel"></p>
+        </div>
 
         {{-- Loading skeleton (server-rendered at real size) --}}
         <div x-show="initialLoading" aria-busy="true">
@@ -106,9 +120,12 @@
         {{-- Mobile / tablet cards --}}
         <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden" x-show="!initialLoading && items.length" x-cloak>
             <template x-for="animal in items" :key="animal.id">
-                <li>
-                    <a :href="animal.admin_url"
-                        class="hover-lift focus-ring flex items-center gap-4 rounded-card border border-brand-900/6 bg-white p-3 shadow-card motion-safe:animate-fade-in">
+                <li class="relative">
+                    @if ($canBulk)
+                        <x-form.select-box class="absolute top-1 left-1 z-10" checked="isSelected(animal.id)" toggle="toggleSelected(animal.id)" label="`Pilih ${animal.tag_number}`" />
+                    @endif
+                    <a :href="animal.admin_url" @if ($canBulk) :class="isSelected(animal.id) ? 'ring-2 ring-brand-600 border-brand-600' : ''" @endif
+                        class="hover-lift focus-ring flex items-center gap-4 rounded-card border border-brand-900/6 bg-white p-3 shadow-card motion-safe:animate-fade-in {{ $canBulk ? 'pl-12' : '' }}">
                         <span class="relative size-20 shrink-0 overflow-hidden rounded-xl bg-cream-200">
                             <template x-if="animal.cover_photo?.thumb_url">
                                 <img :src="animal.cover_photo.thumb_url" :alt="`Foto ${animal.display_name}`" class="size-full object-cover" loading="lazy" width="80" height="80">
@@ -143,6 +160,11 @@
             <table class="w-full text-left">
                 <thead class="bg-cream-50 text-sm font-bold text-ink-muted">
                     <tr>
+                        @if ($canBulk)
+                            <th scope="col" class="w-14 py-1 pl-2">
+                                <x-form.select-box checked="allSelected(items)" toggle="toggleAll(items)" indeterminate="someSelected(items)" label="'Pilih semua di halaman ini'" />
+                            </th>
+                        @endif
                         <th scope="col" class="px-4 py-3" :aria-sort="ariaSort('tag_number') !== 'none' ? ariaSort('tag_number') : ariaSort('name')">
                             <span class="flex items-center gap-1">
                                 <button type="button" class="focus-ring inline-flex min-h-10 items-center gap-1 rounded-lg px-2 -mx-2 hover:text-brand-900" @click="sortBy('tag_number')">Nomor tag <span class="text-xs" aria-hidden="true" x-text="sortIcon('tag_number')"></span></button>
@@ -159,7 +181,12 @@
                 </thead>
                 <tbody class="divide-y divide-line">
                     <template x-for="animal in items" :key="animal.id">
-                        <tr class="cursor-pointer transition hover:bg-brand-50/60" @click="window.location = animal.admin_url">
+                        <tr class="cursor-pointer transition hover:bg-brand-50/60" @if ($canBulk) :class="isSelected(animal.id) && 'bg-brand-50'" @endif @click="window.location = animal.admin_url">
+                            @if ($canBulk)
+                                <td class="py-1 pl-2">
+                                    <x-form.select-box checked="isSelected(animal.id)" toggle="toggleSelected(animal.id)" label="`Pilih ${animal.tag_number}`" />
+                                </td>
+                            @endif
                             <td class="px-4 py-3">
                                 <a :href="animal.admin_url" class="focus-ring flex items-center gap-3 rounded-lg" @click.stop>
                                     <span class="size-12 shrink-0 overflow-hidden rounded-lg bg-cream-200">
@@ -204,9 +231,24 @@
 
         @if ($canCreate)
             {{-- Sticky primary action on mobile --}}
-            <div class="pointer-events-none fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 sm:hidden">
+            <div class="pointer-events-none fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 sm:hidden" x-show="!selectedIds.length">
                 <x-ui.button icon="plus" size="lg" :href="route('dashboard.animals.create')" class="pointer-events-auto shadow-lift">Tambah ternak</x-ui.button>
             </div>
+        @endif
+
+        @if ($canBulk)
+            <x-ui.selection-bar noun="ternak">
+                @if ($canPublish)
+                    <x-ui.button size="sm" variant="accent" icon="eye" data-bulk-action="publish" @click="bulkPublish(true)">Tampilkan di website</x-ui.button>
+                    <x-ui.button size="sm" variant="secondary" icon="eye-off" data-bulk-action="hide" @click="bulkPublish(false)">Sembunyikan</x-ui.button>
+                @endif
+                @if ($canPrintQr)
+                    <x-ui.button size="sm" variant="secondary" icon="printer" data-bulk-action="print-qr" data-print-url="{{ route('dashboard.qr.print') }}" @click="bulkPrintQr($el.dataset.printUrl)">Cetak QR</x-ui.button>
+                @endif
+                @if ($canTrash)
+                    <x-ui.button size="sm" variant="danger" icon="trash" data-bulk-action="trash" @click="bulkTrash()">Pindahkan ke Sampah</x-ui.button>
+                @endif
+            </x-ui.selection-bar>
         @endif
     </div>
 @endsection
