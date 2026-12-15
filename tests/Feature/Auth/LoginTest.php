@@ -195,7 +195,6 @@ class LoginTest extends TestCase
     public function test_login_is_throttled_after_five_attempts(): void
     {
         $this->makeUser();
-        RateLimiter::clear('budi@contoh.test|127.0.0.1');
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => 'salah'])->assertUnprocessable();
@@ -205,5 +204,35 @@ class LoginTest extends TestCase
             ->assertTooManyRequests()
             ->assertJsonPath('message', 'Terlalu banyak percobaan. Coba lagi sebentar lagi.');
         $this->assertGuest();
+    }
+
+    public function test_successful_login_resets_the_attempt_counter_of_that_account(): void
+    {
+        $this->makeUser();
+
+        for ($attempt = 0; $attempt < 4; $attempt++) {
+            $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => 'salah'])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => self::PASSWORD])->assertOk();
+        $this->postJson('/api/v1/auth/logout')->assertOk();
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => 'salah'])->assertUnprocessable();
+        }
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => 'salah'])->assertTooManyRequests();
+    }
+
+    public function test_login_regenerates_the_session_id(): void
+    {
+        $this->makeUser();
+        $this->startSession();
+        $before = session()->getId();
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'budi@contoh.test', 'password' => self::PASSWORD])->assertOk();
+
+        $this->assertNotSame($before, session()->getId());
+        $this->assertTrue(session()->has('status'));
     }
 }

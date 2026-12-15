@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\PermissionKey;
 use App\Models\User;
+use App\Support\LoginThrottle;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
@@ -85,9 +86,6 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('day:'.$request->ip()),
         ]);
 
-        RateLimiter::for('login', fn (Request $request): array => [
-            Limit::perMinute(5)->by('account:'.mb_strtolower((string) ($request->input('email') ?? $request->input('owner_email'))).'|'.$request->ip()),
-            Limit::perMinute(20)->by('ip:'.$request->ip()),
-        ]);
+        RateLimiter::for(LoginThrottle::NAME, LoginThrottle::limits(...));
     }
 }
