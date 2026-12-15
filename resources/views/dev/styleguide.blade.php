@@ -19,7 +19,6 @@
     <div class="container-page flex flex-col gap-14 py-8">
         <x-page-header eyebrow="Desain" title="Style guide" subtitle="Semua komponen dasar Dedy Jaya Farm di satu halaman.">
             <x-slot:actions>
-                <x-button variant="secondary" icon="text-size" @click="$store.textSize.increase()">Perbesar tulisan</x-button>
                 <x-button icon="check" @click="$store.toast.success('Bobot berhasil disimpan')">Tes toast</x-button>
             </x-slot:actions>
         </x-page-header>
@@ -45,7 +44,6 @@
             <p class="text-3xl font-bold text-brand-900">Judul halaman</p>
             <p class="text-xl font-semibold">Subjudul kartu</p>
             <p>Teks biasa 17px untuk mudah dibaca. <span class="text-ink-muted">Teks pendukung.</span> <span class="nums font-mono">Q001</span></p>
-            <x-text-size-toggle />
         </section>
 
         <section class="{{ $section }}">
@@ -69,7 +67,7 @@
         <section class="{{ $section }}">
             <h2 class="text-2xl">Ikon</h2>
             <div class="grid grid-cols-4 gap-3 sm:grid-cols-8 lg:grid-cols-12">
-                @foreach (['home', 'cow', 'goat', 'scale', 'syringe', 'heart-pulse', 'calendar', 'qr', 'printer', 'search', 'plus', 'chevron-right', 'whatsapp', 'user', 'users', 'shield', 'settings', 'logout', 'trash', 'undo', 'check', 'x', 'alert', 'info', 'camera', 'share', 'tag', 'cash', 'clock', 'menu', 'text-size', 'edit', 'image', 'map-pin', 'chart', 'archive', 'leaf', 'install'] as $icon)
+                @foreach (['home', 'cow', 'goat', 'scale', 'syringe', 'heart-pulse', 'calendar', 'qr', 'printer', 'search', 'plus', 'chevron-right', 'whatsapp', 'user', 'users', 'shield', 'settings', 'logout', 'trash', 'undo', 'check', 'x', 'alert', 'info', 'camera', 'share', 'tag', 'cash', 'clock', 'menu', 'edit', 'image', 'map-pin', 'chart', 'archive', 'leaf', 'install'] as $icon)
                     <div class="flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-xs text-ink-muted shadow-card">
                         <x-icon :name="$icon" class="size-7 text-brand-800" />{{ $icon }}
                     </div>

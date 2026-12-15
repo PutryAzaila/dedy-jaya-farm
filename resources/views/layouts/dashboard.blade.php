@@ -165,7 +165,6 @@
                 <input id="cari-dashboard" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / nomor ternak…"
                     class="min-h-11 w-full rounded-xl border-0 bg-white pr-3 pl-11 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
             </form>
-            <x-text-size-toggle compact />
             @if ($user)
                 <div x-data="{ open: false }" class="relative" @keydown.escape="open = false" @click.outside="open = false">
                     <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="menu"
@@ -283,7 +282,6 @@
                     </div>
                 @endif
             @endforeach
-            <x-text-size-toggle />
             <div x-data="pwaInstall" x-show="visible" x-cloak class="rounded-2xl bg-accent-100 p-4">
                 <p class="font-bold text-brand-900">Pasang di layar HP</p>
                 <p class="mb-3 text-sm text-ink-muted" x-show="!canInstall && isIos">Ketuk tombol Bagikan di Safari, lalu pilih “Tambah ke Layar Utama”.</p>

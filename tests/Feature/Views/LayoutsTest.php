@@ -72,12 +72,15 @@ class LayoutsTest extends TestCase
         $this->assertStringContainsString('Peternakan Uji Coba', $html);
     }
 
-    public function test_public_layout_footer_offers_the_text_size_toggle(): void
+    public function test_layouts_no_longer_offer_a_text_size_toggle(): void
     {
-        $html = Blade::render("@extends('layouts.public', ['title' => 'Beranda'])\n@section('content')<p>Isi</p>@endsection");
-        $footer = substr($html, (int) strpos($html, '<footer id="kontak"'));
+        $public = Blade::render("@extends('layouts.public', ['title' => 'Beranda'])\n@section('content')<p>Isi</p>@endsection");
+        $auth = Blade::render("@extends('layouts.auth', ['title' => 'Masuk'])\n@section('content')<p>Isi</p>@endsection");
 
-        $this->assertStringContainsString('Ukuran tulisan', $footer);
-        $this->assertStringContainsString('Perbesar tulisan', $footer);
+        foreach ([$public, $auth] as $html) {
+            $this->assertStringNotContainsString('Ukuran tulisan', $html);
+            $this->assertStringNotContainsString('dj-text-size', $html);
+            $this->assertStringNotContainsString('textSize', $html);
+        }
     }
 }

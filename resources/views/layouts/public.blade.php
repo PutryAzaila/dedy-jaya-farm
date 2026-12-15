@@ -98,7 +98,6 @@
                         </ul>
                     </nav>
                     <x-whatsapp-button :number="$farm['whatsapp'] ?? null" block size="lg" :message="'Halo '.$farmName.', saya ingin bertanya tentang ternak.'" />
-                    <x-text-size-toggle class="mt-auto" />
                 </div>
             </div>
         </template>
@@ -159,7 +158,6 @@
                     <li><a href="{{ url('/terjual') }}" class="focus-ring rounded hover:text-white">Sudah terjual</a></li>
                     <li><a href="{{ url('/cari') }}" class="focus-ring rounded hover:text-white">Cari ternak</a></li>
                 </ul>
-                <x-text-size-toggle light class="mt-2" />
             </div>
         </div>
         <div class="border-t border-white/10">

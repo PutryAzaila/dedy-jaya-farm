@@ -42,15 +42,12 @@
     <title>{{ $code ?? 'Error' }} · {{ $title ?? 'Terjadi kesalahan' }} - {{ $farmName }}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-    <script>
-        try { var s = JSON.parse(localStorage.getItem('dj-text-size')); if (s === 'small' || s === 'large') document.documentElement.dataset.textSize = s; } catch (e) {}
-    </script>
     @if ($hasVite && $viteTags)
         {!! $viteTags !!}
     @else
         <style>
             *,*::before,*::after{box-sizing:border-box}
-            html{font-size:106.25%}html[data-text-size=small]{font-size:100%}html[data-text-size=large]{font-size:118.75%}
+            html{font-size:106.25%}
             body{margin:0;min-height:100vh;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f6f1;color:#1c2620;line-height:1.6;-webkit-font-smoothing:antialiased}
             .err-main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2.5rem 1rem}
             .err-card{width:100%;max-width:34rem;background:#fff;border-radius:1.75rem;padding:2rem 1.5rem;text-align:center;box-shadow:0 2px 4px rgb(33 70 47/.08),0 16px 32px -12px rgb(33 70 47/.25)}

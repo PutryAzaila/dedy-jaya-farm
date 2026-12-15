@@ -6,12 +6,6 @@
 <meta name="theme-color" content="#21462f">
 <meta name="format-detection" content="telephone=no">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<script>
-    try {
-        var s = JSON.parse(localStorage.getItem('dj-text-size'));
-        if (s === 'small' || s === 'large') document.documentElement.dataset.textSize = s;
-    } catch (e) {}
-</script>
 
 @if (! empty($seo))
     <x-seo :seo="$seo" />

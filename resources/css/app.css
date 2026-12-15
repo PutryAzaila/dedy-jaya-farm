@@ -7,8 +7,7 @@
 
 /*
  * Design tokens — Dedy Jaya Farm.
- * Warm, uncluttered farm brand. Root font-size is controlled by the A+/A- toggle
- * (html[data-text-size]) so every rem-based size scales together.
+ * Warm, uncluttered farm brand. Fixed 17px root; every size is rem-based.
  */
 @theme {
     --font-sans: var(--font-jakarta, 'Plus Jakarta Sans'), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
@@ -196,12 +195,6 @@
         -webkit-text-size-adjust: 100%;
         -webkit-tap-highlight-color: transparent;
         scroll-padding-top: 5rem;
-    }
-    html[data-text-size='small'] {
-        --root-size: 100%; /* 16px */
-    }
-    html[data-text-size='large'] {
-        --root-size: 118.75%; /* 19px */
     }
 
     body {

@@ -45,7 +45,6 @@
             <div class="text-center text-ink-muted">@yield('below')</div>
         @endif
         <div class="flex flex-col items-center gap-3">
-            <x-text-size-toggle />
             <a href="{{ url('/') }}" class="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded font-semibold text-brand-700 hover:text-brand-900">
                 <x-icon name="arrow-left" class="size-5" /> Kembali ke website
             </a>

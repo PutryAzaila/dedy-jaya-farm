@@ -1,11 +1,8 @@
 import { api } from '../lib/api';
 
-const TEXT_SIZES = ['small', 'normal', 'large'];
-
 /**
  * Global Alpine stores:
  *  $store.toast    – push({message, title?, tone, timeout?, action?:{label, handler}}), success(), error(), warn(), info(), dismiss(id)
- *  $store.textSize – value ('small'|'normal'|'large', persisted), increase(), decrease(), set(v), canIncrease, canDecrease
  *  $store.confirm  – await ask({title, message, confirmText, cancelText, tone:'danger'|'primary', details:[{label,value}]}) → boolean
  *  $store.auth     – user, permissions, can(slug), canAny([...]), load() (GET /api/v1/me), set(user)
  */
@@ -54,41 +51,6 @@ export function registerStores(Alpine) {
 
         dismiss(id) {
             this.items = this.items.filter((item) => item.id !== id);
-        },
-    });
-
-    Alpine.store('textSize', {
-        value: Alpine.$persist('normal').as('dj-text-size'),
-
-        init() {
-            this.apply();
-        },
-
-        get index() {
-            return Math.max(0, TEXT_SIZES.indexOf(this.value));
-        },
-        get canIncrease() {
-            return this.index < TEXT_SIZES.length - 1;
-        },
-        get canDecrease() {
-            return this.index > 0;
-        },
-        get label() {
-            return { small: 'Kecil', normal: 'Normal', large: 'Besar' }[this.value] ?? 'Normal';
-        },
-
-        set(value) {
-            this.value = TEXT_SIZES.includes(value) ? value : 'normal';
-            this.apply();
-        },
-        increase() {
-            this.set(TEXT_SIZES[Math.min(this.index + 1, TEXT_SIZES.length - 1)]);
-        },
-        decrease() {
-            this.set(TEXT_SIZES[Math.max(this.index - 1, 0)]);
-        },
-        apply() {
-            document.documentElement.dataset.textSize = this.value;
         },
     });
 
