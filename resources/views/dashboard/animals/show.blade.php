@@ -16,8 +16,8 @@
     $tabDefinitions = [
         'ringkasan' => ['view' => 'summary', 'label' => 'Ringkasan', 'icon' => 'info', 'permissions' => null],
         'timbang' => ['view' => 'weights', 'label' => 'Timbang', 'icon' => 'scale', 'permissions' => null],
-        'kesehatan' => ['view' => 'health', 'label' => 'Kesehatan & Jadwal', 'icon' => 'syringe', 'permissions' => null],
-        'booking' => ['view' => 'booking', 'label' => 'Booking & Jual', 'icon' => 'cash', 'permissions' => ['bookings.manage', 'sales.manage']],
+        'kesehatan' => ['view' => 'health', 'label' => 'Kesehatan', 'icon' => 'syringe', 'permissions' => null],
+        'booking' => ['view' => 'booking', 'label' => 'Jual', 'icon' => 'cash', 'permissions' => ['bookings.manage', 'sales.manage']],
         'foto' => ['view' => 'photos', 'label' => 'Foto', 'icon' => 'image', 'permissions' => null],
         'qr' => ['view' => 'qr', 'label' => 'QR', 'icon' => 'qr', 'permissions' => ['qr.manage']],
     ];
@@ -25,6 +25,13 @@
         ->filter(fn (array $tab): bool => view()->exists('dashboard.animals.tabs.'.$tab['view'])
             && ($tab['permissions'] === null || collect($tab['permissions'])->contains(fn (string $permission): bool => $user->can($permission))))
         ->all();
+    $canRecord = $animal->status->value !== 'archived' && $animal->status->value !== 'sold';
+    $animalQuickActions = collect([
+        ['label' => 'Catat timbang', 'icon' => 'scale', 'href' => route('dashboard.records.weigh', ['ternak' => $animal->id]), 'show' => $canRecord && $user->can('weights.manage')],
+        ['label' => 'Catat kesehatan', 'icon' => 'syringe', 'href' => route('dashboard.records.health', ['ternak' => $animal->id]), 'show' => $canRecord && $user->can('health.manage')],
+        ['label' => 'Booking / Jual', 'icon' => 'cash', 'href' => '#booking', 'show' => isset($tabs['booking'])],
+        ['label' => 'QR', 'icon' => 'qr', 'href' => '#qr', 'show' => isset($tabs['qr'])],
+    ])->where('show', true)->values();
     $config = [
         'animalId' => $animal->id,
         'showUrl' => route('dashboard.animals.show', $animal),
@@ -50,42 +57,47 @@
 
     <div x-data="animalShow" class="flex flex-col gap-6">
         {{-- Header --}}
-        <section class="overflow-hidden rounded-card border border-brand-900/6 bg-white shadow-card" aria-labelledby="judul-ternak">
+        <section class="rounded-card border border-brand-900/6 bg-white shadow-card" aria-labelledby="judul-ternak">
             <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
-                <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-cream-200 sm:size-36 sm:aspect-square">
-                    <template x-if="animal?.cover_photo?.url">
-                        <img :src="animal.cover_photo.url" :srcset="animal.cover_photo.srcset" sizes="(min-width: 640px) 144px, 100vw"
-                            :alt="`Foto ${animal.display_name}`" class="size-full object-cover motion-safe:animate-fade-in">
-                    </template>
-                    <template x-if="!animal?.cover_photo?.url">
-                        <div class="grid size-full place-items-center p-6 text-brand-700/50">
-                            <x-illustration :name="$animal->species->value === 'goat' ? 'goat' : 'cow'" class="h-full w-auto" />
-                        </div>
-                    </template>
-                </div>
-                <div class="flex min-w-0 flex-1 flex-col gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <template x-if="animal">
-                            <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset" :class="toneClass(animal.status.tone)" x-text="animal.status.label"></span>
+                <div class="flex min-w-0 flex-1 items-center gap-4">
+                    <div class="relative size-20 shrink-0 overflow-hidden rounded-xl bg-cream-200 sm:size-36">
+                        <template x-if="animal?.cover_photo?.url">
+                            <img :src="animal.cover_photo.url" :srcset="animal.cover_photo.srcset" sizes="(min-width: 640px) 144px, 80px"
+                                :alt="`Foto ${animal.display_name}`" class="size-full object-cover motion-safe:animate-fade-in">
                         </template>
-                        <template x-if="!animal">
-                            <x-status-badge :status="$animal->status" />
+                        <template x-if="!animal?.cover_photo?.url">
+                            <div class="grid size-full place-items-center p-3 text-brand-700/50 sm:p-6">
+                                <x-illustration :name="$animal->species->value === 'goat' ? 'goat' : 'cow'" class="h-full w-auto" />
+                                @if ($config['canUpdate'])
+                                    <a href="#foto" class="focus-ring absolute inset-x-0 bottom-0 bg-brand-900/85 py-1 text-center text-xs font-semibold text-white">Tambah foto</a>
+                                @endif
+                            </div>
                         </template>
-                        <span x-show="animal && !animal.is_published" x-cloak class="inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1 text-sm font-semibold text-ink-muted">
-                            <x-icon name="eye-off" class="size-4" /> Tidak tampil di website
-                        </span>
-                        <span x-show="animal?.is_qurban_eligible" x-cloak class="inline-flex items-center gap-1 rounded-full bg-accent-50 px-3 py-1 text-sm font-semibold text-accent-800 ring-1 ring-accent-200">
-                            <x-icon name="star" class="size-4" /> Layak qurban
-                        </span>
                     </div>
-                    <h1 id="judul-ternak" class="text-2xl font-bold text-brand-900 sm:text-3xl" x-text="animal?.display_name ?? @js($animal->display_name)">{{ $animal->display_name }}</h1>
-                    <p class="nums text-lg text-ink-muted">
-                        <span x-text="animal ? [animal.tag_number, animal.species.label, animal.breed?.name].filter(Boolean).join(' · ') : @js($animal->tag_number.' · '.$animal->species->label())">{{ $animal->tag_number }} · {{ $animal->species->label() }}</span>
-                    </p>
-                    <div class="flex flex-wrap gap-x-6 gap-y-1 text-ink" x-show="animal" x-cloak>
-                        <p><span class="text-ink-muted">Berat:</span> <strong class="nums" x-text="animal?.current_weight_kg ? $fmt.kg(animal.current_weight_kg) : 'Belum ditimbang'"></strong></p>
-                        <p><span class="text-ink-muted">Umur:</span> <strong x-text="animal?.age_label ?? 'Tidak diketahui'"></strong></p>
-                        <p><span class="text-ink-muted">QR:</span> <strong class="nums" x-text="animal?.qr_tag?.code ?? 'Belum dipasang'"></strong></p>
+                    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <template x-if="animal">
+                                <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset" :class="toneClass(animal.status.tone)" x-text="animal.status.label"></span>
+                            </template>
+                            <template x-if="!animal">
+                                <x-status-badge :status="$animal->status" />
+                            </template>
+                            <span x-show="animal && !animal.is_published" x-cloak class="inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1 text-sm font-semibold text-ink-muted">
+                                <x-icon name="eye-off" class="size-4" /> Tidak tampil di website
+                            </span>
+                            <span x-show="animal?.is_qurban_eligible" x-cloak class="inline-flex items-center gap-1 rounded-full bg-accent-50 px-3 py-1 text-sm font-semibold text-accent-800 ring-1 ring-accent-200">
+                                <x-icon name="star" class="size-4" /> Layak qurban
+                            </span>
+                        </div>
+                        <h1 id="judul-ternak" class="text-2xl font-bold break-words text-brand-900 sm:text-3xl" x-text="animal?.display_name ?? @js($animal->display_name)">{{ $animal->display_name }}</h1>
+                        <p class="nums text-base break-words text-ink-muted sm:text-lg">
+                            <span x-text="animal ? [animal.tag_number, animal.species.label, animal.breed?.name].filter(Boolean).join(' · ') : @js($animal->tag_number.' · '.$animal->species->label())">{{ $animal->tag_number }} · {{ $animal->species->label() }}</span>
+                        </p>
+                        <p class="text-ink" x-show="animal" x-cloak>
+                            <strong class="nums" x-text="animal?.current_weight_kg ? $fmt.kg(animal.current_weight_kg) : 'Belum ditimbang'"></strong>
+                            <span class="text-ink-muted"> · </span><span x-text="animal?.age_label ?? 'Umur belum diketahui'"></span>
+                            <span class="text-ink-muted"> · QR </span><span class="nums" x-text="animal?.qr_tag?.code ?? 'belum dipasang'"></span>
+                        </p>
                     </div>
                 </div>
                 <div class="flex flex-col gap-2 sm:items-end">
@@ -99,6 +111,15 @@
                     </a>
                 </div>
             </div>
+            @if ($animalQuickActions->isNotEmpty())
+                <nav aria-label="Aksi cepat" class="grid grid-cols-2 gap-2 border-t border-line p-3 sm:grid-cols-4 sm:p-4">
+                    @foreach ($animalQuickActions as $action)
+                        <a href="{{ $action['href'] }}" class="focus-ring flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-control bg-brand-50 px-3 text-center font-semibold text-brand-900 transition hover:bg-brand-100">
+                            <x-icon :name="$action['icon']" class="size-5 shrink-0 text-brand-700" /><span class="min-w-0 break-words">{{ $action['label'] }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
         </section>
 
         {{-- Load error --}}

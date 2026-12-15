@@ -9,12 +9,13 @@ import { readJson, setFlash } from './shared';
  * Edit:   GET /animals/{id} → PUT /animals/{id}.
  */
 const STEPS = [
-    { key: 'identity', title: 'Jenis & nomor', fields: ['species', 'tag_number', 'name'] },
-    { key: 'traits', title: 'Ciri-ciri', fields: ['breed_id', 'gender', 'birth_date', 'arrived_at', 'coat_color', 'details'] },
-    { key: 'price', title: 'Harga & berat', fields: ['price_min', 'price_max', 'initial_weight_kg', 'description', 'is_published', 'qurban_override'] },
-    { key: 'photos', title: 'Foto', fields: ['photos'] },
+    { key: 'identity', title: 'Data utama', fields: ['species', 'tag_number', 'name', 'breed_id', 'breed_name', 'gender', 'arrived_at'] },
+    { key: 'price', title: 'Berat, harga & foto', fields: ['price_min', 'price_max', 'initial_weight_kg', 'birth_date', 'birth_date_is_estimate', 'coat_color', 'details', 'description', 'is_published', 'qurban_override', 'photos'] },
     { key: 'review', title: 'Periksa', fields: [] },
 ];
+
+/** Fields that live inside the collapsible "Data tambahan". */
+const EXTRA_FIELDS = ['birth_date', 'birth_date_is_estimate', 'coat_color', 'details', 'description', 'qurban_override'];
 
 const emptyDetails = (species) => (species === 'goat' ? { ear_type: '', is_lactating: false } : { body_condition_score: '', is_nose_roped: false });
 
@@ -56,18 +57,17 @@ export default function init(Alpine) {
         },
         original: null,
 
-        // Breed combobox
-        breeds: [],
-        breedsLoading: false,
-        breedsError: false,
-        breedQuery: '',
-        breedOpen: false,
-        breedActive: 0,
-        addingBreed: false,
+        // Breed chosen in the combobox: an existing row (breed_id) or a new name created at submit time
+        breedName: '',
+        newBreedName: '',
+        extraOpen: false,
+        created: null,
+        photoNote: '',
 
         async init() {
             this.animalId = this.config.animalId ?? null;
             this.mode = this.animalId ? 'edit' : 'create';
+            this.extraOpen = Boolean(this.animalId);
 
             if (this.mode === 'edit') {
                 await this.loadAnimal();
@@ -107,19 +107,6 @@ export default function init(Alpine) {
         get isDirty() {
             return this.original !== null && JSON.stringify(this.payload()) !== this.original;
         },
-        get selectedBreed() {
-            return this.breeds.find((breed) => breed.id === this.form.breed_id) ?? null;
-        },
-        get filteredBreeds() {
-            const term = this.breedQuery.trim().toLowerCase();
-
-            return term ? this.breeds.filter((breed) => breed.name.toLowerCase().includes(term)) : this.breeds;
-        },
-        get canAddBreed() {
-            const term = this.breedQuery.trim();
-
-            return term.length >= 2 && !this.breeds.some((breed) => breed.name.toLowerCase() === term.toLowerCase());
-        },
         get priceSummary() {
             const min = this.form.price_min ?? this.form.price_max;
             const max = this.form.price_max ?? this.form.price_min;
@@ -145,10 +132,45 @@ export default function init(Alpine) {
 
             this.form.species = species;
             this.form.breed_id = null;
-            this.breedQuery = '';
+            this.breedName = '';
+            this.newBreedName = '';
             this.form.details = emptyDetails(species);
             delete this.errors.species;
-            this.loadBreeds();
+        },
+
+        /** Combobox change: a picked row, a cleared field, or a brand-new name ("Tambah ras baru"). */
+        onBreedChange(detail) {
+            // Native `change` events from the inner text input bubble up too; only the component's own events carry an object.
+            if (!detail || typeof detail !== 'object') {
+                return;
+            }
+
+            const { option, created } = detail;
+            this.newBreedName = created ?? '';
+            this.breedName = option?.label ?? created ?? '';
+            delete this.errors.breed_id;
+        },
+
+        /** Create the typed breed (once) right before saving; returns false when it failed. */
+        async ensureBreed() {
+            if (this.form.breed_id || !this.newBreedName) {
+                return true;
+            }
+
+            try {
+                const response = await api.post('breeds', { species: this.form.species, name: this.newBreedName });
+                this.form.breed_id = response.data.id;
+                this.breedName = response.data.name;
+                this.newBreedName = '';
+
+                return true;
+            } catch (error) {
+                if (error.isValidation) {
+                    this.errors.breed_id = error.fieldErrors?.name ?? error.message;
+                }
+
+                return false;
+            }
         },
 
         async loadAnimal() {
@@ -176,87 +198,11 @@ export default function init(Alpine) {
                         ? { ear_type: data.details?.ear_type?.value ?? '', is_lactating: Boolean(data.details?.is_lactating) }
                         : { body_condition_score: data.details?.body_condition_score ?? '', is_nose_roped: Boolean(data.details?.is_nose_roped) },
                 };
-                await this.loadBreeds();
+                this.breedName = data.breed?.name ?? '';
                 this.original = JSON.stringify(this.payload());
                 this.ready = true;
             } catch (error) {
                 this.loadError = error.status === 404 ? 'Ternak ini tidak ditemukan. Mungkin sudah dihapus.' : 'Data ternak gagal dimuat.';
-            }
-        },
-
-        async loadBreeds() {
-            if (!this.form.species) {
-                this.breeds = [];
-
-                return;
-            }
-
-            this.breedsLoading = true;
-            this.breedsError = false;
-
-            try {
-                const { data } = await api.get('breeds', { species: this.form.species }, { silent: true });
-                this.breeds = data;
-            } catch {
-                this.breedsError = true;
-            } finally {
-                this.breedsLoading = false;
-            }
-        },
-
-        openBreeds() {
-            this.breedOpen = true;
-            this.breedActive = 0;
-        },
-
-        pickBreed(breed) {
-            this.form.breed_id = breed.id;
-            this.breedQuery = '';
-            this.breedOpen = false;
-            delete this.errors.breed_id;
-        },
-
-        onBreedKey(event) {
-            const max = this.filteredBreeds.length + (this.canAddBreed ? 1 : 0) - 1;
-
-            if (event.key === 'ArrowDown') {
-                event.preventDefault();
-                this.breedOpen = true;
-                this.breedActive = Math.min(max, this.breedActive + 1);
-            } else if (event.key === 'ArrowUp') {
-                event.preventDefault();
-                this.breedActive = Math.max(0, this.breedActive - 1);
-            } else if (event.key === 'Enter') {
-                event.preventDefault();
-                const breed = this.filteredBreeds[this.breedActive];
-                breed ? this.pickBreed(breed) : this.canAddBreed && this.addBreed();
-            } else if (event.key === 'Escape') {
-                this.breedOpen = false;
-            }
-        },
-
-        async addBreed() {
-            const name = this.breedQuery.trim();
-
-            if (!name || this.addingBreed) {
-                return;
-            }
-
-            this.addingBreed = true;
-
-            try {
-                const response = await api.post('breeds', { species: this.form.species, name });
-                if (!this.breeds.some((breed) => breed.id === response.data.id)) {
-                    this.breeds = [...this.breeds, response.data].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-                }
-                this.pickBreed(response.data);
-                notify.success(response.message);
-            } catch (error) {
-                if (error.isValidation) {
-                    this.errors.breed_id = error.fieldErrors?.name ?? error.message;
-                }
-            } finally {
-                this.addingBreed = false;
             }
         },
 
@@ -270,12 +216,11 @@ export default function init(Alpine) {
                 if (!String(form.tag_number).trim()) errors.tag_number = 'Nomor ternak wajib diisi.';
             }
 
-            if (key === 'traits' || key === 'all') {
-                if (!form.breed_id) errors.breed_id = 'Pilih ras ternak.';
+            if (key === 'identity' || key === 'all') {
+                if (!form.breed_id && !this.newBreedName) errors.breed_id = 'Pilih atau ketik ras ternak.';
                 if (!form.gender) errors.gender = 'Pilih jenis kelamin.';
                 if (!form.arrived_at) errors.arrived_at = 'Tanggal masuk kandang wajib diisi.';
                 if (form.arrived_at && form.arrived_at > today()) errors.arrived_at = 'Tanggal masuk kandang tidak boleh setelah hari ini.';
-                if (form.birth_date && form.birth_date > today()) errors.birth_date = 'Tanggal lahir tidak boleh setelah hari ini.';
                 if (form.birth_date && form.arrived_at && form.arrived_at < form.birth_date) errors.arrived_at = 'Tanggal masuk kandang tidak boleh sebelum tanggal lahir.';
             }
 
@@ -284,14 +229,29 @@ export default function init(Alpine) {
                     errors.price_max = 'Harga tertinggi tidak boleh lebih kecil dari harga terendah.';
                 }
                 const weight = Number(form.initial_weight_kg);
-                if (this.isCreate && form.initial_weight_kg !== '' && (weight < 1 || weight > this.maxWeight)) {
+                if (form.birth_date && form.birth_date > today()) errors.birth_date = 'Tanggal lahir tidak boleh setelah hari ini.';
+                if (this.isCreate && this.hasInitialWeight && (weight < 1 || weight > this.maxWeight)) {
                     errors.initial_weight_kg = `Berat ${this.speciesLabel.toLowerCase()} antara 1 sampai ${this.maxWeight} kg.`;
                 }
             }
 
             this.errors = key === 'all' ? errors : { ...this.withoutStepErrors(key), ...errors };
+            this.openExtraOnError();
 
             return Object.keys(errors).length === 0;
+        },
+
+        get hasInitialWeight() {
+            const value = this.form.initial_weight_kg;
+
+            return value !== '' && value !== null && value !== undefined;
+        },
+
+        /** Make sure a problem inside the collapsed "Data tambahan" is visible. */
+        openExtraOnError() {
+            if (Object.keys(this.errors).some((field) => EXTRA_FIELDS.some((name) => field === name || field.startsWith(`${name}.`)))) {
+                this.extraOpen = true;
+            }
         },
 
         withoutStepErrors(key) {
@@ -363,7 +323,7 @@ export default function init(Alpine) {
 
             if (this.isCreate) {
                 body.species = form.species;
-                body.initial_weight_kg = form.initial_weight_kg === '' ? null : Number(form.initial_weight_kg);
+                body.initial_weight_kg = this.hasInitialWeight ? Number(form.initial_weight_kg) : null;
             }
 
             return body;
@@ -401,6 +361,14 @@ export default function init(Alpine) {
             this.saving = true;
             this.savingLabel = 'Menyimpan data…';
 
+            if (!(await this.ensureBreed())) {
+                this.saving = false;
+                this.step = 0;
+                this.focusFirstError();
+
+                return;
+            }
+
             try {
                 const response = this.isCreate
                     ? await api.post('animals', this.payload())
@@ -413,6 +381,16 @@ export default function init(Alpine) {
                 }
 
                 this.original = JSON.stringify(this.payload());
+
+                if (this.isCreate) {
+                    this.created = animal;
+                    this.photoNote = message.replace(response.message ?? '', '').trim();
+                    this.saving = false;
+                    this.scrollTop();
+
+                    return;
+                }
+
                 setFlash(message);
                 window.location.assign(animal.admin_url);
             } catch (error) {
@@ -421,6 +399,8 @@ export default function init(Alpine) {
                 if (error.isValidation) {
                     this.errors = { ...error.fieldErrors };
                     const first = Object.keys(this.errors)[0];
+
+                    this.openExtraOnError();
 
                     if (this.isCreate && first) {
                         this.step = this.stepForField(first);
@@ -461,7 +441,7 @@ export default function init(Alpine) {
 
                 return `${message} ${items.length} foto sedang diproses.`;
             } catch {
-                return `${message} Tapi foto gagal diunggah — silakan unggah lagi di tab Foto.`;
+                return `${message} Tapi foto gagal diunggah. Silakan unggah lagi di tab Foto.`;
             }
         },
 
@@ -477,12 +457,12 @@ export default function init(Alpine) {
                 { label: 'Jenis', value: this.speciesLabel },
                 { label: 'Nomor ternak', value: String(form.tag_number).trim().toUpperCase() || '–' },
                 { label: 'Nama', value: String(form.name).trim() || 'Tanpa nama' },
-                { label: 'Ras', value: this.selectedBreed?.name ?? '–' },
+                { label: 'Ras', value: this.breedName || '–' },
                 { label: 'Jenis kelamin', value: genders[form.gender] ?? '–' },
                 { label: 'Tanggal lahir', value: form.birth_date ? `${formatDateLong(form.birth_date)}${form.birth_date_is_estimate ? ' (perkiraan)' : ''}` : 'Tidak diketahui' },
                 { label: 'Masuk kandang', value: form.arrived_at ? formatDateLong(form.arrived_at) : '–' },
                 { label: 'Harga', value: this.priceSummary },
-                { label: 'Berat awal', value: form.initial_weight_kg !== '' ? kg(Number(form.initial_weight_kg)) : 'Belum ditimbang' },
+                { label: 'Berat awal', value: this.hasInitialWeight ? kg(Number(form.initial_weight_kg)) : 'Belum ditimbang' },
                 { label: 'Tampil di website', value: form.is_published ? 'Ya' : 'Tidak (disembunyikan)' },
                 { label: 'Qurban', value: this.qurbanSummary },
             ];

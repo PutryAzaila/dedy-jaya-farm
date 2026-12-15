@@ -7,7 +7,12 @@
     $user = auth()->user();
     $canCreate = $user->can('animals.create');
     $canDelete = $user->can('animals.delete');
-    $speciesChips = ['' => ['label' => 'Semua', 'icon' => 'grid'], 'cow' => ['label' => 'Sapi', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'icon' => 'goat']];
+    $speciesOptions = ['' => 'Semua', 'cow' => ['label' => 'Sapi', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'icon' => 'goat']];
+    $sortOptions = [
+        'terbaru' => 'Terbaru masuk',
+        'lama_belum_ditimbang' => 'Paling lama belum ditimbang',
+        'nomor' => 'Nomor ternak (A–Z)',
+    ];
     $statusChips = [
         'active' => 'Semua aktif',
         'available' => 'Tersedia',
@@ -27,9 +32,6 @@
     <div x-data="animalsIndex" class="flex flex-col gap-5">
         <x-page-header title="Ternak" subtitle="Semua sapi dan kambing di peternakan Anda.">
             <x-slot:actions>
-                @if ($canDelete)
-                    <x-button variant="ghost" icon="trash" :href="route('dashboard.animals.trash')">Sampah</x-button>
-                @endif
                 @if ($canCreate)
                     <x-button icon="plus" :href="route('dashboard.animals.create')" class="hidden sm:inline-flex"><span>Tambah ternak</span></x-button>
                 @endif
@@ -37,30 +39,16 @@
         </x-page-header>
 
         {{-- Search --}}
-        <div class="relative" role="search">
-            <label for="cari-ternak" class="sr-only">Cari ternak</label>
-            <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-ink-soft" />
-            <input id="cari-ternak" x-ref="search" type="search" inputmode="search" autocomplete="off" maxlength="100"
-                x-model="q" @input="onSearchInput()" @keydown.enter.prevent="load()"
-                placeholder="Cari nomor, nama, atau ras…"
-                class="min-h-14 w-full rounded-card border-0 bg-white py-3 pr-14 pl-13 text-lg text-ink shadow-card ring-1 ring-inset ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
-            <button type="button" x-show="q" x-cloak @click="clearSearch()"
-                class="tap absolute top-1/2 right-2 grid -translate-y-1/2 place-items-center rounded-full text-ink-muted hover:bg-cream-200">
-                <x-icon name="x" class="size-5" /><span class="sr-only">Hapus pencarian</span>
-            </button>
-        </div>
+        <x-form.search name="q" id="cari-ternak" label="Cari ternak" size="lg" placeholder="Cari nomor / nama / ras"
+            x-model="q" loading="initialLoading" @search="q = $event.detail.q; load()" />
 
         {{-- Filters --}}
         <div class="flex flex-col gap-3">
-            <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0" role="group" aria-label="Jenis ternak">
-                @foreach ($speciesChips as $value => $chip)
-                    <button type="button" @click="setSpecies(@js($value))" :aria-pressed="species === @js($value)"
-                        class="focus-ring flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-white px-5 font-semibold text-ink-muted ring-1 ring-cream-300 transition hover:ring-brand-300 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800">
-                        <x-icon :name="$chip['icon']" class="size-5" />{{ $chip['label'] }}
-                    </button>
-                @endforeach
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
+                <x-form.segmented name="species" label="Jenis ternak" hide-label :options="$speciesOptions" x-model="species" @change="load()" />
+                <x-form.select name="sort" id="urutkan-ternak" label="Urutkan" :options="$sortOptions" value="terbaru" x-model="sort" @change="sort = $event.detail.value; load()" />
             </div>
-            <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Status ternak">
+            <x-scroll-row label="Status ternak" class="gap-2">
                 @foreach ($statusChips as $value => $label)
                     <button type="button" @click="setStatus(@js($value))" :aria-pressed="status === @js($value)"
                         class="focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-cream-200/70 px-4 text-sm font-semibold text-ink-muted transition hover:bg-cream-200 aria-pressed:bg-accent-100 aria-pressed:text-accent-900 aria-pressed:ring-1 aria-pressed:ring-accent-300">
@@ -68,7 +56,7 @@
                         <span class="nums min-w-6 rounded-full bg-white/80 px-1.5 text-xs" x-show="count(@js($value)) !== null" x-text="count(@js($value))" x-cloak></span>
                     </button>
                 @endforeach
-            </div>
+            </x-scroll-row>
         </div>
 
         <p class="text-sm font-semibold text-ink-muted" aria-live="polite" x-show="!initialLoading && !error && items.length" x-text="resultLabel" x-cloak></p>
@@ -133,14 +121,15 @@
                             </template>
                         </span>
                         <span class="flex min-w-0 flex-1 flex-col gap-1">
-                            <span class="flex flex-wrap items-center gap-2">
-                                <span class="truncate text-lg font-bold text-brand-900" x-text="animal.display_name"></span>
-                            </span>
-                            <span class="nums text-sm font-semibold text-ink-muted" x-text="[animal.tag_number, animal.breed?.name].filter(Boolean).join(' · ')"></span>
-                            <span class="flex flex-wrap items-center gap-1.5">
+                            <span class="nums truncate text-xl font-bold text-brand-900" x-text="animal.tag_number"></span>
+                            <span class="truncate text-sm font-semibold text-ink-muted" x-text="subtitle(animal)"></span>
+                            <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset" :class="toneClass(animal.status.tone)" x-text="animal.status.label"></span>
                                 <span class="nums text-sm text-ink-muted" x-text="weightLabel(animal)"></span>
-                                <span x-show="!animal.is_published" class="inline-flex items-center gap-1 text-xs font-semibold text-ink-soft"><x-icon name="eye-off" class="size-4" />Disembunyikan</span>
+                                <span x-show="!animal.is_published" class="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted"><x-icon name="eye-off" class="size-4" />Disembunyikan</span>
+                            </span>
+                            <span x-show="attention(animal)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-warn-700">
+                                <span class="size-2 shrink-0 rounded-full bg-warn-600" aria-hidden="true"></span><span x-text="attention(animal)"></span>
                             </span>
                         </span>
                         <x-icon name="chevron-right" class="size-6 shrink-0 text-ink-soft" />
@@ -150,7 +139,7 @@
         </ul>
 
         {{-- Desktop table --}}
-        <div class="hidden overflow-hidden rounded-card border border-brand-900/6 bg-white shadow-card lg:block" x-show="!initialLoading && items.length" x-cloak>
+        <div class="scroll-area hidden overflow-x-auto rounded-card border border-brand-900/6 bg-white shadow-card lg:block" x-show="!initialLoading && items.length" x-cloak>
             <table class="w-full text-left">
                 <thead class="bg-cream-50 text-sm font-bold text-ink-muted">
                     <tr>
@@ -173,8 +162,9 @@
                                         </template>
                                     </span>
                                     <span class="flex flex-col">
-                                        <span class="font-bold text-brand-900" x-text="animal.display_name"></span>
-                                        <span class="nums text-sm text-ink-muted" x-text="`${animal.species.label} · ${animal.tag_number}`"></span>
+                                        <span class="nums font-bold text-brand-900" x-text="animal.tag_number"></span>
+                                        <span class="text-sm text-ink-muted" x-text="`${animal.species.label}${animal.name && animal.name !== animal.tag_number ? ' · ' + animal.name : ''}`"></span>
+                                        <span x-show="attention(animal)" class="inline-flex items-center gap-1.5 text-xs font-semibold text-warn-700"><span class="size-2 rounded-full bg-warn-600" aria-hidden="true"></span><span x-text="attention(animal)"></span></span>
                                     </span>
                                 </a>
                             </td>
@@ -185,7 +175,7 @@
                             <td class="px-4 py-3">
                                 <span class="flex flex-col items-start gap-1">
                                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold ring-1 ring-inset" :class="toneClass(animal.status.tone)" x-text="animal.status.label"></span>
-                                    <span x-show="!animal.is_published" class="inline-flex items-center gap-1 text-xs font-semibold text-ink-soft"><x-icon name="eye-off" class="size-4" />Disembunyikan</span>
+                                    <span x-show="!animal.is_published" class="inline-flex items-center gap-1 text-xs font-semibold text-ink-muted"><x-icon name="eye-off" class="size-4" />Disembunyikan</span>
                                 </span>
                             </td>
                         </tr>
@@ -198,8 +188,12 @@
         <div class="flex flex-col items-center gap-2" x-show="!initialLoading && items.length" x-cloak>
             <p x-show="error && items.length" class="text-danger-700" x-text="error"></p>
             <x-button variant="secondary" size="lg" icon="chevron-down" x-show="hasMore" loading-when="loadingMore" @click="more()">Muat lagi</x-button>
-            <p x-show="!hasMore && items.length > 5" class="text-sm text-ink-soft">Semua ternak sudah ditampilkan.</p>
+            <p x-show="!hasMore && items.length > 5" class="text-sm text-ink-muted">Semua ternak sudah ditampilkan.</p>
         </div>
+
+        @if ($canDelete)
+            <p class="text-center"><a href="{{ route('dashboard.animals.trash') }}" class="focus-ring inline-flex min-h-12 items-center gap-2 rounded-control px-4 text-sm font-semibold text-ink-muted hover:bg-cream-200"><x-icon name="trash" class="size-5" />Lihat sampah (ternak yang dihapus)</a></p>
+        @endif
 
         @if ($canCreate)
             {{-- Sticky primary action on mobile --}}

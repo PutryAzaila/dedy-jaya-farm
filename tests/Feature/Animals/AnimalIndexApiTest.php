@@ -7,6 +7,7 @@ use App\Models\Animal;
 use App\Models\AnimalPhoto;
 use App\Models\Breed;
 use App\Models\User;
+use App\Models\WeightRecord;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -84,6 +85,33 @@ class AnimalIndexApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('meta.status_counts.available', 1);
+    }
+
+    public function test_list_can_be_sorted_by_longest_not_weighed(): void
+    {
+        $recent = Animal::factory()->cow()->create();
+        $never = Animal::factory()->cow()->create();
+        $old = Animal::factory()->cow()->create();
+        WeightRecord::factory()->for($recent)->create(['weighed_at' => now()->subDays(2)]);
+        WeightRecord::factory()->for($old)->create(['weighed_at' => now()->subDays(60)]);
+
+        $response = $this->actingAs(User::factory()->owner()->create())
+            ->getJson('/api/v1/animals?sort=lama_belum_ditimbang')
+            ->assertOk();
+
+        $this->assertSame([$never->id, $old->id, $recent->id], array_column($response->json('data'), 'id'));
+    }
+
+    public function test_list_can_be_sorted_by_tag_number_and_rejects_unknown_sort(): void
+    {
+        $b = Animal::factory()->cow()->create(['tag_number' => 'DJF-2']);
+        $a = Animal::factory()->cow()->create(['tag_number' => 'DJF-1']);
+        $owner = User::factory()->owner()->create();
+
+        $response = $this->actingAs($owner)->getJson('/api/v1/animals?sort=nomor')->assertOk();
+        $this->assertSame([$a->id, $b->id], array_column($response->json('data'), 'id'));
+
+        $this->actingAs($owner)->getJson('/api/v1/animals?sort=acak')->assertUnprocessable();
     }
 
     /**

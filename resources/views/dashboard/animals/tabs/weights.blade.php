@@ -31,7 +31,7 @@
 
     {{-- Loading --}}
     <div x-show="loading" aria-busy="true" class="flex flex-col gap-4">
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4"><x-skeleton variant="stat" :count="4" :label="false" /></div>
+        <div class="grid grid-cols-3 gap-2"><x-skeleton variant="stat" :count="3" :label="false" /></div>
         <x-skeleton variant="chart" :label="false" />
         <x-skeleton variant="list-item" :count="3" />
     </div>
@@ -62,28 +62,26 @@
                 </x-alert>
             </template>
 
-            {{-- Progress tiles --}}
-            <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4" x-reveal.stagger>
-                <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
-                    <dt class="text-sm font-semibold text-ink-muted">Bobot sekarang</dt>
-                    <dd class="nums text-2xl font-bold text-brand-900" x-text="kg(summary.latest.weight_kg)"></dd>
+            {{-- Progress summary --}}
+            <p class="rounded-2xl bg-brand-50 px-4 py-3 text-lg font-semibold text-brand-900" x-show="summary.total_gain_kg !== null && summary.total_days">
+                <span x-text="(summary.total_gain_kg >= 0 ? 'Naik ' : 'Turun ') + $fmt.number(Math.abs(summary.total_gain_kg)) + ' kg dalam ' + summary.total_days + ' hari'"></span><span x-show="summary.adg_kg !== null" x-text="', sekitar ' + $fmt.number(Math.abs(summary.adg_kg)) + ' kg per hari.'"></span>
+            </p>
+            <dl class="grid grid-cols-3 gap-2 sm:gap-3" x-reveal.stagger>
+                <div class="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-line sm:p-4">
+                    <dt class="text-sm font-semibold text-ink-muted">Sekarang</dt>
+                    <dd class="nums text-xl font-bold break-words text-brand-900 sm:text-2xl" x-text="kg(summary.latest.weight_kg)"></dd>
                     <dd class="text-sm text-ink-muted" x-text="$fmt.timeAgo(summary.latest.weighed_at)"></dd>
                 </div>
-                <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
-                    <dt class="text-sm font-semibold text-ink-muted">Timbang terakhir</dt>
-                    <dd class="nums text-2xl font-bold" :class="summary.last_change_kg === null ? 'text-ink-soft' : (summary.last_change_kg < 0 ? 'text-danger-700' : 'text-success-700')"
+                <div class="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-line sm:p-4">
+                    <dt class="text-sm font-semibold text-ink-muted">Timbang lalu</dt>
+                    <dd class="nums text-xl font-bold break-words sm:text-2xl" :class="summary.last_change_kg === null ? 'text-ink-muted' : (summary.last_change_kg < 0 ? 'text-danger-700' : 'text-success-700')"
                         x-text="summary.last_change_kg === null ? '–' : changeLabel(summary.last_change_kg).short"></dd>
-                    <dd class="text-sm text-ink-muted" x-text="summary.last_change_days ? 'dalam ' + summary.last_change_days + ' hari' : 'belum ada pembanding'"></dd>
+                    <dd class="text-sm text-ink-muted" x-text="summary.last_change_days ? summary.last_change_days + ' hari' : 'belum ada'"></dd>
                 </div>
-                <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
-                    <dt class="text-sm font-semibold text-ink-muted">Total pertambahan</dt>
-                    <dd class="nums text-2xl font-bold text-brand-900" x-text="summary.total_gain_kg === null ? '–' : changeLabel(summary.total_gain_kg).short"></dd>
-                    <dd class="text-sm text-ink-muted" x-text="summary.total_days ? 'sejak ' + $fmt.formatDate(summary.first.weighed_at) : 'baru 1 kali timbang'"></dd>
-                </div>
-                <div class="rounded-2xl bg-white p-4 ring-1 ring-line">
-                    <dt class="text-sm font-semibold text-ink-muted">Rata-rata per hari</dt>
-                    <dd class="nums text-2xl font-bold text-brand-900" x-text="summary.adg_kg === null ? '–' : (summary.adg_kg > 0 ? '+' : '') + $fmt.number(summary.adg_kg) + ' kg'"></dd>
-                    <dd class="text-sm text-ink-muted">pertambahan bobot harian</dd>
+                <div class="min-w-0 rounded-2xl bg-white p-3 ring-1 ring-line sm:p-4">
+                    <dt class="text-sm font-semibold text-ink-muted">Per hari</dt>
+                    <dd class="nums text-xl font-bold break-words text-brand-900 sm:text-2xl" x-text="summary.adg_kg === null ? '–' : (summary.adg_kg > 0 ? '+' : '') + $fmt.number(summary.adg_kg) + ' kg'"></dd>
+                    <dd class="text-sm text-ink-muted">rata-rata</dd>
                 </div>
             </dl>
 
@@ -91,7 +89,7 @@
             <template x-if="records.length > 1">
                 <figure class="rounded-card bg-white p-4 shadow-card ring-1 ring-line sm:p-5" x-intersect="chartPending && renderChart()">
                     <figcaption class="mb-3 font-bold text-brand-900">Grafik bobot</figcaption>
-                    <div class="relative h-64"><canvas x-ref="weightChart" role="img" aria-label="Grafik perkembangan bobot"></canvas></div>
+                    <div class="relative h-56 sm:h-64"><canvas x-ref="weightChart" role="img" aria-label="Grafik perkembangan bobot"></canvas></div>
                 </figure>
             </template>
 
@@ -119,7 +117,7 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="flex gap-2" x-show="can.manage">
+                        <div class="flex flex-wrap gap-2" x-show="can.manage">
                             <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(record)">Ubah</x-button>
                             <x-button variant="ghost" size="sm" icon="trash" class="text-danger-700" @click="remove(record)">Hapus</x-button>
                         </div>

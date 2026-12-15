@@ -74,7 +74,7 @@ class AnimalPagesTest extends TestCase
             ->assertSee('data-page="dashboard/animals/show"', false)
             ->assertSee('Bima')
             ->assertSee('Ringkasan')
-            ->assertSee('Zona bahaya');
+            ->assertSee('Hapus atau arsipkan');
     }
 
     public function test_worker_detail_page_has_no_danger_zone(): void
@@ -84,7 +84,7 @@ class AnimalPagesTest extends TestCase
         $this->actingAs(User::factory()->worker()->create())
             ->get("/dashboard/ternak/{$animal->id}")
             ->assertOk()
-            ->assertDontSee('Zona bahaya');
+            ->assertDontSee('Hapus atau arsipkan');
     }
 
     public function test_detail_of_trashed_animal_is_404(): void
@@ -103,5 +103,49 @@ class AnimalPagesTest extends TestCase
             ->assertSee('data-page="dashboard/animals/trash"', false);
 
         $this->actingAs(User::factory()->worker()->create())->get('/dashboard/ternak/sampah')->assertForbidden();
+    }
+
+    public function test_list_page_uses_custom_controls_instead_of_native_ones(): void
+    {
+        $html = $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ternak')
+            ->assertOk()
+            ->assertSee('Urutkan')
+            ->assertSee('Lihat sampah')
+            ->getContent();
+
+        $this->assertStringNotContainsString('<select', $html);
+        $this->assertStringContainsString('data-form-control="search"', $html);
+        $this->assertStringContainsString('data-form-control="select"', $html);
+    }
+
+    public function test_create_page_has_three_steps_and_custom_breed_combobox(): void
+    {
+        $html = $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/ternak/baru')
+            ->assertOk()
+            ->assertSee('Data utama')
+            ->assertSee('Data tambahan')
+            ->assertSee('Cukup 3 langkah')
+            ->getContent();
+
+        $this->assertStringNotContainsString('<select', $html);
+        $this->assertStringNotContainsString('<datalist', $html);
+        $this->assertStringNotContainsString('type="date"', $html);
+        $this->assertStringContainsString('data-form-control="combobox"', $html);
+        $this->assertStringNotContainsString('>wajib<', $html);
+    }
+
+    public function test_detail_page_has_quick_actions_for_a_worker(): void
+    {
+        $animal = Animal::factory()->cow()->create();
+
+        $this->actingAs(User::factory()->worker()->create())
+            ->get("/dashboard/ternak/{$animal->id}")
+            ->assertOk()
+            ->assertSee('Aksi cepat')
+            ->assertSee('Catat timbang')
+            ->assertSee(route('dashboard.records.weigh', ['ternak' => $animal->id]), false)
+            ->assertSee(route('dashboard.records.health', ['ternak' => $animal->id]), false);
     }
 }

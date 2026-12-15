@@ -27,21 +27,20 @@ export default function init(Alpine, ctx) {
 
             const details = animal.details ?? {};
             const rows = [
-                { label: 'Nomor ternak', value: animal.tag_number },
-                { label: 'Jenis', value: animal.species.label },
-                { label: 'Ras', value: animal.breed?.name ?? '–' },
                 { label: 'Jenis kelamin', value: animal.gender.label },
-                { label: 'Umur', value: animal.age_label ? `${animal.age_label}${animal.birth_date_is_estimate ? ' (perkiraan)' : ''}` : 'Tidak diketahui' },
-                { label: 'Tanggal lahir', value: animal.birth_date ? formatDateLong(animal.birth_date) : 'Tidak diketahui' },
+                { label: 'Tanggal lahir', value: animal.birth_date ? `${formatDateLong(animal.birth_date)}${animal.birth_date_is_estimate ? ' (perkiraan)' : ''}` : 'Tidak diketahui' },
                 { label: 'Masuk kandang', value: animal.arrived_at ? formatDateLong(animal.arrived_at) : '–' },
-                { label: 'Warna bulu', value: animal.coat_color ?? '–' },
-                { label: 'Berat terakhir', value: animal.current_weight_kg ? `${this.$fmt.kg(animal.current_weight_kg)}${animal.last_weighed_at ? ` (${formatDateLong(animal.last_weighed_at)})` : ''}` : 'Belum ditimbang' },
                 { label: 'Harga', value: animal.price_range_label },
+                { label: 'Warna bulu', value: animal.coat_color ?? '–' },
+                { label: 'Timbang terakhir', value: animal.last_weighed_at ? formatDateLong(animal.last_weighed_at) : 'Belum ditimbang' },
             ];
 
             if (animal.species.value === 'cow') {
-                rows.push({ label: 'Kondisi tubuh', value: details.body_condition_score ? `Skor ${details.body_condition_score} dari 5` : 'Belum dinilai' });
-                rows.push({ label: 'Tali hidung', value: details.is_nose_roped ? 'Sudah dikeluh' : 'Belum' });
+                const score = details.body_condition_score;
+                const labels = { 1: 'Kurus sekali', 2: 'Kurus', 3: 'Sedang', 4: 'Gemuk', 5: 'Gemuk sekali' };
+
+                rows.push({ label: 'Kondisi badan', value: score ? `${labels[score]} (${score}/5)` : 'Belum dinilai' });
+                rows.push({ label: 'Tali hidung', value: details.is_nose_roped ? 'Sudah pakai tali hidung' : 'Belum' });
             } else {
                 rows.push({ label: 'Bentuk telinga', value: details.ear_type?.label ?? 'Belum dicatat' });
 
@@ -51,6 +50,32 @@ export default function init(Alpine, ctx) {
             }
 
             return rows;
+        },
+
+        /** Things the farmer should act on, shown in a box on top (only for animals still on the farm). */
+        get attention() {
+            const animal = this.animal;
+            const items = [];
+
+            if (!animal || !['available', 'booked'].includes(animal.status.value)) {
+                return items;
+            }
+
+            if (!animal.last_weighed_at) {
+                items.push({ text: 'Belum pernah ditimbang.', action: 'Timbang sekarang', href: `/dashboard/catat/timbang?ternak=${animal.id}` });
+            } else {
+                const days = Math.floor((Date.now() - new Date(`${animal.last_weighed_at}T00:00:00`).getTime()) / 86400000);
+
+                if (days > 30) {
+                    items.push({ text: `Sudah ${days} hari belum ditimbang.`, action: 'Timbang sekarang', href: `/dashboard/catat/timbang?ternak=${animal.id}` });
+                }
+            }
+
+            if (!animal.cover_photo) {
+                items.push({ text: 'Belum ada foto. Pembeli lebih tertarik pada ternak yang ada fotonya.', action: 'Tambah foto', href: '#foto' });
+            }
+
+            return items;
         },
 
         get qurbanMode() {

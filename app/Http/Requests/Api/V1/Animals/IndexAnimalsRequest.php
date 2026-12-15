@@ -25,6 +25,7 @@ class IndexAnimalsRequest extends FormRequest
             'species' => ['nullable', Rule::enum(Species::class)],
             'status' => ['nullable', Rule::in(AdminAnimalFilters::statusOptions())],
             'q' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(AdminAnimalFilters::sortOptions())],
             'breed_id' => ['nullable', 'integer'],
             'per_page' => ['nullable', 'integer', 'between:1,50'],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -39,6 +40,7 @@ class IndexAnimalsRequest extends FormRequest
         return [
             'species.enum' => 'Jenis ternak tidak dikenal.',
             'status.in' => 'Pilihan status tidak dikenal.',
+            'sort.in' => 'Pilihan urutan tidak dikenal.',
             'q.max' => 'Kata pencarian paling panjang 100 karakter.',
             'per_page.between' => 'Jumlah per halaman antara 1 sampai 50.',
         ];
@@ -54,6 +56,7 @@ class IndexAnimalsRequest extends FormRequest
             search: $search === '' ? null : $search,
             breedId: $this->filled('breed_id') ? (int) $this->validated('breed_id') : null,
             perPage: (int) ($this->validated('per_page') ?? AdminAnimalFilters::DEFAULT_PER_PAGE),
+            sort: $this->validated('sort') ?? AdminAnimalFilters::SORT_DEFAULT,
         );
     }
 }

@@ -41,10 +41,28 @@ class EloquentAdminAnimalRepository implements AdminAnimalRepository
             $query->withStatus(...$statuses);
         }
 
-        return $query->with(self::LIST_RELATIONS)
-            ->catalogOrder()
-            ->paginate($filters->perPage)
+        $query->with(self::LIST_RELATIONS);
+        $this->applySort($query, $filters->sort);
+
+        return $query->paginate($filters->perPage)
             ->withQueryString();
+    }
+
+    /**
+     * @param  Builder<Animal>  $query
+     */
+    private function applySort(Builder $query, string $sort): void
+    {
+        $lastWeighed = '(select max(weighed_at) from weight_records where weight_records.animal_id = animals.id and weight_records.deleted_at is null)';
+
+        match ($sort) {
+            AdminAnimalFilters::SORT_LONGEST_NOT_WEIGHED => $query
+                ->orderByRaw("{$lastWeighed} is not null")
+                ->orderByRaw("{$lastWeighed} asc")
+                ->orderBy('tag_number'),
+            AdminAnimalFilters::SORT_TAG_NUMBER => $query->orderBy('tag_number'),
+            default => $query->catalogOrder(),
+        };
     }
 
     /**

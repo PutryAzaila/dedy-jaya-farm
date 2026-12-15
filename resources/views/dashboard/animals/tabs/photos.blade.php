@@ -73,7 +73,7 @@
                         <button type="button" class="tap grid place-items-center rounded-lg text-ink-muted hover:bg-cream-200 disabled:opacity-30" @click="move(photo, -1)" :disabled="index === 0 || busyId">
                             <x-icon name="chevron-left" class="size-5" /><span class="sr-only">Geser ke kiri</span>
                         </button>
-                        <button type="button" class="tap grid place-items-center rounded-lg hover:bg-accent-50" :class="photo.is_cover ? 'text-accent-600' : 'text-ink-soft'" @click="makeCover(photo)" :disabled="busyId">
+                        <button type="button" class="tap grid place-items-center rounded-lg hover:bg-accent-50" :class="photo.is_cover ? 'text-accent-600' : 'text-ink-muted'" @click="makeCover(photo)" :disabled="busyId">
                             <x-icon name="star" class="size-5" /><span class="sr-only">Jadikan foto sampul</span>
                         </button>
                         <button type="button" class="tap grid place-items-center rounded-lg text-ink-muted hover:bg-cream-200 disabled:opacity-30" @click="move(photo, 1)" :disabled="index === photos.length - 1 || busyId">
@@ -88,7 +88,7 @@
         </template>
     </ul>
 
-    <p x-show="!loading && photos.length" x-cloak class="text-sm text-ink-soft">
+    <p x-show="!loading && photos.length" x-cloak class="text-sm text-ink-muted">
         <span class="nums" x-text="photos.length"></span> dari {{ \App\Services\Animals\AnimalPhotoService::MAX_PHOTOS_PER_ANIMAL }} foto.
     </p>
 </div>

@@ -3,6 +3,8 @@ import { showFlash, toneClass } from './shared';
 
 const STATUS_KEYS = ['active', 'available', 'booked', 'sold', 'archived', 'all'];
 const SPECIES_KEYS = ['', 'cow', 'goat'];
+const SORT_KEYS = ['terbaru', 'lama_belum_ditimbang', 'nomor'];
+const STALE_DAYS = 30;
 
 /**
  * Dashboard "Ternak" list (data-page="dashboard/animals/index").
@@ -13,6 +15,7 @@ export default function init(Alpine) {
         q: '',
         species: '',
         status: 'active',
+        sort: 'terbaru',
         items: [],
         counts: null,
         total: null,
@@ -29,6 +32,7 @@ export default function init(Alpine) {
             this.q = (params.get('q') ?? '').slice(0, 100);
             this.species = SPECIES_KEYS.includes(params.get('species') ?? '') ? (params.get('species') ?? '') : '';
             this.status = STATUS_KEYS.includes(params.get('status')) ? params.get('status') : 'active';
+            this.sort = SORT_KEYS.includes(params.get('sort')) ? params.get('sort') : 'terbaru';
 
             this.load();
             showFlash(Alpine, api, () => this.load());
@@ -38,7 +42,7 @@ export default function init(Alpine) {
             return this.nextUrl !== null;
         },
         get isFiltered() {
-            return this.q.trim() !== '' || this.species !== '' || this.status !== 'active';
+            return this.q.trim() !== '' || this.species !== '' || this.status !== 'active' || this.sort !== 'terbaru';
         },
         get farmIsEmpty() {
             return !this.initialLoading && !this.error && this.counts !== null && this.counts.all === 0 && this.q.trim() === '' && this.species === '';
@@ -63,17 +67,19 @@ export default function init(Alpine) {
                 q: this.q.trim() || undefined,
                 species: this.species || undefined,
                 status: this.status,
+                sort: this.sort === 'terbaru' ? undefined : this.sort,
             };
         },
 
         syncUrl() {
             const url = new URL(window.location.href);
             const query = this.query();
-            ['q', 'species', 'status'].forEach((key) => url.searchParams.delete(key));
+            ['q', 'species', 'status', 'sort'].forEach((key) => url.searchParams.delete(key));
 
             if (query.q) url.searchParams.set('q', query.q);
             if (query.species) url.searchParams.set('species', query.species);
             if (query.status !== 'active') url.searchParams.set('status', query.status);
+            if (query.sort) url.searchParams.set('sort', query.sort);
 
             window.history.replaceState(window.history.state, '', url);
         },
@@ -103,6 +109,7 @@ export default function init(Alpine) {
             this.q = '';
             this.species = '';
             this.status = 'active';
+            this.sort = 'terbaru';
             this.load();
         },
 
@@ -161,6 +168,28 @@ export default function init(Alpine) {
         },
 
         toneClass,
+
+        /** Short red-dot hint on a card: only for animals that still need work. */
+        attention(animal) {
+            if (!['available', 'booked'].includes(animal.status.value)) {
+                return null;
+            }
+
+            if (!animal.last_weighed_at) {
+                return 'Belum pernah ditimbang';
+            }
+
+            const days = Math.floor((Date.now() - new Date(`${animal.last_weighed_at}T00:00:00`).getTime()) / 86400000);
+
+            return days > STALE_DAYS ? `Belum ditimbang ${days} hari` : null;
+        },
+
+        /** The name line under the big tag number: skip it when the "name" only repeats the tag. */
+        subtitle(animal) {
+            const named = animal.name && animal.name !== animal.tag_number ? animal.name : null;
+
+            return [named, animal.breed?.name].filter(Boolean).join(' · ') || animal.species.label;
+        },
 
         weightLabel(animal) {
             return animal.current_weight_kg ? this.$fmt.kg(animal.current_weight_kg) : 'Belum ditimbang';

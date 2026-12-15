@@ -62,7 +62,7 @@
                 <li class="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 sm:flex-row sm:items-center"
                     :class="task.status.value === 'overdue' ? 'ring-danger-100 bg-danger-50' : 'ring-line'">
                     <div class="flex min-w-0 flex-1 flex-col gap-1">
-                        <p class="text-lg font-bold text-brand-900" x-text="task.title"></p>
+                        <p class="text-lg font-bold break-words text-brand-900" x-text="task.title"></p>
                         <p class="flex flex-wrap items-center gap-2">
                             <x-records.tone-badge tone="due(task).tone" text="due(task).label" />
                             <span class="text-ink-muted" x-text="$fmt.formatDateLong(task.scheduled_for, { withDay: true })"></span>
@@ -70,9 +70,9 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2" x-show="can.manage">
-                        <x-button icon="check" class="flex-1 sm:flex-none" @click="complete(task)">Sudah dikerjakan</x-button>
-                        <x-button variant="ghost" @click="skip(task)">Lewati</x-button>
-                        <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(task)"><span class="sr-only">Ubah jadwal</span></x-button>
+                        <x-button icon="check" class="flex-1 sm:flex-none" @click="complete(task)">Selesai</x-button>
+                        <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(task)">Ubah</x-button>
+                        <x-button variant="ghost" size="sm" @click="skip(task)">Lewati</x-button>
                     </div>
                 </li>
             </template>
@@ -92,7 +92,7 @@
                                 <span class="text-lg font-bold text-brand-900" x-text="record.title"></span>
                                 <x-records.tone-badge tone="record.category.tone" text="record.category.label" />
                                 <template x-if="record.status.value === 'skipped'"><x-records.tone-badge tone="record.status.tone" text="record.status.label" /></template>
-                                <span x-show="!record.is_public" class="inline-flex items-center gap-1 text-sm text-ink-soft"><x-icon name="eye-off" class="size-4" /> Tidak tampil di website</span>
+                                <span x-show="!record.is_public" class="inline-flex items-center gap-1 text-sm text-ink-muted"><x-icon name="eye-off" class="size-4" /> Tidak tampil di website</span>
                             </p>
                             <p class="text-ink-muted" x-text="historyText(record)"></p>
                             <p class="text-ink" x-show="record.skip_reason" x-text="'Alasan: ' + record.skip_reason"></p>
