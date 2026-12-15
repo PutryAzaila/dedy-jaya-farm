@@ -1,5 +1,7 @@
 import { api, latest } from '../../../lib/api';
+import { runBulkAction } from '../../../lib/bulk';
 import * as fmt from '../../../lib/format';
+import { selectable } from '../../../lib/selection';
 import { loadErrorMessage } from './shared/compose';
 import { categoryIcon } from './shared/health-form';
 import { confirmReopenTask, openCompleteTask, openSkipTask, registerTaskSheets } from './shared/task-actions';
@@ -20,6 +22,8 @@ export default function init(Alpine) {
     registerTaskSheets(Alpine);
 
     Alpine.data('healthOverview', () => ({
+        ...selectable(),
+        bulkPerformedAt: fmt.todayIso(),
         groups: GROUPS,
         group: 'overdue',
         species: '',
@@ -78,6 +82,7 @@ export default function init(Alpine) {
             }
 
             this.group = key;
+            this.clearSelection();
             this.syncUrl();
             this.load();
         },
@@ -118,6 +123,7 @@ export default function init(Alpine) {
                 this.items = response.data ?? [];
                 this.next = response.links?.next ?? null;
                 this.total = response.meta?.total ?? this.items.length;
+                this.keepSelectionWithin(this.openItems());
             } catch (error) {
                 if (error.isAbort) {
                     return;
@@ -144,6 +150,42 @@ export default function init(Alpine) {
                 this.$store.toast.error(loadErrorMessage(error, 'Jadwal'));
             } finally {
                 this.loadingMore = false;
+            }
+        },
+
+        /** Open tasks on screen: the only ones that can be selected for "Tandai selesai". */
+        openItems() {
+            return this.items.filter((task) => task.is_open);
+        },
+
+        openBulkComplete() {
+            this.bulkPerformedAt = fmt.todayIso();
+            this.$dispatch('open-modal', 'selesai-terpilih');
+        },
+
+        async bulkComplete() {
+            const count = this.selectedIds.length;
+            const chosen = this.selectedItems(this.items);
+            const names = chosen.slice(0, 3).map((task) => `${task.title} (${task.animal.tag_number})`).join(', ');
+            const rest = chosen.length - Math.min(chosen.length, 3);
+
+            const data = await runBulkAction(Alpine, {
+                url: 'health-records/bulk-complete',
+                ids: [...this.selectedIds],
+                payload: { performed_at: this.bulkPerformedAt || undefined },
+                title: `Tandai ${count} jadwal selesai?`,
+                message: 'Jadwal pindah ke "Selesai" dengan tanggal dikerjakan di bawah. Jadwal yang sudah selesai atau dilewati akan dilewati.',
+                confirmText: 'Ya, tandai selesai',
+                details: [
+                    { label: 'Tanggal dikerjakan', value: fmt.formatDate(this.bulkPerformedAt) },
+                    { label: 'Jadwal', value: names + (rest > 0 ? ` +${rest} lainnya` : '') },
+                ],
+            });
+
+            if (data) {
+                this.$dispatch('close-modal', 'selesai-terpilih');
+                this.clearSelection();
+                this.refresh();
             }
         },
 

@@ -31,6 +31,14 @@ interface HealthRecordRepository
     public function findForAliveAnimal(int $id, bool $trashed = false): ?HealthRecord;
 
     /**
+     * Records by id for a bulk action, keyed by id, with their animal (records of trashed animals excluded).
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, HealthRecord>
+     */
+    public function findManyForAliveAnimals(array $ids): Collection;
+
+    /**
      * Re-read the record with a row lock (call inside a transaction).
      */
     public function lockForUpdate(HealthRecord $record): HealthRecord;

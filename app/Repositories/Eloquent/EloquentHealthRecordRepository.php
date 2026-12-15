@@ -29,6 +29,20 @@ class EloquentHealthRecordRepository implements HealthRecordRepository
             ->first();
     }
 
+    /**
+     * @param  list<int>  $ids
+     * @return Collection<int, HealthRecord>
+     */
+    public function findManyForAliveAnimals(array $ids): Collection
+    {
+        return HealthRecord::query()
+            ->whereKey($ids)
+            ->whereHas('animal', fn (Builder $query) => $query->whereNull('deleted_at'))
+            ->with('animal')
+            ->get()
+            ->keyBy('id');
+    }
+
     public function lockForUpdate(HealthRecord $record): HealthRecord
     {
         return HealthRecord::query()->whereKey($record->getKey())->lockForUpdate()->firstOrFail();
