@@ -16,7 +16,7 @@ import * as fmt from '../lib/format';
  *  uiFilePicker    file / photo picker with previews        <x-form.file>
  *
  * Every value-holding component supports x-model on its root (x-modelable) and dispatches a bubbling
- * `change` CustomEvent with detail { value, … } after a user change.
+ * `change` CustomEvent with detail { value, … } after a user change, once the parent's x-model holds the new value.
  */
 
 const MOBILE_QUERY = '(max-width: 639.98px)';
@@ -51,6 +51,14 @@ function focusQuietly(element, fromSheet = false) {
     if (isTextInput) {
         setTimeout(() => (element.readOnly = false), 50);
     }
+}
+
+/**
+ * Dispatch the public `change` event once Alpine has synced x-modelable to the parent's x-model
+ * (Alpine's nextTick), so a parent `@change="apply()"` reads the new value from its own state.
+ */
+function emitChange(component, detail) {
+    component.$nextTick(() => component.$dispatch('change', detail));
 }
 
 let uid = 0;
@@ -306,7 +314,7 @@ export function registerFormControls(Alpine) {
             this.closePanel(true);
 
             if (changed) {
-                this.$dispatch('change', { value: this.value, option });
+                emitChange(this, { value: this.value, option });
             }
         },
 
@@ -823,22 +831,22 @@ export function registerFormControls(Alpine) {
                 this.value = [...this.value, option.value];
             }
 
-            this.$dispatch('change', { value: [...this.value] });
+            emitChange(this, { value: [...this.value] });
         },
 
         remove(item) {
             this.value = this.value.filter((existing) => !same(existing, item));
-            this.$dispatch('change', { value: [...this.value] });
+            emitChange(this, { value: [...this.value] });
         },
 
         selectAll() {
             this.value = this.options.filter((option) => !option.disabled).map((option) => option.value).slice(0, max ?? undefined);
-            this.$dispatch('change', { value: [...this.value] });
+            emitChange(this, { value: [...this.value] });
         },
 
         clearAll() {
             this.value = [];
-            this.$dispatch('change', { value: [] });
+            emitChange(this, { value: [] });
         },
 
         onKeydown(event) {
@@ -1059,7 +1067,7 @@ export function registerFormControls(Alpine) {
             }
 
             if (changed) {
-                this.$dispatch('change', { value: iso });
+                emitChange(this, { value: iso });
             }
         },
 
@@ -1070,7 +1078,7 @@ export function registerFormControls(Alpine) {
         clear() {
             this.value = null;
             this.closePanel(true);
-            this.$dispatch('change', { value: null });
+            emitChange(this, { value: null });
         },
 
         shiftDays(days) {
@@ -1260,7 +1268,7 @@ export function registerFormControls(Alpine) {
 
                 this.text = sanitized;
                 this.value = this.parse(sanitized);
-                this.$dispatch('change', { value: this.value });
+                emitChange(this, { value: this.value });
             },
 
             onBlur() {
@@ -1281,13 +1289,13 @@ export function registerFormControls(Alpine) {
                 const next = this.value === null && this.compare !== null ? start : start + direction * this.stepSize * multiplier;
                 this.value = this.clamp(next);
                 this.text = this.format(this.value);
-                this.$dispatch('change', { value: this.value });
+                emitChange(this, { value: this.value });
             },
 
             set(number) {
                 this.value = number === null ? null : this.clamp(Number(number));
                 this.text = this.format(this.value);
-                this.$dispatch('change', { value: this.value });
+                emitChange(this, { value: this.value });
             },
 
             onKeydown(event) {
