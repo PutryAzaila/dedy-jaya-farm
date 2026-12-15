@@ -21,13 +21,12 @@ export function errorMessage(error, fallback = 'Gagal menyimpan. Coba lagi.') {
     return error?.data?.message || fallback;
 }
 
-/** "Bima · DJF-1001" style label. */
+/** "Bima · DJF-1001" style label (an unnamed animal's display name already is "Sapi DJF-1001"). */
 export function animalLabel(animal) {
-    if (!animal) {
-        return '';
-    }
+    const name = animal?.display_name ?? '';
+    const tag = animal?.tag_number ?? '';
 
-    return [animal.display_name, animal.tag_number].filter(Boolean).join(' · ');
+    return tag && !name.includes(tag) ? [name, tag].filter(Boolean).join(' · ') : name || tag;
 }
 
 /** Print page URL for the given tag ids (empty = every attached tag). */

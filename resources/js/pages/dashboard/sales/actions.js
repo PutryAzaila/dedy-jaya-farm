@@ -3,13 +3,19 @@ import { notify } from '../../../lib/notify';
 import * as fmt from '../../../lib/format';
 
 /**
- * Booking & sale action sheets shared by /dashboard/penjualan and the animal "Booking & Jual" tab.
+ * Booking & sale actions shared by /dashboard/penjualan and the animal "Booking & Jual" tab.
  *
  * Open from anywhere:  $dispatch('sales-action', { action: 'book', animal, ... })
- *   actions: new-sale {} (pick an animal, then continues as sell) · book {animal} · sell {animal, booking?} · edit-booking {booking} · cancel-booking {booking}
- *            confirm-request {request} · reject-request {request} · correct-sale {sale} · receipt {receipt, title}
+ *   form sheets:  new-sale {} (pick an animal, then continues as sell) · book {animal} · sell {animal, booking?}
+ *                 edit-booking {booking} · confirm-request {request} · receipt {receipt, title}
+ *   confirm dialog with a required reason (shared <x-ui.confirm-dialog>, no sheet):
+ *                 cancel-booking {booking} · reject-request {request} · correct-sale {sale}
+ * Crucial form actions (book, sell, confirm-request) ask the shared confirm dialog with a summary before saving.
  * After a successful change it dispatches window event 'sales-changed' { action, data } so lists can refresh.
  * Markup: resources/views/pages/dashboard/sales/partials/action-sheets.blade.php
+ *
+ * Note: the sheet markup runs inside <x-ui.modal>'s `overlay` scope (open, name, payload, show, close, …).
+ * Never give this component a member with one of those names: the overlay's would shadow it.
  */
 
 const SHEETS = {
@@ -17,15 +23,28 @@ const SHEETS = {
     book: 'sales-book',
     sell: 'sales-sell',
     'edit-booking': 'sales-edit-booking',
-    'cancel-booking': 'sales-cancel-booking',
     'confirm-request': 'sales-confirm-request',
-    'reject-request': 'sales-reject-request',
-    'correct-sale': 'sales-correct-sale',
     receipt: 'sales-receipt',
 };
 
+/** Actions that only need a reason: handled by the shared confirm dialog. */
+const REASON_ACTIONS = ['cancel-booking', 'reject-request', 'correct-sale'];
+
+/** Form actions that change the animal's status: confirmed with a summary before saving. */
+const CONFIRMED_ACTIONS = ['book', 'sell', 'confirm-request'];
+
+const FIELD_KEYS = ['buyer_name', 'buyer_whatsapp', 'buyer_address', 'down_payment', 'expires_at', 'note', 'sale_amount', 'sold_at', 'reason'];
+
 export const CANCEL_REASONS = ['Pembeli tidak jadi membeli', 'Pelunasan tidak dibayar', 'Salah input'];
 export const REJECT_REASONS = ['Ternak sudah dipesan orang lain', 'Pembeli tidak bisa dihubungi', 'Harga belum cocok'];
+
+/** "Bima · DJF-1001" (an unnamed animal's display name already is "Sapi DJF-1001"). */
+export function animalText(animal) {
+    const name = animal?.display_name ?? '';
+    const tag = animal?.tag_number ?? '';
+
+    return tag && !name.includes(tag) ? [name, tag].filter(Boolean).join(' · ') : name || tag;
+}
 
 export function registerSalesActions(Alpine) {
     /** $sales.toneClass(tone), $sales.deadline(booking) inside list templates. */
@@ -33,7 +52,6 @@ export function registerSalesActions(Alpine) {
 
     Alpine.data('salesActions', ({ defaultExpiryDays = 7 } = {}) => ({
         active: null,
-        step: 'form',
         saving: false,
         errors: {},
         generalError: null,
@@ -49,12 +67,6 @@ export function registerSalesActions(Alpine) {
         form: {},
         useOtherBuyer: false,
         noDeadline: false,
-        cancelReasons: CANCEL_REASONS,
-        rejectReasons: REJECT_REASONS,
-
-        get todayIso() {
-            return fmt.todayIso();
-        },
 
         get expiryLabel() {
             if (this.noDeadline || !this.form.expires_at) {
@@ -66,19 +78,34 @@ export function registerSalesActions(Alpine) {
             return `${fmt.formatDateLong(this.form.expires_at, { withDay: true })} (${days === 0 ? 'hari ini' : `${days} hari lagi`})`;
         },
 
+        /** The sale goes to the buyer who booked (their DP counts). */
+        get sellsToBooker() {
+            return Boolean(this.booking) && !this.useOtherBuyer;
+        },
+
         get remainingAmount() {
-            const downPayment = this.booking && !this.useOtherBuyer ? this.booking.down_payment : 0;
+            const downPayment = this.sellsToBooker ? this.booking.down_payment : 0;
 
             return Math.max(0, (Number(this.form.sale_amount) || 0) - (downPayment || 0));
         },
 
         start(detail = {}) {
+            if (REASON_ACTIONS.includes(detail.action)) {
+                return this.askWithReason(detail);
+            }
+
             const sheet = SHEETS[detail.action];
 
             if (!sheet) {
                 return;
             }
 
+            this.load(detail);
+            // Window events: the element that started the action may sit in a sheet that has just closed (x-if removed it).
+            window.dispatchEvent(new CustomEvent('open-modal', { detail: sheet }));
+        },
+
+        load(detail) {
             this.reset();
             this.animal = detail.animal ?? detail.booking?.animal ?? detail.request?.animal ?? detail.sale?.animal ?? null;
             this.booking = detail.booking ?? null;
@@ -87,14 +114,11 @@ export function registerSalesActions(Alpine) {
             this.receipt = detail.receipt ?? null;
             this.receiptTitle = detail.title ?? 'Kirim ke pembeli';
             this.receiptNote = detail.note ?? '';
-            this.form = this.initialForm(detail.action);
             this.active = detail.action;
-            // Window events: the element that started the action may sit in a sheet that has just closed (x-if removed it).
-            window.dispatchEvent(new CustomEvent('open-modal', { detail: sheet }));
+            this.form = this.initialForm(detail.action);
         },
 
         reset() {
-            this.step = 'form';
             this.saving = false;
             this.errors = {};
             this.generalError = null;
@@ -105,13 +129,13 @@ export function registerSalesActions(Alpine) {
         },
 
         closeSheet() {
-            if (this.active) {
+            if (SHEETS[this.active]) {
                 window.dispatchEvent(new CustomEvent('close-modal', { detail: SHEETS[this.active] }));
             }
         },
 
         onClosed(event) {
-            if (Object.values(SHEETS).includes(event.detail?.name) && SHEETS[this.active] === event.detail.name) {
+            if (this.active && SHEETS[this.active] === event.detail?.name) {
                 this.active = null;
             }
         },
@@ -135,7 +159,7 @@ export function registerSalesActions(Alpine) {
                 case 'confirm-request':
                     return { down_payment: null, expires_at: defaultExpiry, note: '' };
                 default:
-                    return { reason: '' };
+                    return {};
             }
         },
 
@@ -184,15 +208,10 @@ export function registerSalesActions(Alpine) {
             }
         },
 
-        pickReason(reason) {
-            this.form.reason = reason;
-            this.errors.reason = null;
-        },
-
-        /** Client-side checks before the review step (server validates again). */
+        /** Client-side checks before asking / saving (the server validates again). */
         validate() {
             const errors = {};
-            const needsBuyer = this.active === 'book' || (this.active === 'sell' && (!this.booking || this.useOtherBuyer));
+            const needsBuyer = this.active === 'book' || (this.active === 'sell' && !this.sellsToBooker);
 
             if (needsBuyer) {
                 if (!String(this.form.buyer_name ?? '').trim()) {
@@ -212,26 +231,95 @@ export function registerSalesActions(Alpine) {
                 errors.sale_amount = 'Harga jual wajib diisi.';
             }
 
-            if (['cancel-booking', 'reject-request', 'correct-sale'].includes(this.active) && !String(this.form.reason ?? '').trim()) {
-                errors.reason = 'Alasan wajib diisi.';
-            }
-
             this.errors = errors;
 
             return Object.keys(errors).length === 0;
         },
 
-        review() {
-            if (this.validate()) {
-                this.step = 'review';
+        /**
+         * Summary shown in the shared confirm dialog before a crucial form action is saved.
+         *
+         * @returns {{title: string, message: string, confirmText: string, details: Array<{label: string, value: string}>}}
+         */
+        confirmOptions() {
+            const animal = { label: 'Ternak', value: animalText(this.animal) };
+            const deadline = { label: 'Batas pelunasan', value: this.expiryLabel };
+
+            switch (this.active) {
+                case 'book':
+                    return {
+                        title: 'Simpan booking ini?',
+                        message: 'Status ternak menjadi Sudah dipesan dan pembeli lain tidak bisa memesannya.',
+                        confirmText: 'Ya, simpan booking',
+                        details: [
+                            animal,
+                            { label: 'Pembeli', value: String(this.form.buyer_name ?? '').trim() },
+                            { label: 'WhatsApp', value: String(this.form.buyer_whatsapp ?? '').trim() },
+                            { label: 'Uang muka (DP)', value: fmt.rupiah(this.form.down_payment) },
+                            deadline,
+                        ],
+                    };
+                case 'confirm-request':
+                    return {
+                        title: 'Terima permintaan booking?',
+                        message: 'Lakukan setelah DP diterima. Status ternak menjadi Sudah dipesan.',
+                        confirmText: 'Ya, terima booking',
+                        details: [
+                            animal,
+                            { label: 'Pembeli', value: this.request?.buyer?.name ?? '' },
+                            { label: 'DP diterima', value: fmt.rupiah(this.form.down_payment) },
+                            deadline,
+                        ],
+                    };
+                case 'sell': {
+                    const details = [
+                        animal,
+                        { label: 'Pembeli', value: this.sellsToBooker ? (this.booking.buyer?.name ?? '') : String(this.form.buyer_name ?? '').trim() },
+                        { label: 'Harga jual', value: fmt.rupiah(this.form.sale_amount) },
+                    ];
+
+                    if (this.sellsToBooker) {
+                        details.push({ label: 'Sisa pembayaran', value: fmt.rupiah(this.remainingAmount) });
+                    }
+
+                    details.push({ label: 'Tanggal jual', value: fmt.formatDateLong(this.form.sold_at) });
+
+                    const cancelsBooking = this.booking && this.useOtherBuyer
+                        ? ` Booking ${this.booking.buyer?.name ?? ''} (DP ${fmt.rupiah(this.booking.down_payment)}) ikut dibatalkan.`
+                        : '';
+
+                    return {
+                        title: 'Tandai ternak ini terjual?',
+                        message: `Pastikan uangnya sudah diterima. Ternak keluar dari katalog dan QR-nya dilepas.${cancelsBooking}`,
+                        confirmText: 'Ya, tandai terjual',
+                        details,
+                    };
+                }
+                default:
+                    return null;
             }
         },
 
-        backToForm() {
-            this.step = 'form';
+        /** Footer button of the form sheets: check, ask (crucial actions), then save. */
+        async save() {
+            if (this.saving) {
+                return;
+            }
+
+            if (!this.validate()) {
+                this.revealFirstError();
+
+                return;
+            }
+
+            if (CONFIRMED_ACTIONS.includes(this.active) && !(await this.$store.confirm.ask(this.confirmOptions()))) {
+                return;
+            }
+
+            await this.submit();
         },
 
-        payload() {
+        requestBody() {
             const expiry = this.noDeadline ? null : this.form.expires_at || null;
             const clean = (value) => (String(value ?? '').trim() === '' ? null : String(value).trim());
 
@@ -248,7 +336,7 @@ export function registerSalesActions(Alpine) {
                 case 'sell': {
                     const body = { sale_amount: Number(this.form.sale_amount) || null, sold_at: this.form.sold_at || null, note: clean(this.form.note) };
 
-                    if (!this.booking || this.useOtherBuyer) {
+                    if (!this.sellsToBooker) {
                         Object.assign(body, {
                             buyer_name: clean(this.form.buyer_name),
                             buyer_whatsapp: clean(this.form.buyer_whatsapp),
@@ -259,58 +347,48 @@ export function registerSalesActions(Alpine) {
                     return body;
                 }
                 case 'edit-booking':
-                    return { down_payment: Number(this.form.down_payment) || null, expires_at: expiry, note: clean(this.form.note) };
                 case 'confirm-request':
                     return { down_payment: Number(this.form.down_payment) || null, expires_at: expiry, note: clean(this.form.note) };
                 default:
-                    return { reason: clean(this.form.reason) };
+                    return {};
             }
         },
 
-        endpoint() {
-            switch (this.active) {
+        endpoint(action = this.active, record = null) {
+            switch (action) {
                 case 'book':
                     return ['post', `animals/${this.animal.id}/bookings`];
                 case 'sell':
                     return ['post', `animals/${this.animal.id}/sale`];
                 case 'edit-booking':
                     return ['patch', `bookings/${this.booking.id}`];
-                case 'cancel-booking':
-                    return ['post', `bookings/${this.booking.id}/cancel`];
                 case 'confirm-request':
                     return ['post', `booking-requests/${this.request.id}/confirm`];
+                case 'cancel-booking':
+                    return ['post', `bookings/${record.id}/cancel`];
                 case 'reject-request':
-                    return ['post', `booking-requests/${this.request.id}/reject`];
+                    return ['post', `booking-requests/${record.id}/reject`];
                 case 'correct-sale':
-                    return ['post', `sales/${this.sale.id}/correction`];
+                    return ['post', `sales/${record.id}/correction`];
                 default:
                     return [null, null];
             }
         },
 
         async submit() {
-            if (this.saving || !this.validate()) {
-                if (!this.saving) {
-                    this.step = 'form';
-                }
-
-                return;
-            }
-
             const [method, path] = this.endpoint();
             const action = this.active;
             this.saving = true;
             this.generalError = null;
 
             try {
-                const response = await api[method](path, this.payload());
-                notify.success(response?.message ?? 'Tersimpan.');
-                window.dispatchEvent(new CustomEvent('sales-changed', { detail: { action, data: response?.data ?? null } }));
+                const response = await api[method](path, this.requestBody(), { silent: true });
+                this.done(action, response);
                 this.closeSheet();
 
                 const receipt = response?.data?.receipt;
 
-                if (receipt && ['book', 'sell', 'confirm-request'].includes(action)) {
+                if (receipt && CONFIRMED_ACTIONS.includes(action)) {
                     setTimeout(() => this.start({
                         action: 'receipt',
                         receipt,
@@ -323,16 +401,117 @@ export function registerSalesActions(Alpine) {
             } catch (error) {
                 if (error.isValidation) {
                     this.errors = error.fieldErrors ?? {};
-                    const fieldKeys = ['buyer_name', 'buyer_whatsapp', 'buyer_address', 'down_payment', 'expires_at', 'note', 'sale_amount', 'sold_at', 'reason'];
-                    const general = Object.entries(this.errors).find(([key]) => !fieldKeys.includes(key));
+                    const general = Object.entries(this.errors).find(([key]) => !FIELD_KEYS.includes(key));
                     this.generalError = general ? general[1] : null;
-                    this.step = general ? this.step : 'form';
                 } else if (!error.isAbort) {
-                    this.generalError = failureMessage(error);
+                    this.generalError = error.data?.message && error.status && error.status < 500 && error.status !== 419
+                        ? error.data.message
+                        : failureMessage(error);
                 }
+
+                this.revealFirstError();
             } finally {
                 this.saving = false;
             }
+        },
+
+        /** Scroll the sheet body to the first visible error (general message or field), e.g. after a 422. */
+        revealFirstError() {
+            const sheet = SHEETS[this.active];
+
+            this.$nextTick?.(() => {
+                const root = document.querySelector(`[data-overlay-root="${sheet}"]`);
+                const alert = [...(root?.querySelectorAll('[role="alert"]') ?? [])].find((element) => element.offsetParent !== null);
+                alert?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            });
+        },
+
+        done(action, response) {
+            notify.success(response?.message ?? 'Tersimpan.');
+            window.dispatchEvent(new CustomEvent('sales-changed', { detail: { action, data: response?.data ?? null } }));
+        },
+
+        /**
+         * Options for the reason-only actions (shared confirm dialog with a required reason).
+         */
+        reasonOptions(action, record) {
+            const animal = record?.animal ?? null;
+
+            switch (action) {
+                case 'cancel-booking':
+                    return {
+                        title: 'Batalkan booking ini?',
+                        message: 'Ternak kembali Tersedia dan tampil lagi di katalog. Urus pengembalian DP langsung dengan pembeli.',
+                        confirmText: 'Ya, batalkan booking',
+                        tone: 'danger',
+                        details: [
+                            { label: 'Ternak', value: animalText(animal) },
+                            { label: 'Pembeli', value: record?.buyer?.name ?? '' },
+                            { label: 'DP', value: fmt.rupiah(record?.down_payment) },
+                        ],
+                        reason: { label: 'Kenapa dibatalkan?', placeholder: `Contoh: ${CANCEL_REASONS[0]}`, hint: 'Tulis juga apakah DP dikembalikan, supaya tercatat.', maxLength: 255 },
+                    };
+                case 'reject-request':
+                    return {
+                        title: 'Tolak permintaan booking?',
+                        message: 'Permintaan disimpan sebagai ditolak dan ternak tetap Tersedia. Kabari pembeli lewat WhatsApp juga.',
+                        confirmText: 'Ya, tolak',
+                        tone: 'danger',
+                        details: [
+                            { label: 'Ternak', value: animalText(animal) },
+                            { label: 'Dari', value: record?.buyer?.name ?? '' },
+                        ],
+                        reason: { label: 'Kenapa ditolak?', placeholder: `Contoh: ${REJECT_REASONS[0]}`, maxLength: 255 },
+                    };
+                case 'correct-sale':
+                    return {
+                        title: 'Batalkan penjualan ini?',
+                        message: `Hanya untuk penjualan yang salah dicatat. ${record?.booking_id ? 'Ternak kembali Sudah dipesan (booking lama aktif lagi).' : 'Ternak kembali Tersedia.'} Salinannya tetap disimpan di riwayat koreksi; QR tidak dipasang ulang otomatis.`,
+                        confirmText: 'Ya, batalkan penjualan',
+                        tone: 'danger',
+                        details: [
+                            { label: 'Ternak', value: animalText(animal) },
+                            { label: 'Pembeli', value: record?.buyer?.name ?? '' },
+                            { label: 'Harga jual', value: fmt.rupiah(record?.sale_amount) },
+                            { label: 'Tanggal jual', value: fmt.formatDateLong(record?.sold_at) },
+                        ],
+                        reason: { label: 'Alasan pembatalan', placeholder: 'Contoh: salah pilih ternak', maxLength: 1000 },
+                    };
+                default:
+                    return null;
+            }
+        },
+
+        /** Cancel booking / reject request / correct sale: the confirm dialog asks the reason and runs the request. */
+        async askWithReason(detail) {
+            const action = detail.action;
+            const record = detail.booking ?? detail.request ?? detail.sale ?? null;
+
+            if (!record) {
+                return null;
+            }
+
+            const [method, path] = this.endpoint(action, record);
+            let response = null;
+
+            const reason = await this.$store.confirm.askReason({
+                ...this.reasonOptions(action, record),
+                action: async (text) => {
+                    try {
+                        response = await api[method](path, { reason: text }, { silent: true });
+                    } catch (error) {
+                        throw new Error(error.isValidation || (error.status && error.status < 500 && error.data?.message)
+                            ? (Object.values(error.fieldErrors ?? {})[0] ?? error.data?.message)
+                            : failureMessage(error));
+                    }
+                },
+            });
+
+            if (reason !== null && response) {
+                this.done(action, response);
+            }
+
+            return reason;
         },
 
         toneClass,

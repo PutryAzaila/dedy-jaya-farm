@@ -268,8 +268,27 @@ export default function init(Alpine) {
             this.busy = false;
         },
 
+        /** Bulk action: ask first (G2), the codes are taken from the sequence and cannot be reused once printed. */
         async createBlank() {
+            if (this.busy) {
+                return;
+            }
+
             const count = Math.min(50, Math.max(1, Number(this.bulkCount) || 1));
+            const confirmed = await Alpine.store('confirm').ask({
+                title: `Buat ${count} QR kosong?`,
+                message: 'Label dibuat dengan kode berurutan dan belum dipasang ke ternak. Setelah itu tinggal cetak, lalu pasang ke ternak kapan saja.',
+                confirmText: `Ya, buat ${count} QR`,
+                details: [
+                    { label: 'Jumlah', value: `${count} label` },
+                    { label: 'Kode', value: this.bulkPreview().replace(/^Kode yang dibuat: /, '') },
+                ],
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
             this.busy = true;
 
             try {

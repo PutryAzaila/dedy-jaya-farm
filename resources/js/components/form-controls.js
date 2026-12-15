@@ -566,6 +566,15 @@ export function registerFormControls(Alpine) {
                     }
                 },
 
+                /**
+                 * Fire `change` / `create` from the component root. `this.$dispatch` would fire from the element whose
+                 * handler is running: for keyboard picks (Enter) and typing that is the inner input, whose
+                 * `@change.stop` (meant for its native change event) would swallow the event before parent listeners.
+                 */
+                emit(name, detail) {
+                    this.$root.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+                },
+
                 onFocus() {
                     if (url && !this.remote.length && minLength === 0) {
                         this.fetchRemote({ immediate: true });
@@ -577,10 +586,10 @@ export function registerFormControls(Alpine) {
 
                     if (freeText) {
                         this.value = this.query;
-                        this.$dispatch('change', { value: this.value, option: null });
+                        this.emit('change', { value: this.value, option: null });
                     } else if (this.value !== null && this.value !== '' && this.query !== this.selectedLabel) {
                         this.value = null;
-                        this.$dispatch('change', { value: null, option: null });
+                        this.emit('change', { value: null, option: null });
                     }
 
                     this.openPanel();
@@ -643,7 +652,7 @@ export function registerFormControls(Alpine) {
                     this.query = this.selectedLabel = row.label;
                     this.created = null;
                     this.closePanel(true);
-                    this.$dispatch('change', { value: this.value, option: row });
+                    this.emit('change', { value: this.value, option: row });
                 },
 
                 create() {
@@ -657,15 +666,15 @@ export function registerFormControls(Alpine) {
                     this.selectedLabel = term;
                     this.value = freeText ? term : null;
                     this.closePanel(true);
-                    this.$dispatch('create', { query: term });
-                    this.$dispatch('change', { value: this.value, option: null, created: term });
+                    this.emit('create', { query: term });
+                    this.emit('change', { value: this.value, option: null, created: term });
                 },
 
                 clear() {
                     this.query = this.selectedLabel = '';
                     this.created = null;
                     this.value = freeText ? '' : null;
-                    this.$dispatch('change', { value: this.value, option: null });
+                    this.emit('change', { value: this.value, option: null });
                     this.$refs.trigger?.focus();
                 },
 

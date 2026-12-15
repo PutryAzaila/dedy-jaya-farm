@@ -4,7 +4,7 @@
 <div class="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-cream-300" x-show="animal">
     <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-cream-200 text-brand-700">
         <template x-if="animal?.photo_url"><img :src="animal.photo_url" alt="" class="size-full object-cover" loading="lazy"></template>
-        <template x-if="!animal?.photo_url"><x-ui.icon name="cow" class="size-7" /></template>
+        <template x-if="!animal?.photo_url"><span class="contents"><x-ui.icon name="cow" class="size-7" x-show="animal?.species?.value !== 'goat'" /><x-ui.icon name="goat" class="size-7" x-show="animal?.species?.value === 'goat'" /></span></template>
     </div>
     <div class="flex min-w-0 flex-1 flex-col">
         <p class="truncate text-lg font-bold text-brand-900" x-text="animal?.display_name"></p>
