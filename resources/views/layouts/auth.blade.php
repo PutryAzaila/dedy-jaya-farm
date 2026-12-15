@@ -25,7 +25,7 @@
 </head>
 <body x-data data-page="{{ $page ?? '' }}" class="min-h-dvh bg-cream-100">
     <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-brand-100/70 to-transparent" aria-hidden="true"></div>
-    <main id="konten" data-page-content class="safe-top safe-bottom flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10">
+    <main id="konten" data-page-content class="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 safe-pt-10 safe-pb-10">
         <x-layout.logo :name="$farmName" href="{{ url('/') }}" />
         <div @class(['w-full rounded-sheet bg-white p-6 shadow-lift ring-1 ring-brand-900/5 sm:p-8 motion-safe:animate-pop', 'max-w-2xl' => $wide ?? false, 'max-w-md' => ! ($wide ?? false)])>
             @if (! empty($illustration))

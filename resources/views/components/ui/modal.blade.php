@@ -104,7 +104,7 @@
                 </div>
 
                 @isset($footer)
-                    <div {{ $footer->attributes->class(['safe-bottom flex shrink-0 flex-col-reverse gap-3 border-t border-line bg-cream-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:[&>*]:w-auto']) }}>
+                    <div {{ $footer->attributes->class(['flex shrink-0 flex-col-reverse gap-3 rounded-b-[inherit] border-t border-line bg-cream-50 px-5 pt-4 safe-pb-5 sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:safe-pb-6 sm:[&>*]:w-auto']) }}>
                         {{ $footer }}
                     </div>
                 @else

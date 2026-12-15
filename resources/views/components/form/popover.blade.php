@@ -24,7 +24,7 @@
     x-transition:leave-end="opacity-0 max-sm:translate-y-full"
     {{ $attributes->class([
         'z-[71] flex flex-col overflow-hidden bg-white text-ink shadow-lift ring-1 ring-cream-300',
-        'max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[82dvh] max-sm:rounded-t-sheet max-sm:pb-[env(safe-area-inset-bottom)]',
+        'max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[82dvh] max-sm:rounded-t-sheet max-sm:safe-pb-3',
         'sm:rounded-control',
     ]) }}>
     <div class="flex items-center gap-3 border-b border-line py-2 pr-2 pl-5 sm:hidden">

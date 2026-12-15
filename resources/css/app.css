@@ -375,11 +375,22 @@
     }
 }
 
+/*
+ * safe-bottom / safe-top only pad for the phone's notch/home bar and REPLACE any pb-*/pt-* on the same element.
+ * When an element also needs normal spacing use safe-pb-N / safe-pt-N instead: the larger of N spacing units
+ * and the safe-area inset (e.g. modal footers: "pt-4 safe-pb-4"), so buttons never touch the edge.
+ */
 @utility safe-bottom {
     padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
 @utility safe-top {
     padding-top: max(env(safe-area-inset-top), 0px);
+}
+@utility safe-pb-* {
+    padding-bottom: max(env(safe-area-inset-bottom), --spacing(--value(integer)));
+}
+@utility safe-pt-* {
+    padding-top: max(env(safe-area-inset-top), --spacing(--value(integer)));
 }
 @utility pb-safe-nav {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));

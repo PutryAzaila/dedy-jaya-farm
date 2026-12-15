@@ -39,7 +39,16 @@ class ModalLayoutTest extends TestCase
         $this->assertStringContainsString(self::FOOTER, $html);
         $this->assertStringContainsString(self::FOOTER_DESKTOP, $html);
         $this->assertStringContainsString('sm:[&>*]:w-auto', html_entity_decode($html), 'Block buttons must not stretch the desktop footer row.');
-        $this->assertStringContainsString('px-5 py-4', $html);
+        $this->assertStringContainsString('px-5 pt-4 safe-pb-5', $html);
+    }
+
+    public function test_footer_keeps_bottom_spacing_instead_of_only_the_safe_area_inset(): void
+    {
+        $html = $this->modal();
+
+        // `safe-bottom` sets padding-bottom to the notch inset only (0 on desktop), which glued the buttons to the edge.
+        $this->assertDoesNotMatchRegularExpression('/class="[^"]*\bsafe-bottom\b[^"]*border-t/', $html);
+        $this->assertStringContainsString('sm:safe-pb-6', $html);
     }
 
     public function test_untitled_modal_floats_the_close_button_instead_of_an_empty_header_row(): void

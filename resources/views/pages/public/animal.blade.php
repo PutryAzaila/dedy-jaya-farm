@@ -354,7 +354,7 @@
 
         {{-- Sticky mobile action bar --}}
         @if ($profile['whatsapp_url'] || $profile['booking_request_allowed'])
-            <div data-bottom-bar class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-brand-900/10 bg-cream-50 px-4 pt-3 pb-3 lg:hidden" data-print-hide>
+            <div data-bottom-bar class="fixed inset-x-0 bottom-0 z-30 border-t border-brand-900/10 bg-cream-50 px-4 pt-3 safe-pb-3 lg:hidden" data-print-hide>
                 <div class="flex gap-3">
                     @if ($profile['whatsapp_url'])
                         <x-ui.button variant="whatsapp" icon="whatsapp" class="min-w-0 flex-[2]" :href="$profile['whatsapp_url']" target="_blank" rel="noopener">WhatsApp</x-ui.button>

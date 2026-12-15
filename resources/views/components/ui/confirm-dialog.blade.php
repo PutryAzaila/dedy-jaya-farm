@@ -83,7 +83,7 @@
                     <p x-show="$store.confirm.error" class="rounded-xl bg-danger-50 p-3 font-semibold text-danger-700" role="alert" x-text="$store.confirm.error"></p>
                 </div>
 
-                <div class="safe-bottom flex flex-col-reverse gap-3 border-t border-line px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                <div class="flex shrink-0 flex-col-reverse gap-3 border-t border-line px-5 pt-4 safe-pb-5 sm:flex-row sm:justify-end sm:px-6 sm:safe-pb-6">
                     <x-ui.button variant="secondary" class="w-full sm:w-auto" @click="$store.confirm.cancel()" ::disabled="$store.confirm.busy">
                         <span x-text="$store.confirm.cancelText">Batal</span>
                     </x-ui.button>

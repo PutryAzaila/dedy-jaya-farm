@@ -77,7 +77,7 @@
                 <div x-show="menuOpen" x-trap.noscroll.inert="menuOpen" @keydown.escape.prevent.stop="menuOpen = false"
                     x-transition:enter="transition ease-out duration-300 motion-reduce:transition-none" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
                     x-transition:leave="transition ease-in duration-200 motion-reduce:transition-none" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
-                    class="safe-top safe-bottom absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col gap-6 overflow-y-auto bg-cream-50 p-5 shadow-sheet">
+                    class="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col gap-6 overflow-y-auto bg-cream-50 px-5 safe-pt-5 safe-pb-5 shadow-sheet">
                     <div class="flex items-center justify-between">
                         <x-layout.logo :name="$farmName" />
                         <button type="button" class="tap grid place-items-center rounded-xl hover:bg-cream-200" @click="menuOpen = false">
