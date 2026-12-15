@@ -30,6 +30,8 @@ interface BookingRequestRepository
 
     public function hasPending(int $animalId, int $buyerId): bool;
 
+    public function findPending(int $animalId, int $buyerId): ?BookingRequest;
+
     /**
      * Pending requests of not-deleted animals oldest first (first come, first served, same as the
      * pending counter); handled ones newest first.

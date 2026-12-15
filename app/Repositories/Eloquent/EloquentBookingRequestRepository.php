@@ -45,6 +45,16 @@ class EloquentBookingRequestRepository implements BookingRequestRepository
             ->exists();
     }
 
+    public function findPending(int $animalId, int $buyerId): ?BookingRequest
+    {
+        return BookingRequest::query()
+            ->pending()
+            ->where('animal_id', $animalId)
+            ->where('buyer_id', $buyerId)
+            ->oldest('id')
+            ->first();
+    }
+
     public function paginateByStatus(BookingRequestStatus $status, int $perPage = 15): LengthAwarePaginator
     {
         $query = BookingRequest::query()

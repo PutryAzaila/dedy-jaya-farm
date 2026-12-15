@@ -32,8 +32,11 @@ class BookingRequestController extends ApiController
             $request->validated('message'),
         );
 
-        return PublicBookingRequestResource::make($bookingRequest)
-            ->additional(['message' => 'Permintaan booking terkirim. Kami akan menghubungi Anda lewat WhatsApp.']);
+        $message = $bookingRequest->wasRecentlyCreated
+            ? 'Permintaan booking terkirim. Kami akan menghubungi Anda lewat WhatsApp.'
+            : 'Anda sudah mengajukan booking untuk ternak ini. Kami akan segera menghubungi Anda lewat WhatsApp.';
+
+        return PublicBookingRequestResource::make($bookingRequest)->additional(['message' => $message]);
     }
 
     public function index(IndexBookingRequestsRequest $request, BookingRequestRepository $repository): AnonymousResourceCollection

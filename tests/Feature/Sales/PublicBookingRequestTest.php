@@ -132,17 +132,30 @@ class PublicBookingRequestTest extends TestCase
             ->assertJsonValidationErrors(['animal_slug' => 'Ternak ini sudah tidak tersedia.']);
     }
 
-    public function test_same_buyer_cannot_send_a_duplicate_pending_request(): void
+    public function test_repeated_submit_from_the_same_buyer_returns_the_existing_pending_request(): void
+    {
+        $animal = Animal::factory()->create();
+
+        $first = $this->postJson('/api/v1/booking-requests', $this->payload($animal))->assertCreated();
+
+        $this->postJson('/api/v1/booking-requests', $this->payload($animal, ['whatsapp' => '+62 813-1111-2222']))
+            ->assertOk()
+            ->assertJsonPath('message', 'Anda sudah mengajukan booking untuk ternak ini. Kami akan segera menghubungi Anda lewat WhatsApp.')
+            ->assertJsonPath('data.status', $first->json('data.status'));
+
+        $this->assertSame(1, BookingRequest::query()->count());
+    }
+
+    public function test_repeat_submit_after_the_first_was_handled_creates_a_new_request(): void
     {
         $animal = Animal::factory()->create();
 
         $this->postJson('/api/v1/booking-requests', $this->payload($animal))->assertCreated();
+        BookingRequest::query()->update(['status' => BookingRequestStatus::Rejected]);
 
-        $this->postJson('/api/v1/booking-requests', $this->payload($animal, ['whatsapp' => '+62 813-1111-2222']))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['whatsapp' => 'Anda sudah mengajukan booking untuk ternak ini. Kami akan segera menghubungi Anda.']);
+        $this->postJson('/api/v1/booking-requests', $this->payload($animal))->assertCreated();
 
-        $this->assertSame(1, BookingRequest::query()->count());
+        $this->assertSame(2, BookingRequest::query()->count());
     }
 
     public function test_required_fields_are_reported_in_indonesian(): void

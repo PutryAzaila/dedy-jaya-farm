@@ -7,6 +7,7 @@ use App\Data\Sales\BuyerData;
 use App\Enums\AnimalStatus;
 use App\Enums\BookingRequestStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Models\Animal;
 use App\Models\Booking;
 use App\Models\BookingRequest;
 use App\Models\User;
@@ -28,36 +29,47 @@ class BookingRequestService
         private readonly BookingService $bookingService,
     ) {}
 
+    /**
+     * Idempotent per animal + buyer WhatsApp: the animal row is locked, so simultaneous submits
+     * of the same buyer end up with the one pending request (wasRecentlyCreated is false for a repeat).
+     */
     public function submit(string $animalSlug, BuyerData $buyer, ?string $message): BookingRequest
     {
         $animal = $this->animals->findBySlug($animalSlug);
 
-        if ($animal === null || ! $animal->is_published || ! in_array($animal->status, [AnimalStatus::Available, AnimalStatus::Booked], true)) {
+        $this->ensureAcceptingRequests($animal);
+
+        return DB::transaction(function () use ($animal, $buyer, $message): BookingRequest {
+            $locked = $this->animals->lockForUpdate($animal->id);
+            $this->ensureAcceptingRequests($locked);
+
+            $buyerModel = $this->buyers->upsertByWhatsapp($buyer, refreshDetails: false);
+            $existing = $this->requests->findPending($locked->id, $buyerModel->id);
+
+            if ($existing !== null) {
+                return $existing->setRelation('animal', $locked);
+            }
+
+            $request = $this->requests->create([
+                'animal_id' => $locked->id,
+                'buyer_id' => $buyerModel->id,
+                'message' => $message,
+                'status' => BookingRequestStatus::Pending,
+            ]);
+
+            return $request->setRelation('animal', $locked);
+        });
+    }
+
+    private function ensureAcceptingRequests(?Animal $animal): void
+    {
+        if ($animal === null || $animal->trashed() || ! $animal->is_published || ! in_array($animal->status, [AnimalStatus::Available, AnimalStatus::Booked], true)) {
             throw BusinessRuleException::withMessages(['animal_slug' => 'Ternak ini sudah tidak tersedia.']);
         }
 
         if ($animal->status === AnimalStatus::Booked) {
             throw BusinessRuleException::withMessages(['animal_slug' => 'Maaf, ternak ini baru saja dipesan pembeli lain.']);
         }
-
-        return DB::transaction(function () use ($animal, $buyer, $message): BookingRequest {
-            $buyerModel = $this->buyers->upsertByWhatsapp($buyer, refreshDetails: false);
-
-            if ($this->requests->hasPending($animal->id, $buyerModel->id)) {
-                throw BusinessRuleException::withMessages([
-                    'whatsapp' => 'Anda sudah mengajukan booking untuk ternak ini. Kami akan segera menghubungi Anda.',
-                ]);
-            }
-
-            $request = $this->requests->create([
-                'animal_id' => $animal->id,
-                'buyer_id' => $buyerModel->id,
-                'message' => $message,
-                'status' => BookingRequestStatus::Pending,
-            ]);
-
-            return $request->setRelation('animal', $animal);
-        });
     }
 
     public function confirm(BookingRequest $request, BookingData $terms, User $actor): Booking
