@@ -113,7 +113,18 @@ export function weightFormPart() {
             this.wphoto.url = null;
         },
 
-        removeExistingWeightPhoto() {
+        async removeExistingWeightPhoto() {
+            const confirmed = await this.$store.confirm.ask({
+                title: 'Hapus foto timbangan?',
+                message: 'Foto dihapus dari catatan ini saat Anda menekan Simpan.',
+                confirmText: 'Ya, hapus foto',
+                tone: 'danger',
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
             this.wphoto.existingUrl = null;
             this.wphoto.remove = true;
         },

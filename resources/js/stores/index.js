@@ -3,7 +3,7 @@ import { api } from '../lib/api';
 /**
  * Global Alpine stores:
  *  $store.toast    – push({message, title?, tone, timeout?, action?:{label, handler}}), success(), error(), warn(), info(), dismiss(id)
- *  $store.confirm  – await ask({title, message, confirmText, cancelText, tone:'danger'|'primary', details:[{label,value}]}) → boolean
+ *  $store.confirm  – await ask(options) → boolean · await askReason(options) → string|null (see <x-ui.confirm-dialog> for the API)
  *  $store.auth     – user, permissions, can(slug), canAny([...]), load() (GET /api/v1/me), set(user)
  */
 export function registerStores(Alpine) {
@@ -62,21 +62,131 @@ export function registerStores(Alpine) {
         cancelText: 'Batal',
         tone: 'primary',
         details: [],
+        reason: { ...NO_REASON },
+        reasonValue: '',
+        reasonError: null,
+        busy: false,
+        error: null,
+        action: null,
+        mode: 'boolean',
         resolver: null,
 
-        ask({ title, message = '', confirmText = 'Ya, lanjutkan', cancelText = 'Batal', tone = 'primary', details = [] }) {
-            this.resolver?.(false);
-            Object.assign(this, { title, message, confirmText, cancelText, tone, details, open: true });
+        /**
+         * Ask a yes/no question. Resolves true (confirmed, and `action` finished) or false.
+         *
+         * @param {ConfirmOptions} options
+         * @returns {Promise<boolean>}
+         */
+        ask(options) {
+            return this.show(options, 'boolean');
+        },
+
+        /**
+         * Ask for confirmation plus a reason (textarea). Resolves the trimmed reason ('' when optional and empty)
+         * or null when cancelled. `reason` defaults to { required: true }.
+         *
+         * @param {ConfirmOptions} options
+         * @returns {Promise<string|null>}
+         */
+        askReason(options) {
+            return this.show({ ...options, reason: options.reason ?? true }, 'reason');
+        },
+
+        show(options, mode) {
+            const {
+                title,
+                message = '',
+                confirmText = 'Ya, lanjutkan',
+                cancelText = 'Batal',
+                tone = 'primary',
+                details = [],
+                reason = null,
+                action = null,
+            } = options ?? {};
+
+            this.finish(mode === 'reason' ? null : false);
+
+            // A modal that is already open made every sibling of its dialog inert, including this one.
+            document.getElementById('confirm-dialog')?.removeAttribute('inert');
+
+            Object.assign(this, {
+                title,
+                message,
+                confirmText,
+                cancelText,
+                tone: tone === 'danger' ? 'danger' : 'primary',
+                details,
+                reason: normalizeReason(reason),
+                reasonValue: '',
+                reasonError: null,
+                busy: false,
+                error: null,
+                action,
+                mode,
+                open: true,
+            });
 
             return new Promise((resolve) => {
                 this.resolver = resolve;
             });
         },
 
-        answer(value) {
+        /** Validate the reason, run the optional async action (dialog stays open with a spinner), then resolve. */
+        async confirm() {
+            if (this.busy) {
+                return;
+            }
+
+            const reason = this.reasonValue.trim();
+
+            if (this.reason.enabled) {
+                if (this.reason.required && reason === '') {
+                    this.reasonError = `${this.reason.label} wajib diisi.`;
+
+                    return;
+                }
+
+                if (reason !== '' && reason.length < this.reason.minLength) {
+                    this.reasonError = `${this.reason.label} minimal ${this.reason.minLength} huruf.`;
+
+                    return;
+                }
+            }
+
+            this.reasonError = null;
+            this.error = null;
+
+            if (typeof this.action === 'function') {
+                this.busy = true;
+
+                try {
+                    await this.action(this.reason.enabled ? reason : undefined);
+                } catch (error) {
+                    this.busy = false;
+                    this.error = error?.data?.message ?? error?.message ?? 'Belum berhasil. Coba lagi.';
+
+                    return;
+                }
+
+                this.busy = false;
+            }
+
+            this.finish(this.mode === 'reason' ? reason : true);
+        },
+
+        cancel() {
+            if (this.busy) {
+                return;
+            }
+
+            this.finish(this.mode === 'reason' ? null : false);
+        },
+
+        finish(value) {
             this.open = false;
-            this.resolver?.(value);
+            const resolve = this.resolver;
             this.resolver = null;
+            resolve?.(value);
         },
     });
 
@@ -117,6 +227,30 @@ export function registerStores(Alpine) {
             return this.user;
         },
     });
+}
+
+const NO_REASON = { enabled: false, label: 'Alasan', placeholder: '', hint: '', required: false, minLength: 0, maxLength: 500 };
+
+/**
+ * @typedef {object} ConfirmOptions
+ * @property {string} title                      question, e.g. "Hapus catatan timbang?"
+ * @property {string} [message]                  what will happen, in plain words
+ * @property {string} [confirmText]              confirm button label (default "Ya, lanjutkan")
+ * @property {string} [cancelText]               cancel button label (default "Batal")
+ * @property {'danger'|'primary'} [tone]         danger = red button + warning icon
+ * @property {{label: string, value: string}[]} [details]  summary rows
+ * @property {boolean|{label?: string, placeholder?: string, hint?: string, required?: boolean, minLength?: number, maxLength?: number}} [reason]
+ * @property {(reason?: string) => Promise<any>} [action]  async work to run on confirm; errors keep the dialog open
+ */
+
+function normalizeReason(reason) {
+    if (!reason) {
+        return { ...NO_REASON };
+    }
+
+    const options = reason === true ? {} : reason;
+
+    return { ...NO_REASON, required: true, ...options, enabled: true };
 }
 
 /** Read <script type="application/json" id="..."> injected by a layout. */

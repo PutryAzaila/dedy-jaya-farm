@@ -1459,7 +1459,18 @@ export function registerFormControls(Alpine) {
             this.sync(true);
         },
 
-        removeExisting() {
+        async removeExisting() {
+            const confirmed = await Alpine.store('confirm').ask({
+                title: 'Hapus file yang tersimpan?',
+                message: 'File lama dihapus saat Anda menekan Simpan. Sebelum disimpan, Anda masih bisa memilih file lagi.',
+                confirmText: 'Ya, hapus',
+                tone: 'danger',
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
             this.existing = null;
             this.$dispatch('files-change', { files: this.files.map((item) => item.file), removedExisting: true });
         },

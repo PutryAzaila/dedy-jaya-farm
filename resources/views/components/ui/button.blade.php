@@ -11,6 +11,8 @@
       loading     bool         server-side loading state (disabled + spinner)
       loadingWhen string|null  Alpine expression; shows spinner & disables while truthy, e.g. loading-when="saving"
       block       bool         full width
+      confirm     string|array|null  ask first via the global confirm dialog (x-confirm): title string or
+                                     ['title' => …, 'message' => …, 'confirmText' => …, 'tone' => 'danger', 'reason' => true]
     Labels wrap (centered) instead of overflowing narrow screens or the A+ text size.
     Slots: default (label), `leading` (custom left content)
     Usage: <x-ui.button variant="whatsapp" icon="whatsapp" href="https://wa.me/…" target="_blank">Tanya via WhatsApp</x-ui.button>
@@ -25,6 +27,7 @@
     'loading' => false,
     'loadingWhen' => null,
     'block' => false,
+    'confirm' => null,
 ])
 
 @php
@@ -56,6 +59,7 @@
 <{{ $tag }}
     @if ($href) href="{{ $href }}" @else type="{{ $type }}" @endif
     @if ($loading) @if ($href) aria-disabled="true" @else disabled @endif aria-busy="true" @endif
+    @if ($confirm) x-confirm="{{ \Illuminate\Support\Js::from($confirm) }}" @endif
     @if ($loadingWhen) x-bind:disabled="{{ $loadingWhen }}" x-bind:aria-busy="({{ $loadingWhen }}) ? 'true' : 'false'" @endif
     {{ $attributes->class($classes) }}>
     @if ($loading || $loadingWhen)

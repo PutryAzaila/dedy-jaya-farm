@@ -88,6 +88,12 @@
     $tabBarLabels = [...array_column($tabItems, 'label'), ...array_column($tabItemsRight, 'menuLabel')];
     $moreActive = collect($menu)->pluck('items')->flatten(1)->contains(fn ($item) => $item['active'] && ! in_array($item['label'], $tabBarLabels));
     $logoutUrl ??= \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/dashboard/keluar');
+    $logoutConfirm = [
+        'title' => 'Keluar dari dasbor?',
+        'message' => 'Untuk membuka dasbor lagi, Anda perlu masuk dengan email dan kata sandi.',
+        'confirmText' => 'Ya, keluar',
+        'cancelText' => 'Tetap di sini',
+    ];
     $initials = $user ? collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->join('') : '?';
     $hideTabBar ??= false;
 @endphp
@@ -183,7 +189,7 @@
                         @if ($canViewProfile)
                             <a role="menuitem" href="{{ url('/dashboard/profil') }}" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-brand-50"><x-ui.icon name="user" /> Profil & kata sandi</a>
                         @endif
-                        <form method="post" action="{{ $logoutUrl }}">
+                        <form method="post" action="{{ $logoutUrl }}" x-confirm="{{ \Illuminate\Support\Js::from($logoutConfirm) }}">
                             @csrf
                             <button role="menuitem" type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 font-medium text-danger-700 hover:bg-danger-50"><x-ui.icon name="logout" /> Keluar</button>
                         </form>
@@ -304,7 +310,7 @@
             <div class="flex flex-col gap-2">
                 <a href="{{ url('/') }}" target="_blank" class="focus-ring flex min-h-12 items-center gap-2 rounded-xl px-3 font-semibold text-brand-700 hover:bg-brand-50"><x-ui.icon name="external" /> Lihat website</a>
                 @if ($user)
-                    <form method="post" action="{{ $logoutUrl }}">
+                    <form method="post" action="{{ $logoutUrl }}" x-confirm="{{ \Illuminate\Support\Js::from($logoutConfirm) }}">
                         @csrf
                         <button type="submit" class="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 font-semibold text-danger-700 hover:bg-danger-50"><x-ui.icon name="logout" /> Keluar</button>
                     </form>

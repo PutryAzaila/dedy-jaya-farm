@@ -49,6 +49,85 @@ export function registerComponents(Alpine) {
     });
 
     /**
+     * x-confirm="{ title, message, confirmText, tone, details, reason }" — ask before the element's action runs.
+     * <form>: intercepts submit, then re-submits (keeps the submitter). <a>/<button>: intercepts the click
+     * (capture phase, before any @click on the element), then clicks again so every handler runs as usual.
+     * With `reason`, dispatches a bubbling `confirmed` event { reason } first and adds a hidden input to forms.
+     * A plain string is used as the title. API reference: <x-ui.confirm-dialog>.
+     */
+    Alpine.directive('confirm', (el, { expression }, { evaluateLater, cleanup }) => {
+        const readOptions = evaluateLater(expression || '{}');
+        const isForm = el.tagName === 'FORM';
+        let bypass = false;
+
+        const options = () =>
+            new Promise((resolve) => {
+                readOptions((value) => resolve(typeof value === 'string' ? { title: value } : { ...(value ?? {}) }));
+            });
+
+        const addReasonInput = (form, name, reason) => {
+            if (!form) {
+                return;
+            }
+
+            let input = form.querySelector(`input[type="hidden"][name="${CSS.escape(name)}"][data-confirm-reason]`);
+
+            if (!input) {
+                input = Object.assign(document.createElement('input'), { type: 'hidden', name });
+                input.dataset.confirmReason = '';
+                form.appendChild(input);
+            }
+
+            input.value = reason;
+        };
+
+        const handler = async (event) => {
+            if (bypass) {
+                bypass = false;
+
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            const config = await options();
+            const store = Alpine.store('confirm');
+            let reason = null;
+
+            if (config.reason) {
+                reason = await store.askReason(config);
+
+                if (reason === null) {
+                    return;
+                }
+            } else if (!(await store.ask(config))) {
+                return;
+            }
+
+            el.dispatchEvent(new CustomEvent('confirmed', { bubbles: true, detail: { reason } }));
+
+            if (reason !== null) {
+                addReasonInput(isForm ? el : el.form, config.reason?.name ?? 'reason', reason);
+            }
+
+            bypass = true;
+
+            if (isForm) {
+                el.requestSubmit(event.submitter && el.contains(event.submitter) ? event.submitter : undefined);
+            } else {
+                el.click();
+            }
+
+            bypass = false;
+        };
+
+        const type = isForm ? 'submit' : 'click';
+        el.addEventListener(type, handler, { capture: true });
+        cleanup(() => el.removeEventListener(type, handler, { capture: true }));
+    });
+
+    /**
      * x-scroll-row — pair with the `scroll-row` utility. Toggles data-fade-start / data-fade-end so the edge fade
      * only shows where more chips are hidden, and scrolls the active child (aria-current / aria-selected / aria-checked) into view.
      */
