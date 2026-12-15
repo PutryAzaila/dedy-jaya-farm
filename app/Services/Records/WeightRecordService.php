@@ -92,12 +92,15 @@ class WeightRecordService
         $this->ensureNotBeforeBirth($animal, $data['weighed_at']);
 
         $newPath = $photo ? $this->photos->store($photo, $animal->id) : null;
-        $oldPath = $record->photo_path;
+        $oldPath = null;
+        $updated = $record;
         $removePhoto = (bool) ($data['remove_photo'] ?? false);
 
         try {
-            DB::transaction(function () use ($record, $animal, $data, $newPath, $removePhoto): void {
+            DB::transaction(function () use ($record, $animal, $data, $newPath, $removePhoto, &$oldPath, &$updated): void {
                 $this->animals->lockForUpdate($animal);
+                $locked = $this->weights->lockForUpdate($record);
+                $oldPath = $locked->photo_path;
                 $this->ensureDayIsFree($animal->id, $data['weighed_at'], $record->id);
 
                 $attributes = [
@@ -117,7 +120,7 @@ class WeightRecordService
                     $attributes['photo_path'] = null;
                 }
 
-                $this->weights->update($record, $attributes);
+                $updated = $this->weights->update($locked, $attributes);
             });
         } catch (Throwable $exception) {
             $this->photos->delete($newPath);
@@ -125,11 +128,11 @@ class WeightRecordService
             throw $exception;
         }
 
-        if ($oldPath !== null && $oldPath !== $record->photo_path) {
+        if ($oldPath !== null && $oldPath !== $updated->photo_path) {
             $this->photos->delete($oldPath);
         }
 
-        return $record->load('creator:id,name');
+        return $updated->setRelation('animal', $animal)->load('creator:id,name');
     }
 
     /**

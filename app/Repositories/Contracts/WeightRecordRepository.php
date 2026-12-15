@@ -34,6 +34,11 @@ interface WeightRecordRepository
     public function create(array $attributes): WeightRecord;
 
     /**
+     * Re-read the record with a row lock (call inside a transaction); trashed rows are not found.
+     */
+    public function lockForUpdate(WeightRecord $record): WeightRecord;
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function update(WeightRecord $record, array $attributes): WeightRecord;

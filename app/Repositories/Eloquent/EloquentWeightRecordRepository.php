@@ -42,6 +42,11 @@ class EloquentWeightRecordRepository implements WeightRecordRepository
         return WeightRecord::query()->create($attributes);
     }
 
+    public function lockForUpdate(WeightRecord $record): WeightRecord
+    {
+        return WeightRecord::query()->whereKey($record->getKey())->lockForUpdate()->firstOrFail();
+    }
+
     public function update(WeightRecord $record, array $attributes): WeightRecord
     {
         $record->update($attributes);

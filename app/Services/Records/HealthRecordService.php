@@ -157,9 +157,11 @@ class HealthRecordService
      */
     public function update(HealthRecord $record, array $data): HealthRecord
     {
-        $this->records->update($record, $data);
+        return DB::transaction(function () use ($record, $data): HealthRecord {
+            $locked = $this->records->lockForUpdate($record);
 
-        return $record->load('creator:id,name');
+            return $this->records->update($locked, $data)->setRelation('animal', $record->animal)->load('creator:id,name');
+        });
     }
 
     public function delete(HealthRecord $record): void
