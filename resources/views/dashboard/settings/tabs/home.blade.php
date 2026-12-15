@@ -11,7 +11,7 @@
     <x-card>
         <x-slot:header>
             <span>Tulisan di bagian atas</span>
-            <a href="{{ url('/') }}" target="_blank" class="focus-ring inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-brand-700">Lihat website <x-icon name="external" class="size-4" /></a>
+            <a href="{{ url('/') }}" target="_blank" class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-lg text-sm font-semibold text-brand-700">Lihat website <x-icon name="external" class="size-4" /></a>
         </x-slot:header>
         <div class="flex flex-col gap-5">
             <x-form.input name="hero_eyebrow" id="set-hero-eyebrow" label="Tulisan kecil di atas judul" required maxlength="100"

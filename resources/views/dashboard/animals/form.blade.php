@@ -264,22 +264,22 @@
                 @endunless
 
                 {{-- Sticky actions --}}
-                <div class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream-50/95 px-4 py-3 backdrop-blur lg:left-72">
-                    <div class="mx-auto flex max-w-2xl items-center gap-3">
+                <div data-bottom-bar class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream-50/95 px-4 py-3 backdrop-blur lg:left-72">
+                    <div class="mx-auto flex max-w-2xl items-center gap-2 sm:gap-3">
                         <template x-if="isCreate && step > 0">
-                            <x-button variant="secondary" size="lg" icon="arrow-left" @click="back()" x-bind:disabled="saving">Kembali</x-button>
+                            <x-button variant="secondary" size="lg" icon="arrow-left" class="shrink-0 max-[400px]:px-4" @click="back()" x-bind:disabled="saving"><span class="max-[359px]:sr-only">Kembali</span></x-button>
                         </template>
                         <template x-if="!isCreate || step === 0">
-                            <x-button variant="ghost" size="lg" @click="cancel()" x-bind:disabled="saving">Batal</x-button>
+                            <x-button variant="ghost" size="lg" class="shrink-0 max-[400px]:px-4" @click="cancel()" x-bind:disabled="saving">Batal</x-button>
                         </template>
                         <div class="flex-1"></div>
                         <template x-if="isCreate && !isLastStep">
-                            <x-button type="submit" size="lg" icon-right="arrow-right">
+                            <x-button type="submit" size="lg" icon-right="arrow-right" class="min-w-0 max-[400px]:px-4">
                                 <span x-text="currentStep.key === 'price' ? 'Lanjut periksa' : 'Lanjut'"></span>
                             </x-button>
                         </template>
                         <template x-if="!isCreate || isLastStep">
-                            <x-button type="submit" size="lg" icon="check" loading-when="saving">
+                            <x-button type="submit" size="lg" icon="check" loading-when="saving" class="min-w-0 max-[400px]:px-4">
                                 <span x-text="saving ? savingLabel : (isCreate ? `Simpan ${speciesLabel.toLowerCase()}` : 'Simpan perubahan')"></span>
                             </x-button>
                         </template>

@@ -16,7 +16,7 @@
     $tag = $href ? 'a' : 'span';
 @endphp
 
-<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class(['focus-ring inline-flex min-w-0 items-center gap-2.5 rounded-xl']) }}>
+<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class(['focus-ring inline-flex min-w-0 items-center gap-2.5 rounded-xl', 'min-h-11 min-w-11' => (bool) $href]) }}>
     <svg viewBox="0 0 48 48" class="size-10 shrink-0" aria-hidden="true">
         <rect width="48" height="48" rx="14" fill="{{ $light ? '#f7f6f1' : '#21462f' }}" />
         <path d="M14 15c-3-1-5-4-4.5-7 2 1.8 4.3 3 6.8 3.6M34 15c3-1 5-4 4.5-7-2 1.8-4.3 3-6.8 3.6" stroke="#e7a54a" stroke-width="2.6" fill="none" stroke-linecap="round" />

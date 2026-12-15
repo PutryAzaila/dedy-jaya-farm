@@ -99,7 +99,7 @@
                 <x-tab-panel name="permintaan" lazy>
                     <section x-data="infiniteList({ url: 'booking-requests', params: { status: 'pending' } })" @sales-changed.window="reload()"
                         class="flex flex-col gap-4" aria-label="Permintaan booking">
-                        <p class="text-ink-muted">Dari pembeli yang mengisi formulir “Ajukan booking” di website. Hubungi lewat WhatsApp, lalu terima booking setelah DP masuk.</p>
+                        <p class="max-w-2xl text-ink-muted">Dari pembeli yang mengisi formulir “Ajukan booking” di website. Hubungi lewat WhatsApp, lalu terima booking setelah DP masuk.</p>
                         <x-form.segmented name="status_permintaan" label="Status permintaan" hide-label value="pending" :columns="3"
                             :options="['pending' => 'Menunggu', 'confirmed' => 'Diterima', 'rejected' => 'Ditolak']"
                             @change="setParams({ status: $event.target.value })" />
@@ -124,7 +124,7 @@
                                         <template x-if="request.buyer.address">
                                             <div class="text-sm text-ink-muted">
                                                 <p :class="showAddress ? '' : 'line-clamp-1'" x-text="request.buyer.address"></p>
-                                                <button type="button" class="focus-ring min-h-8 rounded font-semibold text-brand-700 underline-offset-2 hover:underline"
+                                                <button type="button" class="focus-ring inline-flex min-h-11 items-center rounded font-semibold text-brand-700 underline-offset-2 hover:underline"
                                                     @click="showAddress = !showAddress" x-text="showAddress ? 'Ringkas alamat' : 'Lihat alamat lengkap'"></button>
                                             </div>
                                         </template>

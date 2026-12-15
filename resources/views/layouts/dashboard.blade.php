@@ -195,7 +195,7 @@
 
     {{-- Mobile bottom tab bar --}}
     @unless ($hideTabBar)
-        <nav aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-nav]" data-print-hide>
+        <nav data-bottom-bar aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-nav]" data-print-hide>
             <ul @class(['mx-auto grid h-[4.5rem] max-w-lg items-stretch', $tabItemsRight ? 'grid-cols-5' : 'grid-cols-4'])>
                 @foreach ($tabItems as $item)
                     <li>
@@ -263,7 +263,7 @@
                     <span class="grid size-12 place-items-center rounded-full bg-accent-300 text-lg font-bold text-brand-950">{{ $initials }}</span>
                     <div class="flex min-w-0 flex-1 flex-col">
                         <span class="truncate font-bold text-brand-900">{{ $user->name }}</span>
-                        <a href="{{ url('/dashboard/profil') }}" class="text-sm font-semibold text-brand-700">Profil & kata sandi</a>
+                        <a href="{{ url('/dashboard/profil') }}" class="focus-ring inline-flex min-h-11 items-center self-start rounded-lg text-sm font-semibold text-brand-700">Profil & kata sandi</a>
                     </div>
                 </div>
             @endif

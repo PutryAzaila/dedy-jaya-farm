@@ -212,7 +212,7 @@
                         <li class="flex items-start gap-2"><x-icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-brand-700" /><span>{{ $farm['address'] }}@if (! empty($farm['google_maps_url'])) <a href="{{ $farm['google_maps_url'] }}" target="_blank" rel="noopener" class="font-semibold text-brand-800 underline underline-offset-4">Lihat lokasi</a>@endif</span></li>
                     @endif
                     @if ($soldCount > 0)
-                        <li class="flex items-start gap-2"><x-icon name="tag" class="mt-0.5 size-5 shrink-0 text-brand-700" /><a href="{{ url('/terjual') }}" class="font-semibold text-brand-800 underline underline-offset-4">Sudah {{ $soldCount }} ternak terjual</a></li>
+                        <li class="flex items-center gap-2"><x-icon name="tag" class="size-5 shrink-0 text-brand-700" /><a href="{{ url('/terjual') }}" class="inline-flex min-h-11 items-center font-semibold text-brand-800 underline underline-offset-4">Sudah {{ $soldCount }} ternak terjual</a></li>
                     @endif
                 </ul>
             </section>
@@ -229,7 +229,7 @@
         <section aria-labelledby="judul-berat" class="flex flex-col gap-4" x-reveal>
             <div>
                 <h2 id="judul-berat" class="text-2xl font-extrabold text-brand-900">Perkembangan berat</h2>
-                <p class="text-ink-muted">Ditimbang langsung di kandang. Angka terbaru ada di paling atas.</p>
+                <p class="max-w-2xl text-ink-muted">Ditimbang langsung di kandang. Angka terbaru ada di paling atas.</p>
             </div>
 
             @if ($summary['records_count'] === 0)
@@ -260,7 +260,7 @@
                     </x-card>
                 @endif
 
-                <x-card padding="none">
+                <x-card padding="none" class="max-w-3xl">
                     <ol class="divide-y divide-line">
                         @php $previous = null; $rows = []; @endphp
                         @foreach ($weights as $record)
@@ -294,7 +294,7 @@
         <section aria-labelledby="judul-kesehatan" class="flex flex-col gap-4" x-reveal>
             <div>
                 <h2 id="judul-kesehatan" class="text-2xl font-extrabold text-brand-900">Riwayat & jadwal kesehatan</h2>
-                <p class="text-ink-muted">Vaksin, obat, vitamin, dan perawatan yang sudah dan akan diberikan.</p>
+                <p class="max-w-2xl text-ink-muted">Vaksin, obat, vitamin, dan perawatan yang sudah dan akan diberikan.</p>
             </div>
 
             @if (count($upcoming))
@@ -315,7 +315,7 @@
             @endif
 
             @if (count($history))
-                <ol class="relative flex flex-col gap-4 border-l-2 border-brand-100 pl-6">
+                <ol class="relative flex max-w-3xl flex-col gap-4 border-l-2 border-brand-100 pl-6">
                     @foreach ($history as $record)
                         <li class="relative">
                             <span class="absolute top-1.5 -left-[33px] grid size-4 place-items-center rounded-full bg-brand-600 ring-4 ring-cream-100" aria-hidden="true"></span>
@@ -354,7 +354,7 @@
 
         {{-- Sticky mobile action bar --}}
         @if ($profile['whatsapp_url'] || $profile['booking_request_allowed'])
-            <div class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-brand-900/10 bg-cream-50/95 px-4 pt-3 pb-3 backdrop-blur lg:hidden" data-print-hide>
+            <div data-bottom-bar class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-brand-900/10 bg-cream-50/95 px-4 pt-3 pb-3 backdrop-blur lg:hidden" data-print-hide>
                 <div class="flex gap-3">
                     @if ($profile['whatsapp_url'])
                         <x-button variant="whatsapp" icon="whatsapp" class="min-w-0 flex-[2]" :href="$profile['whatsapp_url']" target="_blank" rel="noopener">WhatsApp</x-button>

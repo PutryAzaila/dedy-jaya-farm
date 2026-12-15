@@ -205,7 +205,7 @@
                                 <x-card class="lg:col-span-2">
                                     <x-slot:header>
                                         <span>Pendapatan 6 bulan terakhir</span>
-                                        <a href="{{ url('/dashboard/laporan') }}" class="focus-ring rounded-lg text-sm font-semibold text-brand-700 hover:text-brand-900">Lihat laporan</a>
+                                        <a href="{{ url('/dashboard/laporan') }}" class="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-brand-700 hover:text-brand-900">Lihat laporan</a>
                                     </x-slot:header>
                                     <p class="nums text-2xl font-extrabold text-brand-900" x-text="$fmt.rupiah(stats.finance.revenue_total)"></p>
                                     <p class="mb-4 text-sm text-ink-muted" x-text='`${stats.finance.sales_count} ternak terjual`'></p>

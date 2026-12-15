@@ -69,7 +69,7 @@
                             <div class="grid size-full place-items-center p-3 text-brand-700/50 sm:p-6">
                                 <x-illustration :name="$animal->species->value === 'goat' ? 'goat' : 'cow'" class="h-full w-auto" />
                                 @if ($config['canUpdate'])
-                                    <a href="#foto" class="focus-ring absolute inset-x-0 bottom-0 bg-brand-900/85 py-1 text-center text-xs font-semibold text-white">Tambah foto</a>
+                                    <a href="#foto" class="focus-ring absolute inset-0 flex items-end"><span class="w-full bg-brand-900/85 py-1 text-center text-xs font-semibold text-white">Tambah foto</span></a>
                                 @endif
                             </div>
                         </template>
