@@ -549,3 +549,14 @@
         margin: 10mm;
     }
 }
+
+/*
+ * <details> accordions are animated by lib/details-animation.js. While one is closing it is still [open],
+ * so turn its chevron back right away; and let the chevron rotate smoothly both ways.
+ */
+details > summary [class*='group-open'] {
+    transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+details[data-closing] > summary [class*='group-open'] {
+    rotate: 0deg;
+}

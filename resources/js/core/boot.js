@@ -7,6 +7,8 @@ import { registerStores } from '../stores';
 import { registerComponents } from '../components/shared';
 import { loadPage } from './page-loader';
 import { setupPageTransitions } from './transitions';
+import { setupDetailsAnimation } from '../lib/details-animation';
+import { setupBackToTop } from '../lib/back-to-top';
 
 /**
  * Boots Alpine with shared plugins/stores/components, runs optional extra registrations,
@@ -17,6 +19,8 @@ import { setupPageTransitions } from './transitions';
 export async function startApp(extend = null) {
     window.Alpine = Alpine;
     setupPageTransitions();
+    setupDetailsAnimation();
+    setupBackToTop();
 
     Alpine.plugin([collapse, focus, intersect, persist]);
     registerStores(Alpine);

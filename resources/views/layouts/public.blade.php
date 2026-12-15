@@ -15,6 +15,7 @@
                                    (if available) then config('farm.settings.*.default').
       $whatsappMessage string      pre-filled text for the floating WhatsApp button
       $hideWhatsappFab bool        hide the floating WhatsApp button (e.g. when the page has its own sticky CTA)
+      $hasMobileBottomBar bool     the page has its own fixed bottom bar below lg (lifts the back-to-top button above it)
       $mainClass    string         extra classes for <main>
     Sections: content (required). Stacks: head, scripts, modals.
 --}}
@@ -173,6 +174,19 @@
         <x-ui.whatsapp-button floating :number="$farm['whatsapp'] ?? null" label="Tanya" class="sm:hidden"
             :message="$whatsappMessage ?? 'Halo '.$farmName.', saya ingin bertanya tentang ternak.'" />
     @endunless
+
+    {{-- Back to top (lib/back-to-top.js): appears after ~1.5 screens; sits above the WhatsApp button / sticky bar on phones. --}}
+    <button type="button" data-back-to-top data-visible="false" inert aria-hidden="true" data-print-hide
+        @class([
+            'focus-ring fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-brand-800 text-white shadow-lift transition duration-300 ease-out hover:bg-brand-700 sm:right-6 sm:size-14',
+            'pointer-events-none translate-y-3 opacity-0 data-[visible=true]:pointer-events-auto data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100 motion-reduce:transition-none',
+            'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-6' => $hasMobileBottomBar ?? false,
+            'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:bottom-6' => ! ($hasMobileBottomBar ?? false) && ! ($hideWhatsappFab ?? false),
+            'bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6' => ! ($hasMobileBottomBar ?? false) && ($hideWhatsappFab ?? false),
+        ])>
+        <x-ui.icon name="chevron-up" class="size-7" />
+        <span class="sr-only">Kembali ke atas</span>
+    </button>
 
     <x-layout.toast-container :flash="session('status') ? ['message' => session('status'), 'tone' => 'success'] : null" />
     <x-ui.confirm-dialog />

@@ -56,6 +56,7 @@
     'breadcrumbs' => $breadcrumbs,
     'whatsappMessage' => $whatsappMessage,
     'hideWhatsappFab' => true,
+    'hasMobileBottomBar' => true,
     'mainClass' => 'pb-28 lg:pb-0',
 ])
 
