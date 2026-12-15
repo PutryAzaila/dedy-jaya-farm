@@ -61,7 +61,7 @@ class AdminPageShellsTest extends TestCase
     }
 
     #[DataProvider('shells')]
-    public function test_shell_is_forbidden_without_the_view_permission(string $url, string $page, PermissionKey $permission): void
+    public function test_shell_is_forbidden_without_the_view_permission(string $url, string $page, PermissionKey $permission, string $title): void
     {
         $this->get($url)->assertRedirect('/dashboard/masuk');
         $this->actingAs($this->userWith(PermissionKey::HomeView))->get($url)->assertForbidden();
