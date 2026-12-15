@@ -4,8 +4,10 @@ namespace App\Models;
 
 use Database\Factories\WeightRecordFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -24,7 +26,10 @@ use Illuminate\Support\Carbon;
 class WeightRecord extends Model
 {
     /** @use HasFactory<WeightRecordFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Prunable, SoftDeletes;
+
+    /** Days a soft-deleted record is kept before `model:prune` removes it for good. */
+    public const int PRUNE_AFTER_DAYS = 30;
 
     /**
      * @return array<string, string>
@@ -35,6 +40,16 @@ class WeightRecord extends Model
             'weighed_at' => 'date',
             'weight_kg' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Soft-deleted rows older than the retention window are removed by `model:prune`.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('deleted_at', '<=', now()->subDays(self::PRUNE_AFTER_DAYS));
     }
 
     /**

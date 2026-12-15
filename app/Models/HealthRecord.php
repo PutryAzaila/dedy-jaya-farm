@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -46,7 +47,10 @@ use Illuminate\Support\Carbon;
 class HealthRecord extends Model
 {
     /** @use HasFactory<HealthRecordFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Prunable, SoftDeletes;
+
+    /** Days a soft-deleted record is kept before `model:prune` removes it for good. */
+    public const int PRUNE_AFTER_DAYS = 30;
 
     /**
      * @return array<string, string>
@@ -61,6 +65,16 @@ class HealthRecord extends Model
             'cost' => 'integer',
             'is_public' => 'boolean',
         ];
+    }
+
+    /**
+     * Soft-deleted rows older than the retention window are removed by `model:prune`.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('deleted_at', '<=', now()->subDays(self::PRUNE_AFTER_DAYS));
     }
 
     /**
