@@ -15,6 +15,8 @@ import { closeLayer, openLayer } from '../lib/layers';
  *   mountSearchBox(document.getElementById('hero-search'));
  *
  * Forms rendered by <x-search.box> carry data-search-box and can be mounted with mountAllSearchBoxes().
+ * With data-species-routing (home hero) a search opens /sapi?q= or /kambing?q= for the species found
+ * in the words, or asks "Cari di Sapi / Cari di Kambing" (markup in <x-search.box species-routing>).
  */
 
 const RECENT_KEY = 'djf-recent-searches';
@@ -64,6 +66,19 @@ export function searchUrl(query) {
     return url.toString();
 }
 
+const SPECIES_PATHS = { cow: '/sapi', goat: '/kambing' };
+
+/** /sapi?q=… or /kambing?q=… for a species value ("cow" | "goat"). */
+export function speciesUrl(species, query) {
+    const url = new URL(SPECIES_PATHS[species] ?? '/sapi', window.location.origin);
+
+    if (query) {
+        url.searchParams.set('q', query);
+    }
+
+    return url.toString();
+}
+
 export function registerSearchBox(Alpine) {
     if (registered) {
         return;
@@ -71,7 +86,7 @@ export function registerSearchBox(Alpine) {
 
     registered = true;
 
-    Alpine.data('searchBox', ({ initial = '', examples = DEFAULT_EXAMPLES, panelId = 'saran-pencarian' } = {}) => {
+    Alpine.data('searchBox', ({ initial = '', examples = DEFAULT_EXAMPLES, panelId = 'saran-pencarian', speciesRouting = false } = {}) => {
         let component = null;
         const suggestions = createSearch({
             delay: SEARCH_DELAY,
@@ -92,6 +107,10 @@ export function registerSearchBox(Alpine) {
             animals: [],
             suggestion: null,
             recent: readRecent(),
+            speciesRouting,
+            /** Species detected for the last suggested term: { term, species, counts, url }. */
+            detected: null,
+            choosing: false,
 
             init() {
                 component = this;
@@ -121,8 +140,63 @@ export function registerSearchBox(Alpine) {
                     ...(this.suggestion ? [{ label: this.suggestion, url: searchUrl(this.suggestion) }] : []),
                     ...this.completions.map((item) => ({ label: item.label, url: item.url })),
                     ...this.animals.map((animal) => ({ label: animal.display_name, url: animal.url })),
-                    { label: this.trimmed, url: searchUrl(this.trimmed) },
+                    { label: this.trimmed, url: this.detectedFor(this.trimmed)?.url ?? searchUrl(this.trimmed) },
                 ];
+            },
+
+            /** Detection result for exactly this text, if the typeahead already asked the server. */
+            detectedFor(term) {
+                return this.detected && this.detected.term.toLowerCase() === term.replace(/\s+/g, ' ').trim().toLowerCase() ? this.detected : null;
+            },
+
+            countLabel(species) {
+                const count = this.detected?.counts?.[species];
+
+                return typeof count === 'number' ? `${count} cocok` : '';
+            },
+
+            goSpecies(species) {
+                this.choosing = false;
+                this.go(speciesUrl(species, this.trimmed), this.trimmed);
+            },
+
+            /**
+             * Hero search: open /sapi?q= or /kambing?q= for the species found in the words, or ask
+             * "Cari di Sapi / Cari di Kambing" when the words name none. Falls back to /cari (the
+             * server picks) when the detection request fails.
+             */
+            async routeBySpecies() {
+                let detected = this.detectedFor(this.trimmed);
+
+                if (!detected) {
+                    try {
+                        const result = await suggestions.run(this.q, { immediate: true });
+
+                        if (result && !result.short) {
+                            this.applySuggestions(result);
+                        }
+                    } catch {
+                        // handled below: let the server decide
+                    }
+
+                    detected = this.detectedFor(this.trimmed);
+                }
+
+                if (!detected) {
+                    this.go(searchUrl(this.trimmed));
+
+                    return;
+                }
+
+                if (detected.species) {
+                    this.go(speciesUrl(detected.species, this.trimmed));
+
+                    return;
+                }
+
+                this.open = false;
+                this.choosing = true;
+                this.$nextTick(() => this.$root.querySelector('[data-species-choice] button')?.focus());
             },
 
             get panelVisible() {
@@ -161,6 +235,7 @@ export function registerSearchBox(Alpine) {
             onInput() {
                 this.open = true;
                 this.active = -1;
+                this.choosing = false;
 
                 if (this.isShort) {
                     suggestions.cancel();
@@ -184,15 +259,20 @@ export function registerSearchBox(Alpine) {
                         return;
                     }
 
-                    const data = result.data?.data ?? {};
-                    this.completions = data.completions ?? [];
-                    this.animals = data.animals ?? [];
-                    this.suggestion = data.suggestion && data.suggestion !== result.term.toLowerCase() ? data.suggestion : null;
+                    this.applySuggestions(result);
                 } catch (error) {
                     if (!error?.isAbort) {
                         this.failed = true;
                     }
                 }
+            },
+
+            applySuggestions(result) {
+                const data = result.data?.data ?? {};
+                this.completions = data.completions ?? [];
+                this.animals = data.animals ?? [];
+                this.suggestion = data.suggestion && data.suggestion !== result.term.toLowerCase() ? data.suggestion : null;
+                this.detected = { term: result.term, species: data.species ?? null, counts: data.species_counts ?? {}, url: data.search_url ?? searchUrl(result.term) };
             },
 
             move(step) {
@@ -220,6 +300,13 @@ export function registerSearchBox(Alpine) {
 
             useQuery(query) {
                 this.q = query;
+
+                if (this.speciesRouting) {
+                    this.routeBySpecies();
+
+                    return;
+                }
+
                 this.go(searchUrl(query), query);
             },
 
@@ -240,6 +327,13 @@ export function registerSearchBox(Alpine) {
                     return;
                 }
 
+                if (this.speciesRouting) {
+                    event.preventDefault();
+                    this.routeBySpecies();
+
+                    return;
+                }
+
                 rememberSearch(this.trimmed);
             },
 
@@ -252,6 +346,7 @@ export function registerSearchBox(Alpine) {
             close() {
                 this.open = false;
                 this.active = -1;
+                this.choosing = false;
             },
         };
     });
@@ -384,7 +479,8 @@ export function mountSearchBox(form) {
     }
 
     form.dataset.searchBoxMounted = '1';
-    form.setAttribute('x-data', `searchBox(${JSON.stringify({ initial: input.value, examples, panelId })})`);
+    const speciesRouting = form.hasAttribute('data-species-routing');
+    form.setAttribute('x-data', `searchBox(${JSON.stringify({ initial: input.value, examples, panelId, speciesRouting })})`);
     form.setAttribute('x-on:submit', 'onSubmit($event)');
     form.setAttribute('x-on:keydown.escape', 'close()');
     form.setAttribute('x-on:click.outside', 'close()');

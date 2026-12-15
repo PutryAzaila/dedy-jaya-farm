@@ -15,8 +15,9 @@ use Illuminate\Support\ServiceProvider;
  * Search module wiring (no model is edited):
  * - keeps the cached search vocabulary (breeds, aliases, listed animal names used for typo
  *   suggestions) fresh by forgetting it whenever an animal or breed changes;
- * - defines the "search-page" rate limiter for the server-rendered /cari page, which runs the
- *   same (possibly relaxed, many-query) search as the API.
+ * - defines the "search-page" rate limiter for the server-rendered species catalogs (/sapi,
+ *   /kambing) and the /cari redirect, which run the same (possibly relaxed, many-query) search
+ *   as the API.
  */
 class SearchServiceProvider extends ServiceProvider
 {

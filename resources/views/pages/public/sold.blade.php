@@ -34,7 +34,7 @@
                 @endif
                 Riwayat berat dan kesehatannya tetap bisa Anda lihat sebagai bukti perawatan kami.
             </p>
-            <div class="pt-1"><x-ui.button variant="primary" icon="grid" href="{{ url('/katalog') }}">Lihat yang masih tersedia</x-ui.button></div>
+            <div class="pt-1"><x-ui.button variant="primary" icon="grid" href="{{ url('/sapi') }}">Lihat yang masih tersedia</x-ui.button></div>
         </header>
 
         <section aria-label="Daftar ternak terjual" :aria-busy="loading.toString()">
@@ -65,7 +65,7 @@
                 <x-ui.card>
                     <x-ui.empty-state title="Belum ada ternak yang terjual" illustration="barn">
                         Galeri ini akan terisi setelah ternak pertama sampai ke pembeli. Sementara itu, lihat ternak yang masih tersedia.
-                        <x-slot:actions><x-ui.button href="{{ url('/katalog') }}" icon="grid">Lihat ternak tersedia</x-ui.button></x-slot:actions>
+                        <x-slot:actions><x-ui.button href="{{ url('/sapi') }}" icon="grid">Lihat ternak tersedia</x-ui.button></x-slot:actions>
                     </x-ui.empty-state>
                 </x-ui.card>
             @endif

@@ -14,11 +14,16 @@ class SearchController extends ApiController
     public function __construct(private readonly AnimalSearchService $search) {}
 
     /**
-     * GET /api/v1/search?q=&page= — smart search over available and booked animals.
+     * GET /api/v1/search?q=&page=&species=&… — smart search over available and booked animals,
+     * optionally scoped to one species and narrowed by the catalog toolbar filters.
      */
     public function index(SearchRequest $request): SearchResultCollection
     {
-        return new SearchResultCollection($this->search->search($request->searchQuery(), $request->page()));
+        return new SearchResultCollection($this->search->search(
+            $request->searchQuery(),
+            $request->page(),
+            filters: $request->filters(),
+        ));
     }
 
     /**

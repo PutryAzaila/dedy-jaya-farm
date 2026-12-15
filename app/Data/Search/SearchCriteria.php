@@ -33,6 +33,7 @@ final readonly class SearchCriteria
         public ?string $code = null,
         public array $terms = [],
         public ?SearchSort $sort = null,
+        public ?string $breedSlug = null,
     ) {}
 
     public static function fromParsed(ParsedSearchQuery $parsed): self

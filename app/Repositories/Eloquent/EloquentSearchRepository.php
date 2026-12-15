@@ -102,6 +102,10 @@ class EloquentSearchRepository implements SearchRepository
             $query->whereIn('animals.breed_id', $criteria->breedIds);
         }
 
+        if ($criteria->breedSlug !== null) {
+            $query->whereHas('breed', fn (Builder $query): Builder => $query->where('breeds.slug', $criteria->breedSlug));
+        }
+
         if ($criteria->gender !== null) {
             $query->where('animals.gender', $criteria->gender->value);
         }

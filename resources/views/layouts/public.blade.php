@@ -29,8 +29,8 @@
         ['label' => 'Beranda', 'url' => url('/'), 'active' => request()->is('/')],
         ['label' => 'Sapi', 'url' => url('/sapi'), 'active' => request()->is('sapi', 'sapi/*'), 'icon' => 'cow'],
         ['label' => 'Kambing', 'url' => url('/kambing'), 'active' => request()->is('kambing', 'kambing/*'), 'icon' => 'goat'],
-        ['label' => 'Cari', 'url' => url('/cari'), 'active' => request()->is('cari'), 'icon' => 'search'],
-        ['label' => 'Kontak', 'url' => url('/#kontak'), 'active' => false, 'icon' => 'phone'],
+        ['label' => 'Terjual', 'url' => url('/terjual'), 'active' => request()->is('terjual'), 'icon' => 'tag'],
+        ['label' => 'Kontak', 'url' => url('/kontak'), 'active' => request()->is('kontak'), 'icon' => 'phone'],
     ];
     $entry = 'app';
 @endphp
@@ -60,9 +60,6 @@
             </nav>
 
             <div class="flex shrink-0 items-center gap-1 min-[360px]:gap-2">
-                <a href="{{ url('/cari') }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50 lg:hidden">
-                    <x-ui.icon name="search" class="size-6" /><span class="sr-only">Cari ternak</span>
-                </a>
                 @unless ($hideWhatsappFab ?? false)
                     <x-ui.whatsapp-button :number="$farm['whatsapp'] ?? null" label="WhatsApp" size="sm" class="hidden sm:inline-flex" :message="'Halo '.$farmName.', saya ingin bertanya tentang ternak.'" />
                 @endunless
@@ -136,7 +133,7 @@
                 @endif
             </div>
             <div class="flex flex-col gap-3">
-                <h2 class="text-base font-bold text-white">Hubungi kami</h2>
+                <h2 class="text-base font-bold text-white"><a href="{{ url('/kontak') }}" class="focus-ring rounded hover:underline">Hubungi kami</a></h2>
                 <ul class="flex flex-col gap-2">
                     @if ($farm['whatsapp'] ?? null)
                         <li class="flex items-center gap-2"><x-ui.icon name="whatsapp" class="size-5 text-accent-300" />{{ $farm['whatsapp'] }}</li>
@@ -158,7 +155,7 @@
                     <li><a href="{{ url('/sapi') }}" class="focus-ring rounded hover:text-white">Sapi tersedia</a></li>
                     <li><a href="{{ url('/kambing') }}" class="focus-ring rounded hover:text-white">Kambing tersedia</a></li>
                     <li><a href="{{ url('/terjual') }}" class="focus-ring rounded hover:text-white">Sudah terjual</a></li>
-                    <li><a href="{{ url('/cari') }}" class="focus-ring rounded hover:text-white">Cari ternak</a></li>
+                    <li><a href="{{ url('/kontak') }}" class="focus-ring rounded hover:text-white">Kontak &amp; lokasi</a></li>
                 </ul>
             </div>
         </div>

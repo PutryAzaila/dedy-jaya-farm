@@ -215,7 +215,8 @@ class FarmLifecycleTest extends TestCase
         $this->assertContains($cowId, array_column($cowHits, 'id'));
         $this->assertNotContains($goatId, array_column($cowHits, 'id'));
 
-        $this->get('/cari?q='.rawurlencode('sapi limo 20an jt'))->assertOk();
+        $this->get('/cari?q='.rawurlencode('sapi limo 20an jt'))->assertRedirect(url('/sapi').'?q='.rawurlencode('sapi limo 20an jt'));
+        $this->get('/sapi?q='.rawurlencode('sapi limo 20an jt'))->assertOk();
     }
 
     public function test_pekerja_can_record_weights_and_health_but_not_sales_qr_or_settings(): void

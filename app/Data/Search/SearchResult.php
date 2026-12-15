@@ -2,6 +2,7 @@
 
 namespace App\Data\Search;
 
+use App\Enums\Species;
 use App\Models\Animal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -16,6 +17,7 @@ final readonly class SearchResult
      * @param  list<array{key: string, label: string, remove_query: string}>  $interpretation
      * @param  array{query: string, applied: bool}|null  $suggestion
      * @param  list<array{value: string, label: string, count: int}>  $facets
+     * @param  Species|null  $otherSpecies  the species the words asked for when it differs from the page's scope
      */
     public function __construct(
         public string $query,
@@ -26,6 +28,7 @@ final readonly class SearchResult
         public bool $relaxed = false,
         public ?string $hint = null,
         public array $facets = [],
+        public ?Species $otherSpecies = null,
     ) {}
 
     public function isEmptyQuery(): bool

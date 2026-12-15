@@ -34,7 +34,7 @@ function clean(form) {
 }
 
 /**
- * Public catalog / sold gallery list. The first page is server-rendered (SSR cards carry
+ * Sold gallery list (/terjual; the species catalogs use pages/public/catalog.js). The first page is server-rendered (SSR cards carry
  * x-show="showServerCards"); filters reload the list from GET /api/v1/public/animals and
  * "Muat lagi" appends the next page.
  *

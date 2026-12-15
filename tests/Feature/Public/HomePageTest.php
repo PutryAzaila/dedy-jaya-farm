@@ -32,6 +32,29 @@ class HomePageTest extends TestCase
             ->assertSee('data-page="public/home"', false);
     }
 
+    public function test_public_navigation_has_species_sold_and_contact_items_but_no_old_pages(): void
+    {
+        $response = $this->get('/')->assertOk();
+
+        foreach (['/', '/sapi', '/kambing', '/terjual', '/kontak'] as $path) {
+            $response->assertSee('href="'.url($path).'"', false);
+        }
+
+        $response->assertSeeInOrder(['Beranda', 'Sapi', 'Kambing', 'Terjual', 'Kontak'])
+            ->assertDontSee('href="'.url('/katalog'), false)
+            ->assertDontSee('href="'.url('/cari').'"', false)
+            ->assertDontSee('/#kontak', false);
+    }
+
+    public function test_hero_search_routes_through_species_detection(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-species-routing', false)
+            ->assertSee('Cari di Sapi')
+            ->assertSee('Cari di Kambing');
+    }
+
     public function test_featured_uses_saved_ids_in_order_and_skips_unavailable(): void
     {
         $first = Animal::factory()->cow()->create(['name' => 'Pertama']);

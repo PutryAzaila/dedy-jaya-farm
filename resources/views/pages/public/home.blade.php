@@ -29,7 +29,7 @@
                         <p class="max-w-xl text-lg text-white/85 sm:text-xl">{{ $home['hero_description'] }}</p>
                     @endif
 
-                    <x-search.box id="hero-search" tone="dark" placeholder="Contoh: sapi limosin 25 juta" class="mt-2 max-w-xl" />
+                    <x-search.box id="hero-search" tone="dark" species-routing placeholder="Contoh: sapi limosin 25 juta" class="mt-2 max-w-xl" />
 
                     <div class="flex flex-wrap gap-2" aria-label="Pintasan katalog">
                         <a href="{{ url('/sapi') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
@@ -38,8 +38,11 @@
                         <a href="{{ url('/kambing') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
                             <x-ui.icon name="goat" class="size-5" />Kambing
                         </a>
-                        <a href="{{ url('/katalog?qurban=1') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
-                            <x-ui.icon name="star" class="size-5" />Siap qurban
+                        <a href="{{ url('/sapi?qurban=1') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
+                            <x-ui.icon name="star" class="size-5" />Sapi qurban
+                        </a>
+                        <a href="{{ url('/kambing?qurban=1') }}" class="focus-ring tap inline-flex items-center gap-2 rounded-full bg-white/10 px-4 font-semibold ring-1 ring-white/20 transition hover:bg-white/20">
+                            <x-ui.icon name="star" class="size-5" />Kambing qurban
                         </a>
                     </div>
                 </div>
@@ -64,7 +67,10 @@
                     <p class="text-sm font-bold tracking-wide text-accent-700 uppercase">Siap dibawa pulang</p>
                     <h2 id="judul-pilihan" class="text-2xl font-extrabold text-brand-900 sm:text-3xl">Ternak pilihan</h2>
                 </div>
-                <x-ui.button href="{{ url('/katalog') }}" variant="outline" icon-right="arrow-right">Lihat semua ternak</x-ui.button>
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button href="{{ url('/sapi') }}" variant="outline" icon="cow">Semua sapi</x-ui.button>
+                    <x-ui.button href="{{ url('/kambing') }}" variant="outline" icon="goat">Semua kambing</x-ui.button>
+                </div>
             </div>
 
             @if (count($featured))
@@ -192,7 +198,7 @@
                     @if ($home['google_maps_url'])
                         <x-ui.button variant="secondary" size="lg" icon="map-pin" block :href="$home['google_maps_url']" target="_blank" rel="noopener">Buka petunjuk jalan</x-ui.button>
                     @endif
-                    <x-ui.button variant="ghost" size="lg" icon="grid" block href="{{ url('/katalog') }}" class="text-white hover:bg-white/10">Lihat semua ternak</x-ui.button>
+                    <x-ui.button variant="ghost" size="lg" icon="map-pin" block href="{{ url('/kontak') }}" class="text-white hover:bg-white/10">Alamat, jam kunjung &amp; cara berkunjung</x-ui.button>
                 </div>
             </div>
         </section>

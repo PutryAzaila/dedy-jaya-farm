@@ -45,11 +45,35 @@ class SearchSuggestApiTest extends TestCase
             ->assertJsonPath('data.completions.0', [
                 'label' => 'Sapi Limousin',
                 'query' => 'sapi limousin',
-                'url' => route('search', ['q' => 'sapi limousin']),
+                'url' => url('/sapi').'?q=sapi%20limousin',
+                'species' => 'cow',
             ])
             ->assertJsonPath('data.animals.0.id', $bima->id)
             ->assertJsonPath('data.animals.0.url', $bima->public_url)
-            ->assertJsonStructure(['data' => ['query', 'completions', 'animals', 'interpretation', 'suggestion', 'search_url']]);
+            ->assertJsonPath('data.species', 'cow')
+            ->assertJsonPath('data.search_url', url('/sapi').'?q=sapi%20lim')
+            ->assertJsonStructure(['data' => ['query', 'completions', 'animals', 'interpretation', 'suggestion', 'search_url', 'species', 'species_counts']]);
+    }
+
+    public function test_query_without_a_species_word_reports_counts_for_both_pages(): void
+    {
+        $this->cow('Bima');
+        Animal::factory()->goat()->create(['name' => 'Bimo', 'description' => null]);
+        Animal::factory()->goat()->create(['name' => 'Bimasakti', 'description' => null]);
+
+        $this->getJson(route('api.v1.search.suggest', ['q' => 'bim']))
+            ->assertOk()
+            ->assertJsonPath('data.species', null)
+            ->assertJsonPath('data.species_counts', ['cow' => 1, 'goat' => 2])
+            ->assertJsonPath('data.search_url', route('search', ['q' => 'bim']));
+    }
+
+    public function test_breed_alias_reports_the_implied_species(): void
+    {
+        $this->getJson(route('api.v1.search.suggest', ['q' => 'etawa']))
+            ->assertOk()
+            ->assertJsonPath('data.species', 'goat')
+            ->assertJsonPath('data.search_url', url('/kambing').'?q=etawa');
     }
 
     public function test_alias_prefix_completes_to_the_breed_name(): void

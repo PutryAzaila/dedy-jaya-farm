@@ -119,6 +119,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->middleware(AuthorizeAny::using(PermissionKey::BreedsView, PermissionKey::AnimalsCreate, PermissionKey::AnimalsUpdate))
                 ->name('index');
             Route::post('/', 'store')->can(PermissionKey::BreedsCreate)->name('store');
+            Route::put('{breed}', 'update')->whereNumber('breed')->can(PermissionKey::BreedsUpdate)->name('update');
+            Route::delete('{breed}', 'destroy')->whereNumber('breed')->can(PermissionKey::BreedsDelete)->name('destroy');
         });
 
         Route::controller(AnimalTrashController::class)->group(function (): void {

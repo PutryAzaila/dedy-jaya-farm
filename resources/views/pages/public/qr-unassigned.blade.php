@@ -34,7 +34,10 @@
             <x-ui.whatsapp-button :number="$whatsapp" size="lg" block
                 label="Tanya lewat WhatsApp"
                 :message="'Halo '.$farmName.', saya memindai QR '.$code.' tapi datanya belum muncul. Boleh minta info ternaknya?'" />
-            <x-ui.button variant="secondary" size="lg" block icon="cow" :href="url('/katalog')">Lihat ternak yang dijual</x-ui.button>
+            <div class="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+                <x-ui.button variant="secondary" size="lg" block icon="cow" :href="url('/sapi')">Lihat sapi</x-ui.button>
+                <x-ui.button variant="secondary" size="lg" block icon="goat" :href="url('/kambing')">Lihat kambing</x-ui.button>
+            </div>
             <x-ui.button variant="ghost" block icon="home" :href="url('/')">Ke beranda</x-ui.button>
         </div>
     </section>

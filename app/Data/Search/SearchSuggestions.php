@@ -2,6 +2,7 @@
 
 namespace App\Data\Search;
 
+use App\Enums\Species;
 use App\Models\Animal;
 
 /**
@@ -10,9 +11,10 @@ use App\Models\Animal;
 final readonly class SearchSuggestions
 {
     /**
-     * @param  list<array{label: string, query: string}>  $completions
+     * @param  list<array{label: string, query: string, species?: ?Species}>  $completions
      * @param  list<Animal>  $animals
      * @param  list<array{key: string, label: string, remove_query: string}>  $interpretation
+     * @param  array<string, int>  $speciesCounts  matches per species value when the words name no species
      */
     public function __construct(
         public string $query,
@@ -20,5 +22,7 @@ final readonly class SearchSuggestions
         public array $animals = [],
         public array $interpretation = [],
         public ?string $suggestion = null,
+        public ?Species $species = null,
+        public array $speciesCounts = [],
     ) {}
 }

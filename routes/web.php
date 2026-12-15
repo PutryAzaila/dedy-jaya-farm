@@ -5,13 +5,14 @@ use App\Http\Controllers\Web\Animals\AnimalPageController as DashboardAnimalPage
 use App\Http\Controllers\Web\Auth\LogoutController;
 use App\Http\Controllers\Web\Public\AnimalPageController;
 use App\Http\Controllers\Web\Public\CatalogController;
+use App\Http\Controllers\Web\Public\ContactPageController;
 use App\Http\Controllers\Web\Public\HomeController;
+use App\Http\Controllers\Web\Public\LegacyCatalogRedirectController;
 use App\Http\Controllers\Web\Public\SoldGalleryController;
 use App\Http\Controllers\Web\Qr\QrDashboardController;
 use App\Http\Controllers\Web\Qr\QrResolveController;
 use App\Http\Controllers\Web\Records\RecordPageController;
 use App\Http\Controllers\Web\Sales\SalesPageController;
-use App\Http\Controllers\Web\Search\SearchPageController;
 use App\Http\Controllers\Web\Seo\SeoFileController;
 use App\Http\Controllers\Web\Setup\SetupPageController;
 use App\Http\Middleware\AuthorizeAny;
@@ -80,6 +81,8 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
         Route::get('{animal}/ubah', 'edit')->whereNumber('animal')->can(PermissionKey::AnimalsUpdate)->name('edit');
     });
 
+    Route::view('ras', 'pages.dashboard.breeds.index')->can(PermissionKey::BreedsView)->name('breeds.index');
+
     Route::controller(RecordPageController::class)->group(function (): void {
         Route::get('kesehatan', 'healthOverview')->can(PermissionKey::HealthView)->name('health.index');
         Route::get('catat/timbang', 'weigh')->can(PermissionKey::WeightsCreate)->name('records.weigh');
@@ -103,22 +106,24 @@ Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(functi
 Route::post('dashboard/keluar', LogoutController::class)->middleware('auth')->name('logout');
 
 /*
-| Search results page: server-renders the first page (results are noindex);
-| "Muat lagi" and typeahead use /api/v1/search.
+| Old /katalog and /cari pages redirect to the species catalogs (/cari picks the species from
+| the words). The no-JS hero search form still submits to /cari.
 */
-Route::get('cari', SearchPageController::class)
-    ->middleware('throttle:'.SearchServiceProvider::PAGE_RATE_LIMITER)
-    ->name('search');
+Route::controller(LegacyCatalogRedirectController::class)->group(function (): void {
+    Route::get('katalog', 'catalog')->name('catalog.index');
+    Route::get('cari', 'search')->middleware('throttle:'.SearchServiceProvider::PAGE_RATE_LIMITER)->name('search');
+});
 
 /*
-| Public pages: home, catalogs, sold gallery and animal pages.
+| Public pages: home, contact, sold gallery, species catalogs (smart search + filters; the
+| search runs on the server, hence the rate limit) and animal pages.
 */
 Route::get('/', HomeController::class)->name('home');
-Route::get('katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('kontak', ContactPageController::class)->name('contact');
 Route::get('terjual', SoldGalleryController::class)->name('sold.index');
 
 Route::whereIn('species', ['sapi', 'kambing'])->group(function (): void {
-    Route::get('{species}', [CatalogController::class, 'species'])->name('catalog.species');
+    Route::get('{species}', CatalogController::class)->middleware('throttle:'.SearchServiceProvider::PAGE_RATE_LIMITER)->name('catalog.species');
     Route::get('{species}/{slug}', AnimalPageController::class)->where('slug', '[A-Za-z0-9-]+')->name('animals.show');
 });
 
