@@ -68,12 +68,12 @@
                         </a>
                     @endif
                     <template x-if="overview.active_down_payment !== null">
-                        <div class="flex min-w-0 items-center gap-3 rounded-card bg-brand-800 p-3 text-white shadow-card">
-                            <span class="nums text-2xl font-extrabold" x-text="$fmt.rupiahShort(overview.active_down_payment)"></span>
-                            <span class="flex min-w-0 flex-col leading-tight">
-                                <span class="text-sm font-semibold">DP dipegang</span>
-                                <span class="text-sm text-brand-100">Dari booking aktif</span>
-                            </span>
+                        <div class="flex min-w-0 flex-col justify-center gap-0.5 rounded-card bg-brand-800 p-3 text-white shadow-card">
+                            <span class="text-sm font-semibold leading-tight">DP dipegang</span>
+                            <span class="nums whitespace-nowrap text-2xl font-extrabold leading-tight"
+                                x-text="$fmt.rupiahShort(overview.active_down_payment)"
+                                :title="$fmt.rupiah(overview.active_down_payment)"></span>
+                            <span class="truncate text-sm leading-tight text-brand-100">Dari booking aktif</span>
                         </div>
                     </template>
                 </div>

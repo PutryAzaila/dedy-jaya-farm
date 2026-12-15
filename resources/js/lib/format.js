@@ -49,7 +49,10 @@ export function rupiahRange(min, max) {
     return rupiah(min || max);
 }
 
-/** Compact: 25000000 → "Rp 25 jt", 1500000000 → "Rp 1,5 M", 750000 → "Rp 750 rb". */
+/**
+ * Compact: 25000000 → "Rp 25 jt", 1500000000 → "Rp 1,5 M", 750000 → "Rp 750 rb".
+ * Uses non-breaking spaces so an amount never wraps onto several lines ("Rp 17,9 / jt").
+ */
 export function rupiahShort(value) {
     const numeric = Number(value);
 
@@ -67,7 +70,7 @@ export function rupiahShort(value) {
 
     for (const [size, label] of units) {
         if (abs >= size) {
-            return `Rp ${decimalFormatter.format(numeric / size)} ${label}`;
+            return `Rp ${decimalFormatter.format(numeric / size)} ${label}`;
         }
     }
 
