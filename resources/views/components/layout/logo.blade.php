@@ -22,7 +22,7 @@
     @if ($imageUrl)
         <img src="{{ $imageUrl }}" alt="" width="40" height="40" decoding="async" class="size-10 shrink-0 rounded-xl bg-white object-contain p-0.5 ring-1 ring-black/5" data-farm-logo>
     @else
-    <svg viewBox="0 0 48 48" class="size-10 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 48 48" class="size-10 shrink-0" aria-hidden="true" data-farm-logo-mark>
         <rect width="48" height="48" rx="14" fill="{{ $light ? '#f7f6f1' : '#21462f' }}" />
         <path d="M14 15c-3-1-5-4-4.5-7 2 1.8 4.3 3 6.8 3.6M34 15c3-1 5-4 4.5-7-2 1.8-4.3 3-6.8 3.6" stroke="#e7a54a" stroke-width="2.6" fill="none" stroke-linecap="round" />
         <path d="M13 14.5h22l-2 13.5a9 9 0 0 1-18 0z" fill="{{ $light ? '#21462f' : '#f7f6f1' }}" />

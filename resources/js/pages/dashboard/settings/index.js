@@ -1,4 +1,5 @@
 import { api } from '../../../lib/api';
+import { refreshFarmLogo } from '../../../lib/farm-logo';
 import { downscaleImage } from '../../../lib/image';
 import { notify } from '../../../lib/notify';
 
@@ -266,6 +267,7 @@ export default function init(Alpine) {
             try {
                 const response = await api.upload('settings/logo', formData);
                 this.values.profil = { ...this.values.profil, logo_url: response.data.logo_url };
+                refreshFarmLogo(response.data.logo_url);
                 notify.success(response.message ?? 'Logo sudah diganti.');
             } catch (error) {
                 if (error.isValidation) {
@@ -296,6 +298,7 @@ export default function init(Alpine) {
             try {
                 const response = await api.delete('settings/logo');
                 this.values.profil = { ...this.values.profil, logo_url: null };
+                refreshFarmLogo(null);
                 notify.success(response.message ?? 'Logo sudah dihapus.');
             } finally {
                 this.uploadingLogo = false;
