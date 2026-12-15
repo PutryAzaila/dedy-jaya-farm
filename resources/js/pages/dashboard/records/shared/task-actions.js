@@ -114,12 +114,13 @@ export function registerTaskSheets(Alpine) {
             return this.task?.scheduled_for ? `${fmt.formatDateLong(this.task.scheduled_for)} (${fmt.relativeDays(this.task.scheduled_for)})` : '';
         },
 
-        nextIn(days) {
-            this.done.next_scheduled_for = this.done.next_scheduled_for === fmt.todayIso(days) ? '' : fmt.todayIso(days);
+        nextIn(offset) {
+            const date = fmt.quickDateIso(offset);
+            this.done.next_scheduled_for = this.done.next_scheduled_for === date ? '' : date;
         },
 
-        isNext(days) {
-            return this.done.next_scheduled_for === fmt.todayIso(days);
+        isNext(offset) {
+            return this.done.next_scheduled_for === fmt.quickDateIso(offset);
         },
 
         async submitComplete() {

@@ -16,8 +16,8 @@
                 <div class="flex flex-col gap-2 rounded-2xl bg-info-50 p-4 ring-1 ring-info-100">
                     <p class="font-semibold text-brand-900">Perlu diulang nanti?</p>
                     <div class="flex flex-wrap gap-2">
-                        <template x-for="preset in presets.slice(2)" :key="preset.days">
-                            <button type="button" @click="nextIn(preset.days)" :aria-pressed="isNext(preset.days).toString()"
+                        <template x-for="preset in presets.slice(2)" :key="preset.offset">
+                            <button type="button" @click="nextIn(preset.offset)" :aria-pressed="isNext(preset.offset).toString()"
                                 class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800"
                                 x-text="preset.label"></button>
                         </template>

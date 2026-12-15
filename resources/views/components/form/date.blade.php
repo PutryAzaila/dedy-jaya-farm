@@ -9,7 +9,10 @@
       value         string|DateTimeInterface|null  'YYYY-MM-DD' (default today unless `empty`)
       max, min      string|null  'today' or 'YYYY-MM-DD'
       quick         bool|array  quick pick buttons under the field: true = Hari ini + Kemarin (past) or Hari ini + Besok (future),
-                                or [offsetDays => 'Label'], e.g. [0 => 'Hari ini', 7 => '1 minggu lagi', 30 => '1 bulan lagi']
+                                or [offset => 'Label'] where offset is days or 'Nm' calendar months,
+                                e.g. [0 => 'Hari ini', 7 => '1 minggu lagi', '1m' => '1 bulan lagi']
+      quickFrom     string|null  Alpine expression for the date the quick picks count from when it is later than today
+                                (e.g. the deadline a booking extends); default today
       empty         bool  start empty instead of today (e.g. birth date, optional deadline)
       clearable     bool  show "Kosongkan" (defaults to `optional`)
       placeholder   string  shown when empty
@@ -27,6 +30,7 @@
     'max' => null,
     'min' => null,
     'quick' => true,
+    'quickFrom' => null,
     'empty' => false,
     'clearable' => null,
     'placeholder' => 'Pilih tanggal',
@@ -63,6 +67,7 @@
 @endphp
 <div {{ $controlScope->class(['min-w-0']) }}>
 <div data-form-control="date" x-data="uiDatePicker(@js($config))" x-modelable="value"
+    @if ($quickFrom) x-effect="quickFrom = ({{ $quickFrom }}) || null" @endif
     @if ($model) x-init="if ({{ $model }}) { value = {{ $model }} } else { {{ $model }} = value }; $watch('value', (v) => { {{ $model }} = v })" @endif
     @keydown.escape="onEscape($event)" @focusout="onFocusOut($event)"
     {{ $attributes->class(['relative min-w-0']) }}>
@@ -81,8 +86,8 @@
         @if ($quickPicks || $clearable)
             <div class="flex flex-wrap gap-2" role="group" aria-label="Pilihan cepat tanggal">
                 @foreach ($quickPicks as $offset => $quickLabel)
-                    <button type="button" @click="quick({{ (int) $offset }})" :disabled="disabled || isDisabled($fmt.todayIso({{ (int) $offset }}))"
-                        :aria-pressed="(value === $fmt.todayIso({{ (int) $offset }})).toString()"
+                    <button type="button" @click="quick(@js($offset))" :disabled="disabled || isDisabled(quickIso(@js($offset)))"
+                        :aria-pressed="(value === quickIso(@js($offset))).toString()"
                         class="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-inset ring-cream-300 transition hover:bg-brand-50 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800 disabled:hidden">
                         {{ $quickLabel }}
                     </button>
@@ -153,7 +158,7 @@
 
             <div class="flex flex-wrap items-center gap-2 border-t border-line pt-3">
                 @foreach ($quickPicks as $offset => $quickLabel)
-                    <button type="button" @click="set($fmt.todayIso({{ (int) $offset }}))" :disabled="isDisabled($fmt.todayIso({{ (int) $offset }}))"
+                    <button type="button" @click="set(quickIso(@js($offset)))" :disabled="isDisabled(quickIso(@js($offset)))"
                         class="min-h-11 rounded-full bg-cream-100 px-4 text-sm font-semibold text-brand-800 hover:bg-brand-50 disabled:hidden">{{ $quickLabel }}</button>
                 @endforeach
                 <span class="flex-1"></span>

@@ -172,7 +172,7 @@
 
                     <x-form.date name="weighed_at" label="Tanggal timbang" max="today" x-model="form.weighed_at" />
                     <x-form.date name="birth_date" label="Tanggal lahir" max="today" empty optional x-model="form.birth_date" />
-                    <x-form.date name="next_due" label="Jadwal berikutnya" min="today" :quick="[7 => '1 minggu lagi', 30 => '1 bulan lagi', 90 => '3 bulan lagi']" empty optional />
+                    <x-form.date name="next_due" label="Jadwal berikutnya" min="today" :quick="[7 => '1 minggu lagi', '1m' => '1 bulan lagi', '3m' => '3 bulan lagi']" empty optional />
 
                     <div class="md:col-span-2">
                         <x-form.number-stepper name="weight_kg" label="Berat sekarang" class="max-w-xl" unit="kg" step="0.5" size="lg" :compare="340" compare-label="dari timbang 3 Des" warn-percent="15" x-model="form.weight" />

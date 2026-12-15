@@ -66,8 +66,8 @@
     <div class="flex flex-col gap-2" x-show="hediting ? hediting.is_open : isScheduling" x-cloak>
         <label for="{{ $prefix }}-tanggal-jadwal" class="font-semibold text-brand-900">Tanggal jadwal</label>
         <div class="flex flex-wrap gap-2">
-            <template x-for="preset in schedulePresets" :key="preset.days">
-                <button type="button" @click="scheduleIn(preset.days)" :aria-pressed="isPresetActive(preset.days).toString()"
+            <template x-for="preset in schedulePresets" :key="preset.offset">
+                <button type="button" @click="scheduleIn(preset.offset)" :aria-pressed="isPresetActive(preset.offset).toString()"
                     class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800"
                     x-text="preset.label"></button>
             </template>
@@ -84,12 +84,12 @@
         <div class="flex flex-wrap gap-2">
             <button type="button" @click="hform.next_scheduled_for = ''; pickNext = false" :aria-pressed="(!hform.next_scheduled_for && !pickNext).toString()"
                 class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800">Tidak perlu</button>
-            <template x-for="preset in schedulePresets.slice(2)" :key="preset.days">
-                <button type="button" @click="scheduleIn(preset.days, 'next_scheduled_for'); pickNext = false" :aria-pressed="isPresetActive(preset.days, 'next_scheduled_for').toString()"
+            <template x-for="preset in schedulePresets.slice(2)" :key="preset.offset">
+                <button type="button" @click="scheduleIn(preset.offset, 'next_scheduled_for'); pickNext = false" :aria-pressed="isPresetActive(preset.offset, 'next_scheduled_for').toString()"
                     class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800"
                     x-text="preset.label"></button>
             </template>
-            <button type="button" @click="pickNext = true" :aria-pressed="(pickNext || (hform.next_scheduled_for && !schedulePresets.slice(2).some((preset) => isPresetActive(preset.days, 'next_scheduled_for')))).toString()"
+            <button type="button" @click="pickNext = true" :aria-pressed="(pickNext || (hform.next_scheduled_for && !schedulePresets.slice(2).some((preset) => isPresetActive(preset.offset, 'next_scheduled_for')))).toString()"
                 class="focus-ring min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-cream-300 aria-pressed:bg-brand-800 aria-pressed:text-white aria-pressed:ring-brand-800">Pilih tanggal…</button>
         </div>
         <p class="text-sm text-ink-muted" x-show="hform.next_scheduled_for">Jadwal berikutnya: <strong class="text-brand-900" x-text="$fmt.formatDateLong(hform.next_scheduled_for)"></strong></p>

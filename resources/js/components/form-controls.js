@@ -909,6 +909,8 @@ export function registerFormControls(Alpine) {
         value: value || (defaultToday ? fmt.todayIso() : null),
         disabled,
         clearable,
+        /** Base date for the quick picks (set by the `quick-from` prop), e.g. the deadline a booking extends. */
+        quickFrom: null,
         cursor: null,
         view: 'days',
         gridId: nextId('calendar'),
@@ -1071,8 +1073,13 @@ export function registerFormControls(Alpine) {
             }
         },
 
-        quick(offsetDays) {
-            this.set(fmt.todayIso(offsetDays), this.open);
+        /** Date of a quick pick: days or 'Nm' months from today, or from `quickFrom` when that is later. */
+        quickIso(offset) {
+            return fmt.quickDateIso(offset, this.quickFrom);
+        },
+
+        quick(offset) {
+            this.set(this.quickIso(offset), this.open);
         },
 
         clear() {

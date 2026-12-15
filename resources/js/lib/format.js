@@ -179,6 +179,30 @@ export function todayIso(offsetDays = 0) {
     return isoDate(date);
 }
 
+/**
+ * Quick-pick date ('YYYY-MM-DD'): today, or `from` when it is later than today (extending a deadline), moved by
+ * `offset`. offset: days (number or numeric string) or 'Nm' for N calendar months, clamped to the month's last day.
+ */
+export function quickDateIso(offset, from = null, now = new Date()) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const base = toDate(from);
+    const start = base && base > today ? new Date(base.getFullYear(), base.getMonth(), base.getDate()) : today;
+    const months = /^(-?\d+)m$/.exec(String(offset));
+
+    if (months) {
+        const day = start.getDate();
+        start.setDate(1);
+        start.setMonth(start.getMonth() + Number(months[1]));
+        start.setDate(Math.min(day, new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate()));
+
+        return isoDate(start);
+    }
+
+    start.setDate(start.getDate() + (Number(offset) || 0));
+
+    return isoDate(start);
+}
+
 export function isoDate(date) {
     const value = toDate(date);
 
@@ -348,6 +372,7 @@ export default {
     terbilangRupiah,
     toDate,
     todayIso,
+    quickDateIso,
     isoDate,
     formatDate,
     formatDateLong,

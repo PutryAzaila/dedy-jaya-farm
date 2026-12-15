@@ -22,13 +22,13 @@ export const TITLE_SUGGESTIONS = {
     illness: ['Pemeriksaan dokter hewan', 'Tidak mau makan', 'Diare', 'Demam'],
 };
 
-/** Quick "next time" offsets for schedules. */
+/** Quick "next time" offsets for schedules: days, or 'Nm' calendar months (fmt.quickDateIso). */
 export const SCHEDULE_PRESETS = [
-    { label: 'Besok', days: 1 },
-    { label: '1 minggu lagi', days: 7 },
-    { label: '1 bulan lagi', days: 30 },
-    { label: '3 bulan lagi', days: 90 },
-    { label: '6 bulan lagi', days: 180 },
+    { label: 'Besok', offset: 1 },
+    { label: '1 minggu lagi', offset: 7 },
+    { label: '1 bulan lagi', offset: '1m' },
+    { label: '3 bulan lagi', offset: '3m' },
+    { label: '6 bulan lagi', offset: '6m' },
 ];
 
 export function categoryIcon(value) {
@@ -112,13 +112,13 @@ export function healthFormPart({ mode = 'done' } = {}) {
             this.herrors.category = null;
         },
 
-        scheduleIn(days, field = 'scheduled_for') {
-            this.hform[field] = fmt.todayIso(days);
+        scheduleIn(offset, field = 'scheduled_for') {
+            this.hform[field] = fmt.quickDateIso(offset);
             this.herrors[field] = null;
         },
 
-        isPresetActive(days, field = 'scheduled_for') {
-            return this.hform[field] === fmt.todayIso(days);
+        isPresetActive(offset, field = 'scheduled_for') {
+            return this.hform[field] === fmt.quickDateIso(offset);
         },
 
         validateHealth() {
