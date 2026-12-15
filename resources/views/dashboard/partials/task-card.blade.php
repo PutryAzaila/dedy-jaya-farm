@@ -28,7 +28,7 @@
     </header>
     <ul class="flex flex-col divide-y divide-line px-4">
         <template x-for="item in ({{ $list }}).slice(0, 5)" :key="item.id ?? item.animal.id">
-            <li class="flex items-center gap-3 py-3">
+            <li class="relative flex items-center gap-3 py-3">
                 <a :href="item.animal.admin_url" class="focus-ring shrink-0 rounded-xl" tabindex="-1" aria-hidden="true">
                     <template x-if="item.animal.cover_url">
                         <img :src="item.animal.cover_url" alt="" class="size-12 rounded-xl object-cover" loading="lazy">
@@ -41,10 +41,10 @@
                     </template>
                 </a>
                 <div class="flex min-w-0 flex-1 flex-col">
-                    <a :href="item.animal.admin_url" class="truncate font-bold text-brand-900 hover:underline" x-text="`${item.animal.display_name}`"></a>
+                    <a :href="item.animal.admin_url" class="font-bold text-brand-900 after:absolute after:inset-0 hover:underline focus-ring" x-text="`${item.animal.display_name}`"></a>
                     @switch($kind)
                         @case('health')
-                            <span class="truncate text-sm text-ink" x-text="item.title"></span>
+                            <span class="line-clamp-2 text-sm text-ink" x-text="item.title"></span>
                             <span class="text-sm font-semibold"
                                 :class="item.days_late > 0 ? 'text-danger-700' : (item.days_until === 0 ? 'text-warn-700' : 'text-ink-muted')"
                                 x-text="item.days_late > 0 ? `Terlambat ${item.days_late} hari` : (item.days_until === 0 ? 'Hari ini' : `${$fmt.formatDate(item.scheduled_for)} · ${$fmt.relativeDays(item.scheduled_for)}`)"></span>
@@ -67,16 +67,16 @@
                 </div>
                 @switch($kind)
                     @case('health')
-                        <x-button size="sm" variant="secondary" x-bind:href="item.animal.admin_url + '#kesehatan'" href="#">Catat</x-button>
+                        <x-button size="sm" variant="secondary" class="relative z-10" x-bind:href="item.animal.admin_url + '#kesehatan'" href="#">Kerjakan</x-button>
                         @break
                     @case('booking')
-                        <x-button size="sm" variant="secondary" x-bind:href="item.animal.admin_url + '#booking'" href="#">Lihat</x-button>
+                        <x-button size="sm" variant="secondary" class="relative z-10" x-bind:href="item.animal.admin_url + '#booking'" href="#">Lihat</x-button>
                         @break
                     @case('request')
-                        <x-button size="sm" variant="secondary" href="{{ url('/dashboard/penjualan#permintaan') }}">Tanggapi</x-button>
+                        <x-button size="sm" variant="secondary" class="relative z-10" href="{{ url('/dashboard/penjualan#permintaan') }}">Tanggapi</x-button>
                         @break
                     @case('weight')
-                        <x-button size="sm" variant="secondary" x-bind:href="'{{ url('/dashboard/catat/timbang') }}?ternak=' + item.animal.id" href="#">Timbang</x-button>
+                        <x-button size="sm" variant="secondary" class="relative z-10" x-bind:href="'{{ url('/dashboard/catat/timbang') }}?ternak=' + item.animal.id" href="#">Timbang</x-button>
                         @break
                 @endswitch
             </li>

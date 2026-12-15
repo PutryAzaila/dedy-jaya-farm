@@ -1,5 +1,13 @@
-{{-- Sticky save bar for one settings form. @param group  SettingsGroup slug --}}
-<div class="sticky bottom-[calc(var(--tab-bar-height,4.5rem)+env(safe-area-inset-bottom)+0.5rem)] z-10 -mx-1 flex flex-col gap-2 rounded-2xl bg-cream-100/95 p-1 backdrop-blur sm:flex-row sm:items-center sm:justify-end lg:bottom-4">
-    <p class="text-sm font-semibold text-warn-700 sm:mr-auto" x-show="isDirty('{{ $group }}')" x-cloak>Ada perubahan yang belum disimpan.</p>
-    <x-button type="submit" icon="check" size="lg" loading-when="saving['{{ $group }}']" class="w-full sm:w-auto">Simpan</x-button>
+{{--
+    Save bar for one settings form. Appears only while the form has unsaved changes (the dashboard tab bar is hidden
+    on this page, so nothing covers it). @param group  SettingsGroup slug
+--}}
+<div x-show="isDirty('{{ $group }}')" x-cloak x-transition.opacity>
+    <x-sticky-actions align="between" class="!mt-2 items-stretch sm:items-center" role="region" aria-label="Simpan perubahan">
+        <p class="flex items-center gap-2 text-base font-semibold text-warn-700 sm:mr-auto" role="status">
+            <x-icon name="alert" class="size-5 shrink-0" /> Perubahan belum disimpan
+        </p>
+        <x-button type="button" variant="ghost" @click="resetForm('{{ $group }}')">Batalkan</x-button>
+        <x-button type="submit" icon="check" size="lg" loading-when="saving['{{ $group }}']">Simpan</x-button>
+    </x-sticky-actions>
 </div>

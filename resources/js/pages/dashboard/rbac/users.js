@@ -1,6 +1,6 @@
 import { api } from '../../../lib/api';
 import { notify } from '../../../lib/notify';
-import { failureMessage, flattenFieldErrors, initials, isEmail } from '../../auth/form-helpers';
+import { failureMessage, flattenFieldErrors, initials, isEmail, passwordStrength } from '../../auth/form-helpers';
 
 const blankUser = () => ({ name: '', email: '', phone: '', password: '', password_confirmation: '', role_ids: [] });
 
@@ -30,6 +30,7 @@ export default function init(Alpine) {
         saving: false,
 
         initials,
+        passwordStrength,
 
         applyFilters() {
             this.$dispatch('users-filter', { q: this.search.trim(), status: this.status });

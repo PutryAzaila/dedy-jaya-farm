@@ -13,16 +13,18 @@
     <div x-data="dashboardReports({ year: {{ now()->year }} })" class="flex flex-col gap-6 print:gap-4">
         <x-page-header title="Laporan" subtitle="Ringkasan penjualan, jumlah ternak, dan jadwal kesehatan dalam satu tahun.">
             <x-slot:actions>
-                <label class="sr-only" for="tahun-laporan">Pilih tahun</label>
-                <select id="tahun-laporan" x-model.number="year" @change="load()" data-print-hide
-                    class="min-h-12 rounded-control border-0 bg-white py-3 pr-10 pl-4 text-base font-semibold text-brand-900 shadow-sm ring-1 ring-inset ring-cream-300 focus:ring-2 focus:ring-brand-600 focus:outline-none print:hidden">
-                    <template x-for="option in years" :key="option">
-                        <option :value="option" x-text="`Tahun ${option}`" :selected="option === year"></option>
-                    </template>
-                </select>
+                <div class="flex items-center gap-1 rounded-control bg-white p-1 shadow-sm ring-1 ring-cream-300 print:hidden" role="group" aria-label="Pilih tahun" data-print-hide>
+                    <button type="button" class="focus-ring grid size-11 place-items-center rounded-xl text-brand-800 transition hover:bg-brand-50 disabled:opacity-40" aria-label="Tahun sebelumnya"
+                        :disabled="!canShiftYear(-1)" @click="shiftYear(-1)"><x-icon name="chevron-left" class="size-5" /></button>
+                    <span class="nums min-w-20 px-2 text-center text-lg font-extrabold text-brand-900" aria-live="polite" x-text="year"></span>
+                    <button type="button" class="focus-ring grid size-11 place-items-center rounded-xl text-brand-800 transition hover:bg-brand-50 disabled:opacity-40" aria-label="Tahun berikutnya"
+                        :disabled="!canShiftYear(1)" @click="shiftYear(1)"><x-icon name="chevron-right" class="size-5" /></button>
+                </div>
                 <x-button variant="secondary" icon="printer" @click="window.print()" x-bind:disabled="loading || !report" class="print:hidden">Cetak</x-button>
             </x-slot:actions>
         </x-page-header>
+
+        <p class="rounded-card bg-brand-50 px-4 py-3 text-lg font-semibold text-brand-900 ring-1 ring-brand-100" x-show="report && !loading" x-cloak x-text="summarySentence"></p>
 
         <p class="hidden text-sm text-ink-muted print:block" x-show="report" x-text="report ? `Dicetak ${$fmt.formatDateTime(report.generated_at)}` : ''"></p>
 

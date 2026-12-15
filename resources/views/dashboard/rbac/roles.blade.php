@@ -38,7 +38,7 @@
                             <p class="text-lg font-bold break-words text-brand-900" x-text="role.name"></p>
                             <div class="flex flex-wrap gap-1.5">
                                 <template x-if="role.is_owner"><x-badge size="sm" tone="accent" icon="star">Semua akses</x-badge></template>
-                                <template x-if="role.is_system && !role.is_owner"><x-badge size="sm" tone="brand">Bawaan</x-badge></template>
+                                <template x-if="role.is_system && !role.is_owner"><x-badge size="sm" tone="brand">Peran bawaan</x-badge></template>
                             </div>
                         </div>
                     </div>
@@ -86,6 +86,12 @@
 
                 <fieldset x-show="!editing?.is_owner" class="flex flex-col gap-4">
                     <legend class="mb-1 font-semibold text-brand-900">Hak akses</legend>
+                    <div x-show="!permissionsLoading" class="flex flex-col gap-1.5" role="status">
+                        <p class="text-sm font-semibold text-brand-900" x-text="form.permissions.length + ' dari ' + totalPermissions + ' hak akses dipilih'"></p>
+                        <div class="h-2 overflow-hidden rounded-full bg-cream-200" aria-hidden="true">
+                            <div class="h-full rounded-full bg-brand-700 transition-[width] duration-300" :style="'width:' + (Number(totalPermissions) ? Math.round(form.permissions.length / Number(totalPermissions) * 100) : 0) + '%'"></div>
+                        </div>
+                    </div>
                     <div x-show="permissionsLoading" aria-busy="true" class="flex flex-col gap-2"><x-skeleton variant="list-item" :count="3" /></div>
                     <template x-for="group in permissionGroups" :key="group.group">
                         <div class="flex flex-col gap-2">
@@ -96,12 +102,15 @@
                                     x-text="groupFullyChecked(group) ? 'Hapus centang' : 'Centang semua'"></button>
                             </div>
                             <template x-for="permission in group.permissions" :key="permission.slug">
-                                <label class="flex min-h-14 items-center gap-3 rounded-control bg-white p-3 ring-1 ring-cream-300 transition has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
+                                <label class="group relative flex min-h-12 min-w-0 items-center gap-3 rounded-control bg-white px-4 py-3 shadow-sm ring-1 ring-cream-300 transition select-none hover:ring-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-700 has-[:focus-visible]:shadow-[var(--shadow-focus)]"
                                     :class="permission.grantable ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'">
-                                    <input type="checkbox" class="size-6 rounded-md border-cream-300 text-brand-700 focus:ring-2 focus:ring-brand-600"
+                                    <input type="checkbox" class="peer sr-only"
                                         :checked="form.permissions.includes(permission.slug)" :disabled="!permission.grantable" @change="togglePermission(permission.slug)">
-                                    <span class="flex flex-col">
-                                        <span class="font-semibold text-brand-900" x-text="permission.name"></span>
+                                    <span class="grid size-6 shrink-0 place-items-center rounded-md bg-white ring-2 ring-inset ring-cream-400 transition group-hover:ring-brand-400 peer-checked:bg-brand-700 peer-checked:ring-brand-700 [&>svg]:scale-50 [&>svg]:opacity-0 peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100" aria-hidden="true">
+                                        <x-icon name="check" class="size-4 text-white transition" stroke-width="3" />
+                                    </span>
+                                    <span class="flex min-w-0 flex-1 flex-col">
+                                        <span class="font-semibold break-words text-brand-900" x-text="permission.name"></span>
                                         <span class="text-sm text-ink-muted" x-show="!permission.grantable">Anda sendiri tidak punya hak ini, jadi tidak bisa mengubahnya.</span>
                                     </span>
                                 </label>

@@ -38,13 +38,13 @@
         @if (count($quickActions))
             <section aria-labelledby="judul-aksi-cepat" class="flex flex-col gap-3">
                 <h2 id="judul-aksi-cepat" class="text-lg font-bold text-brand-900">Mau mengerjakan apa?</h2>
-                <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4" x-reveal.stagger>
+                <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
                     @foreach ($quickActions as $action)
                         <li>
                             <a href="{{ $action['url'] }}"
-                                class="hover-lift focus-ring flex h-full min-h-28 flex-col justify-between gap-3 rounded-card border border-brand-900/6 bg-white p-4 shadow-card">
-                                <span class="grid size-12 place-items-center rounded-xl {{ $action['tone'] }}"><x-icon :name="$action['icon']" class="size-6" /></span>
-                                <span class="flex flex-col">
+                                class="hover-lift focus-ring flex h-full min-h-[4.5rem] items-center gap-4 rounded-card border border-brand-900/6 bg-white p-4 shadow-card">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl {{ $action['tone'] }}"><x-icon :name="$action['icon']" class="size-6" /></span>
+                                <span class="flex min-w-0 flex-1 flex-col">
                                     <span class="font-bold leading-snug text-brand-900">{{ $action['label'] }}</span>
                                     <span class="text-sm text-ink-muted">{{ $action['hint'] }}</span>
                                 </span>
@@ -55,16 +55,10 @@
             </section>
         @endif
 
-        @unless ($canSeeDashboard)
-            <x-alert tone="info" title="Ringkasan belum dibuka untuk akun Anda">
-                Minta pemilik peternakan memberi izin “Lihat beranda dashboard” jika Anda perlu melihat tugas harian.
-            </x-alert>
-        @endunless
-
         @if ($canSeeDashboard)
             {{-- Onboarding checklist --}}
             <template x-if="today?.onboarding && !today.onboarding.completed">
-                <section aria-labelledby="judul-mulai" class="rounded-card bg-brand-800 p-5 text-white shadow-card sm:p-6"
+                <section x-data="{ expanded: false }" aria-labelledby="judul-mulai" class="rounded-card bg-brand-800 p-5 text-white shadow-card sm:p-6"
                     x-transition:enter="transition duration-500 motion-reduce:transition-none" x-transition:enter-start="opacity-0 translate-y-2">
                     <div class="flex flex-col gap-1">
                         <h2 id="judul-mulai" class="text-xl font-bold text-white">Ayo siapkan peternakan Anda</h2>
@@ -75,7 +69,11 @@
                         <div class="h-full rounded-full bg-accent-400 transition-[width] duration-700 motion-reduce:transition-none"
                             :style='`width: ${Math.round(today.onboarding.done_count / today.onboarding.total * 100)}%`'></div>
                     </div>
-                    <ol class="mt-5 flex flex-col gap-2">
+                    <button type="button" class="focus-ring mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white/10 px-4 font-semibold text-white hover:bg-white/20"
+                        x-show="today.onboarding.done_count >= today.onboarding.total - 1" x-cloak @click="expanded = !expanded" :aria-expanded="expanded.toString()">
+                        <span x-text="expanded ? 'Sembunyikan langkah' : 'Tinggal 1 langkah lagi. Lihat'"></span>
+                    </button>
+                    <ol class="mt-5 flex flex-col gap-2" x-show="expanded || today.onboarding.done_count < today.onboarding.total - 1">
                         <template x-for="step in today.onboarding.steps" :key="step.key">
                             <li class="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
                                 <span class="grid size-9 shrink-0 place-items-center rounded-full"
@@ -88,7 +86,7 @@
                                     <span class="text-sm text-brand-100" x-show="!step.done" x-text="step.description"></span>
                                 </span>
                                 <a x-show="!step.done" :href="step.url"
-                                    class="focus-ring inline-flex min-h-11 shrink-0 items-center rounded-xl bg-accent-400 px-3.5 text-sm font-bold text-brand-950 hover:bg-accent-300"
+                                    class="focus-ring inline-flex min-h-12 shrink-0 items-center rounded-xl bg-accent-400 px-4 font-bold text-brand-950 hover:bg-accent-300"
                                     x-text="step.action_label"></a>
                             </li>
                         </template>
@@ -123,6 +121,9 @@
                     <x-card tone="cream">
                         <x-empty-state title="Semua beres hari ini" illustration="barn" compact>
                             Tidak ada jadwal yang terlambat, semua ternak sudah ditimbang, dan tidak ada booking yang menunggu.
+                            <template x-if="today.health_tasks?.this_week?.length">
+                                <span class="mt-2 block font-semibold text-brand-900" x-text="`Jadwal berikutnya: ${today.health_tasks.this_week[0].title} (${today.health_tasks.this_week[0].animal.display_name}), ${$fmt.formatDate(today.health_tasks.this_week[0].scheduled_for)}`"></span>
+                            </template>
                         </x-empty-state>
                     </x-card>
                 </template>
@@ -196,7 +197,7 @@
                             <template x-for="row in stats.stock.by_species" :key="row.species.value">
                                 @include('dashboard.partials.stat', ['label' => null, 'labelExpr' => 'row.species.label', 'iconExpr' => true, 'tone' => 'bg-accent-100 text-accent-800', 'value' => 'row.total', 'hint' => '`${row.available} tersedia · ${row.booked} dipesan`', 'hrefExpr' => "'".url('/dashboard/ternak')."?species=' + row.species.value"])
                             </template>
-                            @include('dashboard.partials.stat', ['label' => 'Ditimbang bulan ini', 'icon' => 'scale', 'tone' => 'bg-info-100 text-info-700', 'value' => 'stats.activity.weights_this_month', 'hint' => '`${stats.activity.health_this_month} catatan kesehatan`'])
+                            @include('dashboard.partials.stat', ['label' => 'Ditimbang bulan ini', 'icon' => 'scale', 'tone' => 'bg-info-100 text-info-700', 'value' => 'stats.activity.weights_this_month', 'hint' => '`dari ${stats.stock.total_active} ternak aktif`'])
                         </div>
 
                         <template x-if="stats.finance">

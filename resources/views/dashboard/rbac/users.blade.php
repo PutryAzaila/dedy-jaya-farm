@@ -14,21 +14,11 @@
         </x-page-header>
 
         {{-- Search & filter --}}
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div class="relative flex-1">
-                <label for="cari-pengguna" class="sr-only">Cari pengguna</label>
-                <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" />
-                <input id="cari-pengguna" type="search" x-model="search" @input.debounce.350ms="applyFilters()" placeholder="Cari nama, email, atau nomor HP…"
-                    class="min-h-12 w-full rounded-control border-0 bg-white pr-4 pl-12 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
-            </div>
-            <div class="flex gap-2 overflow-x-auto scrollbar-none" role="group" aria-label="Saring status">
-                <template x-for="chip in statusChips" :key="chip.value">
-                    <button type="button" @click="setStatus(chip.value)" :aria-pressed="(status === chip.value).toString()"
-                        class="focus-ring min-h-11 shrink-0 rounded-full px-4 font-semibold ring-1 transition"
-                        :class="status === chip.value ? 'bg-brand-800 text-white ring-brand-800' : 'bg-white text-ink-muted ring-cream-300 hover:ring-brand-300'"
-                        x-text="chip.label"></button>
-                </template>
-            </div>
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <x-form.search id="cari-pengguna" label="Cari pengguna" class="flex-1" placeholder="Cari nama, email, atau HP" x-model="search"
+                @search="applyFilters()" />
+            <x-form.segmented name="status_filter" label="Saring status" hide-label size="md" class="lg:w-80" x-model="status" @change="status = $event.target.value; applyFilters()"
+                :options="['active' => 'Aktif', 'inactive' => 'Nonaktif', '' => 'Semua']" value="active" />
         </div>
 
         {{-- List --}}
@@ -89,7 +79,7 @@
                         <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3" x-show="user.abilities.update">
                             <x-button size="sm" variant="secondary" icon="edit" @click="openEdit(user)">Ubah</x-button>
                             <template x-if="user.abilities.reset_password">
-                                <x-button size="sm" variant="ghost" icon="lock" @click="openPassword(user)">Ganti kata sandi</x-button>
+                                <x-button size="sm" variant="ghost" icon="lock" @click="openPassword(user)">Buat kata sandi baru</x-button>
                             </template>
                             <template x-if="user.abilities.deactivate && user.is_active">
                                 <x-button size="sm" variant="ghost" icon="x" class="text-danger-700 hover:bg-danger-50" @click="deactivate(user)">Nonaktifkan</x-button>
@@ -134,21 +124,24 @@
                     <div class="flex flex-col gap-5">
                         <x-form.password name="user_password" id="user_password" label="Kata sandi awal" required autocomplete="new-password"
                             hint="Minimal 8 karakter. Beri tahu kata sandi ini ke orangnya." x-model="userForm.password" alpine-error="userErrors.password" />
+                        @include('auth._password-strength', ['field' => 'userForm.password'])
                         <x-form.password name="user_password_confirmation" id="user_password_confirmation" label="Ulangi kata sandi" required autocomplete="new-password"
                             x-model="userForm.password_confirmation" alpine-error="userErrors.password_confirmation" />
                     </div>
                 </template>
 
                 <fieldset class="flex flex-col gap-2">
-                    <legend class="mb-2 font-semibold text-brand-900">Peran <span class="text-sm font-medium text-danger-600">wajib</span></legend>
+                    <legend class="mb-2 font-semibold text-brand-900">Peran</legend>
+                    <p class="-mt-1 mb-1 text-sm text-ink-muted">Pilih minimal satu. Contoh: Pekerja bisa mencatat timbang dan kesehatan.</p>
                     <div x-show="rolesLoading" class="flex flex-col gap-2" aria-busy="true"><x-skeleton variant="list-item" :count="2" /></div>
                     <template x-for="role in roleOptions" :key="role.id">
-                        <label class="flex min-h-14 cursor-pointer items-start gap-3 rounded-control bg-white p-3 ring-1 ring-cream-300 transition has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
-                            :class="!role.assignable && 'cursor-not-allowed opacity-60'">
-                            <input type="checkbox" class="mt-0.5 size-6 rounded-md border-cream-300 text-brand-700 focus:ring-2 focus:ring-brand-600"
-                                :value="role.id" :checked="userForm.role_ids.includes(role.id)" :disabled="!role.assignable" @change="toggleRole(role.id)">
-                            <span class="flex flex-col">
-                                <span class="font-semibold text-brand-900" x-text="role.name"></span>
+                        <label class="group relative flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-control bg-white px-4 py-3 shadow-sm ring-1 ring-cream-300 transition select-none hover:ring-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-700 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:focus-visible]:shadow-[var(--shadow-focus)]">
+                            <input type="checkbox" class="peer sr-only" :value="role.id" :checked="userForm.role_ids.includes(role.id)" :disabled="!role.assignable" @change="toggleRole(role.id)">
+                            <span class="grid size-6 shrink-0 place-items-center rounded-md bg-white ring-2 ring-inset ring-cream-400 transition group-hover:ring-brand-400 peer-checked:bg-brand-700 peer-checked:ring-brand-700 [&>svg]:scale-50 [&>svg]:opacity-0 peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100" aria-hidden="true">
+                                <x-icon name="check" class="size-4 text-white transition" stroke-width="3" />
+                            </span>
+                            <span class="flex min-w-0 flex-1 flex-col">
+                                <span class="font-semibold break-words text-brand-900" x-text="role.name"></span>
                                 <span class="text-sm text-ink-muted" x-text="role.assignable ? (role.description || '') : (role.is_owner ? 'Hanya pemilik yang bisa memberi peran ini.' : 'Peran ini punya hak akses yang tidak Anda miliki, jadi tidak bisa Anda ubah.')"></span>
                             </span>
                         </label>
@@ -170,7 +163,7 @@
         <x-modal name="sandi-pengguna">
             <form id="form-sandi-pengguna" @submit.prevent="savePassword()" novalidate class="flex flex-col gap-5 pb-2">
                 <div class="flex flex-col gap-1">
-                    <h2 class="text-xl font-bold text-brand-900" x-text="'Ganti kata sandi ' + (passwordTarget?.name ?? '')"></h2>
+                    <h2 class="text-xl font-bold text-brand-900" x-text="'Kata sandi baru untuk ' + (passwordTarget?.name ?? '')"></h2>
                     <p class="text-ink-muted">Setelah disimpan, beri tahu kata sandi baru ini kepadanya. Ia akan otomatis keluar dari HP lain.</p>
                 </div>
                 <x-form.password name="reset_password" id="reset_password" label="Kata sandi baru" required autocomplete="new-password"

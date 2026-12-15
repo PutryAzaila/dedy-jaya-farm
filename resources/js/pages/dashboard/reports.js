@@ -50,6 +50,31 @@ export default function init(Alpine) {
             this.loading = false;
         },
 
+        canShiftYear(direction) {
+            const target = this.year + direction;
+
+            return !this.loading && target >= Math.min(...this.years) && target <= Math.max(...this.years);
+        },
+
+        shiftYear(direction) {
+            if (this.canShiftYear(direction)) {
+                this.year += direction;
+                this.load();
+            }
+        },
+
+        get summarySentence() {
+            const totals = this.report?.totals;
+
+            if (!totals) {
+                return '';
+            }
+
+            return totals.count
+                ? `${this.report.year}: ${totals.count} ternak terjual, uang masuk ${rupiah(totals.total)}.`
+                : `${this.report.year}: belum ada ternak yang terjual.`;
+        },
+
         sum(field) {
             return (this.report?.sales_by_month ?? []).reduce((total, month) => total + month[field], 0);
         },

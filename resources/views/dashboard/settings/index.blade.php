@@ -18,6 +18,7 @@
     'title' => 'Pengaturan',
     'page' => 'dashboard/settings',
     'back' => url('/dashboard'),
+    'hideTabBar' => true,
     'breadcrumbs' => [['label' => 'Beranda', 'url' => url('/dashboard')], ['label' => 'Pengaturan']],
 ])
 

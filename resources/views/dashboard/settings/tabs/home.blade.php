@@ -64,30 +64,11 @@
                 </template>
             </ol>
 
-            <div class="flex flex-col gap-2" x-show="featured.length < {{ \App\Http\Requests\Api\V1\Settings\UpdateSettingsRequest::MAX_FEATURED }}">
-                <x-form.input name="featured_search" id="set-featured-search" type="search" icon="search" label="Tambah ternak unggulan"
-                    placeholder="Ketik nama atau nomor ternak…" autocomplete="off"
-                    x-model="candidateQuery" @input.debounce.350ms="searchCandidates()" @focus="candidates.length || searchCandidates()" />
-                <div x-show="searchingCandidates" class="flex flex-col gap-2" aria-busy="true"><x-skeleton variant="list-item" :count="2" /></div>
-                <ul class="flex flex-col gap-2" x-show="!searchingCandidates">
-                    <template x-for="animal in availableCandidates" :key="animal.id">
-                        <li>
-                            <button type="button" @click="addFeatured(animal)"
-                                class="focus-ring flex min-h-14 w-full items-center gap-3 rounded-2xl bg-white p-2 text-left ring-1 ring-line hover:ring-brand-300">
-                                <template x-if="animal.cover_url"><img :src="animal.cover_url" alt="" class="size-11 rounded-xl object-cover" loading="lazy"></template>
-                                <template x-if="!animal.cover_url"><span class="grid size-11 place-items-center rounded-xl bg-cream-200 text-brand-700"><x-icon name="image" class="size-5" /></span></template>
-                                <span class="flex min-w-0 flex-1 flex-col">
-                                    <span class="truncate font-bold text-brand-900" x-text="animal.display_name"></span>
-                                    <span class="text-sm text-ink-muted" x-text="`${animal.species.label} · ${animal.tag_number}`"></span>
-                                </span>
-                                <span class="inline-flex items-center gap-1 rounded-xl bg-brand-50 px-3 py-2 text-sm font-bold text-brand-800"><x-icon name="plus" class="size-4" /> Pilih</span>
-                            </button>
-                        </li>
-                    </template>
-                    <li x-show="candidatesLoaded && !availableCandidates.length" class="rounded-2xl bg-cream-50 p-4 text-ink-muted">
-                        Tidak ada ternak tersedia yang cocok. Hanya ternak berstatus “Tersedia” dan tampil di website yang bisa dipilih.
-                    </li>
-                </ul>
+            <div x-show="featured.length < {{ \App\Http\Requests\Api\V1\Settings\UpdateSettingsRequest::MAX_FEATURED }}">
+                <x-form.combobox name="" id="set-featured-search" label="Tambah ternak unggulan" url="settings/featured-animals" label-key="display_name"
+                    description-key="tag_number" :min-length="0" placeholder="Ketik nama atau nomor ternak"
+                    hint="Hanya ternak berstatus “Tersedia” dan tampil di website yang bisa dipilih."
+                    x-model="featuredPick" @change="addFeaturedFromPick($event.detail.option)" />
             </div>
         </div>
     </x-card>

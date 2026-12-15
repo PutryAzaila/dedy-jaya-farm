@@ -45,13 +45,11 @@ export default function init(Alpine) {
 
         featured: [],
         featuredError: '',
-        candidates: [],
-        candidateQuery: '',
-        candidatesLoaded: false,
-        searchingCandidates: false,
-        candidateRequest: null,
+        featuredPick: '',
 
-        logoPreview: null,
+        publicUrlRetype: '',
+        publicUrlRetypeError: '',
+
         uploadingLogo: false,
 
         init() {
@@ -83,6 +81,11 @@ export default function init(Alpine) {
         resetForm(group) {
             this.forms[group] = pick(this.values[group], GROUP_KEYS[group]);
             this.snapshots[group] = JSON.stringify(this.forms[group]);
+
+            if (group === 'alamat-web-qr') {
+                this.publicUrlRetype = '';
+                this.publicUrlRetypeError = '';
+            }
             this.errors[group] = {};
 
             if (group === 'beranda') {
@@ -140,9 +143,23 @@ export default function init(Alpine) {
             return `${base}/q/${code}`;
         },
 
+        get publicUrlChanged() {
+            const current = this.values['alamat-web-qr']?.public_url;
+
+            return Boolean(current) && normaliseBaseUrl(current) !== normaliseBaseUrl(this.forms['alamat-web-qr'].public_url);
+        },
+
         async savePublicUrl() {
             const current = this.values['alamat-web-qr']?.public_url;
             const next = this.forms['alamat-web-qr'].public_url;
+            this.publicUrlRetypeError = '';
+
+            if (this.publicUrlChanged && normaliseBaseUrl(this.publicUrlRetype) !== normaliseBaseUrl(next)) {
+                this.publicUrlRetypeError = 'Tulisan belum sama dengan alamat baru di atas.';
+                this.$nextTick(() => document.getElementById('set-public-url-again')?.focus());
+
+                return;
+            }
 
             if (!current || normaliseBaseUrl(current) === normaliseBaseUrl(next)) {
                 return this.save('alamat-web-qr');
@@ -168,12 +185,6 @@ export default function init(Alpine) {
         },
 
         /* ---------- Featured animals ---------- */
-
-        get availableCandidates() {
-            const chosen = new Set(this.featured.map((animal) => animal.id));
-
-            return this.candidates.filter((animal) => !chosen.has(animal.id));
-        },
 
         syncFeaturedIds() {
             this.forms.beranda.home_featured_animal_ids = this.featured.map((animal) => animal.id);
@@ -208,38 +219,30 @@ export default function init(Alpine) {
             this.syncFeaturedIds();
         },
 
-        async searchCandidates() {
-            this.candidateRequest?.abort();
-            this.candidateRequest = new AbortController();
-            this.searchingCandidates = true;
-
-            try {
-                const response = await api.get(
-                    'settings/featured-animals',
-                    { q: this.candidateQuery.trim() || null },
-                    { silent: true, signal: this.candidateRequest.signal },
-                );
-                this.candidates = response.data;
-                this.candidatesLoaded = true;
-                this.searchingCandidates = false;
-            } catch (error) {
-                if (!error.isAbort) {
-                    this.searchingCandidates = false;
-                    notify.error('Daftar ternak gagal dimuat. Coba ketik lagi.');
-                }
+        addFeaturedFromPick(animal) {
+            if (animal && !this.featured.some((item) => item.id === animal.id)) {
+                this.addFeatured(animal);
             }
+
+            this.$nextTick(() => {
+                this.featuredPick = '';
+            });
         },
 
         /* ---------- Logo ---------- */
 
-        async uploadLogo(event) {
-            const original = event.target.files?.[0];
-            event.target.value = '';
-            this.errors.logo = null;
-
-            if (!original) {
-                return;
+        onLogoChange({ files = [], removedExisting = false }) {
+            if (files.length) {
+                return this.uploadLogo(files[0]);
             }
+
+            if (removedExisting) {
+                return this.removeLogo();
+            }
+        },
+
+        async uploadLogo(original) {
+            this.errors.logo = null;
 
             if (!/^image\/(png|jpe?g|webp)$/.test(original.type)) {
                 this.errors.logo = 'Logo harus berupa gambar JPG, PNG, atau WebP.';
@@ -257,7 +260,6 @@ export default function init(Alpine) {
                 return;
             }
 
-            this.logoPreview = URL.createObjectURL(file);
             const formData = new FormData();
             formData.append('logo', file, original.name);
 
@@ -270,24 +272,11 @@ export default function init(Alpine) {
                     this.errors.logo = error.fieldErrors.logo ?? 'Logo gagal diunggah.';
                 }
             } finally {
-                URL.revokeObjectURL(this.logoPreview);
-                this.logoPreview = null;
                 this.uploadingLogo = false;
             }
         },
 
         async removeLogo() {
-            const confirmed = await this.$store.confirm.ask({
-                title: 'Hapus logo?',
-                message: 'Website akan kembali memakai logo bawaan. Anda bisa memasang logo lagi kapan saja.',
-                confirmText: 'Ya, hapus logo',
-                tone: 'danger',
-            });
-
-            if (!confirmed) {
-                return;
-            }
-
             this.uploadingLogo = true;
 
             try {
