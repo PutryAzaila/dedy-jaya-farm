@@ -144,7 +144,7 @@
 
     <div class="lg:pl-72">
         {{-- Mobile app bar --}}
-        <header class="safe-top sticky top-0 z-30 border-b border-brand-900/8 bg-cream-100/95 backdrop-blur-md lg:hidden [view-transition-name:app-header]" data-print-hide>
+        <header class="safe-top sticky top-0 z-30 border-b border-brand-900/8 bg-cream-100 lg:hidden [view-transition-name:app-header]" data-print-hide>
             <div class="flex h-[3.75rem] items-center gap-1 px-2">
                 @if (! empty($back))
                     <a href="{{ $back }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50">
@@ -162,7 +162,7 @@
         </header>
 
         {{-- Desktop top bar --}}
-        <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100/95 px-8 backdrop-blur-md lg:flex [view-transition-name:app-topbar]" data-print-hide>
+        <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100 px-8 lg:flex [view-transition-name:app-topbar]" data-print-hide>
             <div class="min-w-0 flex-1">
                 @if (! empty($breadcrumbs))
                     <x-layout.breadcrumbs :items="$breadcrumbs" />
@@ -205,7 +205,7 @@
 
     {{-- Mobile bottom tab bar --}}
     @unless ($hideTabBar)
-        <nav data-bottom-bar aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-tabbar]" data-print-hide>
+        <nav data-bottom-bar aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white lg:hidden [view-transition-name:app-tabbar]" data-print-hide>
             <ul @class(['mx-auto grid h-[4.5rem] max-w-lg items-stretch', $tabColumns])>
                 @foreach ($tabItems as $item)
                     <li>

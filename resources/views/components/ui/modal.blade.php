@@ -40,7 +40,7 @@
     <template x-teleport="body">
         <div x-show="open" x-cloak class="fixed inset-0 z-[60] flex {{ $sheet ? 'items-end' : 'items-center p-4' }} justify-center sm:items-center sm:p-6"
             role="dialog" aria-modal="true" @if ($title) aria-labelledby="{{ $titleId }}" @endif>
-            <div x-show="open" x-transition.opacity.duration.200ms class="absolute inset-0 bg-brand-950/55 backdrop-blur-[2px]"
+            <div x-show="open" x-transition.opacity.duration.200ms class="absolute inset-0 bg-brand-950/60"
                 @if ($dismissible) @click="close()" @endif aria-hidden="true"></div>
 
             <div x-show="open"

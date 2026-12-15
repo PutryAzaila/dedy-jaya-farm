@@ -14,9 +14,9 @@
 @props(['align' => 'end'])
 
 <div {{ $attributes->class([
-    'sticky z-30 -mx-4 mt-6 flex flex-col-reverse gap-3 border-t border-line bg-cream-50/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md',
+    'sticky z-30 -mx-4 mt-6 flex flex-col-reverse gap-3 border-t border-line bg-cream-50 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]',
     'bottom-[var(--tabbar-h,0px)] sm:mx-0 sm:flex-row sm:rounded-control sm:border sm:px-4 sm:pb-3 sm:shadow-card',
-    'lg:static lg:border-0 lg:bg-transparent lg:px-0 lg:shadow-none lg:backdrop-blur-none',
+    'lg:static lg:border-0 lg:bg-transparent lg:px-0 lg:shadow-none',
     'sm:justify-end' => $align === 'end',
     'sm:justify-between' => $align === 'between',
     'sm:[&>*]:flex-1' => $align === 'stretch',

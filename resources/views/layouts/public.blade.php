@@ -42,7 +42,7 @@
 <body x-data data-page="{{ $page ?? '' }}" class="flex min-h-dvh flex-col bg-cream-100">
     <a href="#konten" class="sr-only z-[90] rounded-xl bg-brand-800 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Langsung ke isi</a>
 
-    <header x-data="{ menuOpen: false }" class="safe-top sticky top-0 z-40 border-b border-brand-900/8 bg-cream-100/90 backdrop-blur-md [view-transition-name:site-header]" data-print-hide>
+    <header x-data="{ menuOpen: false }" class="safe-top sticky top-0 z-40 border-b border-brand-900/8 bg-cream-100 [view-transition-name:site-header]" data-print-hide>
         <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-3 lg:h-20">
             <x-layout.logo :name="$farmName" href="{{ url('/') }}" />
 
@@ -76,7 +76,7 @@
         {{-- Mobile slide-over --}}
         <template x-teleport="body">
             <div x-show="menuOpen" x-cloak class="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" id="menu-seluler">
-                <div x-show="menuOpen" x-transition.opacity class="absolute inset-0 bg-brand-950/50" @click="menuOpen = false"></div>
+                <div x-show="menuOpen" x-transition.opacity class="absolute inset-0 bg-brand-950/60" @click="menuOpen = false"></div>
                 <div x-show="menuOpen" x-trap.noscroll.inert="menuOpen" @keydown.escape.prevent.stop="menuOpen = false"
                     x-transition:enter="transition ease-out duration-300 motion-reduce:transition-none" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
                     x-transition:leave="transition ease-in duration-200 motion-reduce:transition-none" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"

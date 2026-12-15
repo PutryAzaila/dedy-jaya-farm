@@ -271,7 +271,7 @@
                 @endunless
 
                 {{-- Sticky actions --}}
-                <div data-bottom-bar class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream-50/95 px-4 py-3 backdrop-blur lg:left-72">
+                <div data-bottom-bar class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream-50 px-4 py-3 lg:left-72">
                     <div class="mx-auto flex max-w-2xl items-center gap-2 sm:gap-3">
                         <template x-if="isCreate && step > 0">
                             <x-ui.button variant="secondary" size="lg" icon="arrow-left" class="shrink-0 max-[400px]:px-4" @click="back()" x-bind:disabled="saving"><span class="max-[359px]:sr-only">Kembali</span></x-ui.button>

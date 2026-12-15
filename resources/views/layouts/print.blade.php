@@ -24,7 +24,7 @@
     </style>
 </head>
 <body x-data data-page="{{ $page ?? '' }}" class="bg-cream-200 print:bg-white">
-    <div class="sticky top-0 z-10 border-b border-line bg-white/95 backdrop-blur print:hidden" data-print-hide>
+    <div class="sticky top-0 z-10 border-b border-line bg-white print:hidden" data-print-hide>
         <div class="mx-auto flex max-w-[210mm] flex-wrap items-center gap-3 px-4 py-3">
             @if (! empty($back))
                 <x-ui.button variant="ghost" icon="arrow-left" :href="$back">Kembali</x-ui.button>
