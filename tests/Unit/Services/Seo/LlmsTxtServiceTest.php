@@ -64,8 +64,27 @@ class LlmsTxtServiceTest extends TestCase
         $this->assertStringContainsString('Sudah dipesan', $text);
         $this->assertStringContainsString('nomor T-Jumbo', $text);
         $this->assertStringContainsString('## Halaman', $text);
-        $this->assertStringContainsString('['.'Katalog sapi & kambing'.']('.url('/katalog').')', $text);
+        foreach (['/' => 'Beranda', '/sapi' => 'Sapi', '/kambing' => 'Kambing', '/kontak' => 'Kontak & lokasi', '/terjual' => 'Sudah terjual'] as $path => $label) {
+            $this->assertStringContainsString('- ['.$label.']('.url($path).'): ', $text);
+        }
+
+        $this->assertStringNotContainsString(url('/katalog'), $text);
+        $this->assertStringNotContainsString(url('/cari'), $text);
         $this->assertStringContainsString('('.url('/llms-full.txt').')', $text);
+    }
+
+    public function test_full_version_describes_every_public_page_in_its_own_section(): void
+    {
+        $text = $this->service([])->full();
+
+        $this->assertStringContainsString('## Halaman', $text);
+
+        foreach (['/', '/sapi', '/kambing', '/kontak', '/terjual'] as $path) {
+            $this->assertStringContainsString('('.url($path).')', $text);
+        }
+
+        $this->assertStringContainsString('### [Kontak & lokasi]('.url('/kontak').')', $text);
+        $this->assertStringContainsString('Siap qurban', $text);
     }
 
     public function test_header_describes_the_farm_with_location_and_opening_hours(): void

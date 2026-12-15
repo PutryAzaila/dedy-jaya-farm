@@ -58,7 +58,7 @@ class LlmsTxtService
                 }
             }
 
-            return $text.$this->pagesSection();
+            return $text.$this->pagesSection(detailed: true);
         });
     }
 
@@ -145,21 +145,21 @@ class LlmsTxtService
         return $text;
     }
 
-    private function pagesSection(): string
+    /**
+     * Index of every public page; the full version gives each page its own described section.
+     */
+    private function pagesSection(bool $detailed = false): string
     {
-        $pages = [
-            ['Beranda', '/', 'profil peternakan, cara membeli, dan kontak'],
-            ['Katalog sapi & kambing', '/katalog', 'semua ternak yang bisa dibeli'],
-            ['Sapi', '/sapi', 'katalog sapi dengan filter ras, berat, harga, dan qurban'],
-            ['Kambing', '/kambing', 'katalog kambing dengan filter ras, berat, harga, dan qurban'],
-            ['Sudah terjual', '/terjual', 'galeri ternak yang sudah dibeli'],
-            ['Cari ternak', '/cari', 'pencarian bebas, misalnya "sapi limosin 25 juta"'],
-        ];
-
         $text = "\n## Halaman\n\n";
 
-        foreach ($pages as [$label, $path, $about]) {
-            $text .= '- ['.$label.']('.url($path).'): '.$about."\n";
+        foreach (PublicPages::all() as $page) {
+            $text .= $detailed
+                ? '### ['.$page['label'].']('.url($page['path']).")\n\n".$page['details']."\n\n"
+                : '- ['.$page['label'].']('.url($page['path']).'): '.$page['summary']."\n";
+        }
+
+        if ($detailed) {
+            return rtrim($text)."\n";
         }
 
         return $text."\n## Optional\n\n- [Versi lengkap dengan riwayat timbang & kesehatan](".url('/llms-full.txt')."): data per ternak\n";

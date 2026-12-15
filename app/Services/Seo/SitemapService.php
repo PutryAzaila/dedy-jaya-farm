@@ -38,7 +38,7 @@ class SitemapService
             $lastmod = $this->catalog->latestChange()?->toAtomString();
             $xml = $this->urlsetOpen(false);
 
-            foreach (['/', '/katalog', '/sapi', '/kambing', '/terjual'] as $path) {
+            foreach (array_column(PublicPages::all(), 'path') as $path) {
                 $xml .= '  <url><loc>'.$this->escape(url($path)).'</loc>'.($lastmod ? '<lastmod>'.$lastmod.'</lastmod>' : '')."</url>\n";
             }
 

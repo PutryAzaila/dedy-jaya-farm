@@ -27,9 +27,12 @@ class SitemapTest extends TestCase
     {
         $content = $this->get('/sitemaps/pages.xml')->assertOk()->getContent();
 
-        foreach (['/', '/katalog', '/sapi', '/kambing', '/terjual'] as $path) {
+        foreach (['/', '/sapi', '/kambing', '/kontak', '/terjual'] as $path) {
             $this->assertStringContainsString('<loc>'.url($path).'</loc>', $content);
         }
+
+        $this->assertStringNotContainsString(url('/katalog'), $content);
+        $this->assertStringNotContainsString(url('/cari'), $content);
 
         $this->assertStringNotContainsString('<priority>', $content);
         $this->assertStringNotContainsString('dashboard', $content);
