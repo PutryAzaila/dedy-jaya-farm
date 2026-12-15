@@ -48,4 +48,13 @@ class LayoutsTest extends TestCase
 
         $this->assertStringContainsString('Peternakan Uji Coba', $html);
     }
+
+    public function test_public_layout_footer_offers_the_text_size_toggle(): void
+    {
+        $html = Blade::render("@extends('layouts.public', ['title' => 'Beranda'])\n@section('content')<p>Isi</p>@endsection");
+        $footer = substr($html, (int) strpos($html, '<footer id="kontak"'));
+
+        $this->assertStringContainsString('Ukuran tulisan', $footer);
+        $this->assertStringContainsString('Perbesar tulisan', $footer);
+    }
 }
