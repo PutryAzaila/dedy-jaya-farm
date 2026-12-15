@@ -47,13 +47,14 @@
         {{-- Stepper progress (create only) --}}
         <template x-if="isCreate">
             <nav aria-label="Langkah pengisian" class="flex flex-col gap-3">
-                <ol class="flex items-center gap-1.5">
+                <ol class="-my-3 flex items-center gap-1.5">
                     <template x-for="(item, index) in visibleSteps" :key="item.key">
                         <li class="flex flex-1 flex-col gap-1.5">
                             <button type="button" @click="goTo(index)" :disabled="index > step"
-                                class="h-2 w-full rounded-full transition-colors motion-reduce:transition-none"
-                                :class="index <= step ? 'bg-brand-700' : 'bg-cream-300'"
+                                class="focus-ring group flex min-h-11 w-full items-center rounded-lg enabled:cursor-pointer"
                                 :aria-current="index === step ? 'step' : null">
+                                <span class="block h-2 w-full rounded-full transition-colors motion-reduce:transition-none"
+                                    :class="index <= step ? 'bg-brand-700 group-enabled:group-hover:bg-brand-600' : 'bg-cream-300'" aria-hidden="true"></span>
                                 <span class="sr-only" x-text="`Langkah ${index + 1}: ${item.title}`"></span>
                             </button>
                         </li>
@@ -231,7 +232,7 @@
                 <section x-show="isVisible('price')" x-transition:enter.opacity.duration.200ms class="flex flex-col gap-5 rounded-card bg-white p-5 shadow-card sm:p-6">
                     <h2 class="text-xl font-bold text-brand-900">Harga &amp; berat</h2>
 
-                    <div class="grid gap-5 sm:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <x-form.rupiah name="price_min" label="Harga terendah" optional model="form.price_min" alpine-error="errors.price_min" />
                         <x-form.rupiah name="price_max" label="Harga tertinggi" optional model="form.price_max" alpine-error="errors.price_max" />
                     </div>

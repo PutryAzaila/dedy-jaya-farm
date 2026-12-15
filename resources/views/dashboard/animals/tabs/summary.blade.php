@@ -14,17 +14,17 @@
 
 <div x-data="animalSummaryTab" class="flex flex-col gap-6">
     {{-- Skeleton --}}
-    <div x-show="!animal" aria-busy="true" class="grid gap-4 lg:grid-cols-3">
+    <div x-show="!animal && !$store.animal.error" aria-busy="true" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div class="lg:col-span-2"><x-skeleton variant="text-block" :lines="8" /></div>
         <x-skeleton variant="card" :label="false" />
     </div>
 
     <template x-if="animal">
-        <div class="grid gap-6 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {{-- Facts --}}
             <section class="flex flex-col gap-4 rounded-card bg-white p-5 shadow-card lg:col-span-2" aria-labelledby="judul-data-ternak" x-reveal>
                 <h2 id="judul-data-ternak" class="text-lg font-bold text-brand-900">Data ternak</h2>
-                <dl class="grid gap-x-6 sm:grid-cols-2">
+                <dl class="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
                     <template x-for="fact in facts" :key="fact.label">
                         <div class="flex flex-col gap-0.5 border-b border-line py-3">
                             <dt class="text-sm font-semibold text-ink-muted" x-text="fact.label"></dt>
@@ -84,7 +84,7 @@
                         <x-icon name="warning" class="size-6 text-danger-700" />
                         <h2 id="judul-zona-bahaya" class="text-lg font-bold text-danger-700">Zona bahaya</h2>
                     </div>
-                    <div class="grid gap-4 md:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         @if ($canUpdate)
                             <div class="flex flex-col gap-3 rounded-control bg-white p-4 ring-1 ring-danger-100">
                                 <template x-if="animal.status.value !== 'archived'">
