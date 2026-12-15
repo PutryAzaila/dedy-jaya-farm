@@ -54,7 +54,7 @@ class SalesAuthorizationTest extends TestCase
     }
 
     #[DataProvider('staffEndpoints')]
-    public function test_guest_gets_401(string $method, string $uri): void
+    public function test_guest_gets_401(string $method, string $uri, array $allowed): void
     {
         $this->json($method, $this->resolve($uri))->assertUnauthorized();
 
@@ -62,7 +62,7 @@ class SalesAuthorizationTest extends TestCase
     }
 
     #[DataProvider('staffEndpoints')]
-    public function test_pekerja_gets_403(string $method, string $uri): void
+    public function test_pekerja_gets_403(string $method, string $uri, array $allowed): void
     {
         $this->actingAs(User::factory()->worker()->create())
             ->json($method, $this->resolve($uri))
@@ -72,7 +72,7 @@ class SalesAuthorizationTest extends TestCase
     }
 
     #[DataProvider('staffEndpoints')]
-    public function test_deactivated_owner_is_logged_out(string $method, string $uri): void
+    public function test_deactivated_owner_is_logged_out(string $method, string $uri, array $allowed): void
     {
         $this->actingAs(User::factory()->owner()->inactive()->create())
             ->json($method, $this->resolve($uri))
