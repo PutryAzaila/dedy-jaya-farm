@@ -1,0 +1,503 @@
+import { api, latest } from '../lib/api';
+import { notify } from '../lib/notify';
+import * as fmt from '../lib/format';
+
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Shared Alpine components / directives / magics used by public site and dashboard.
+ */
+export function registerComponents(Alpine) {
+    /** $fmt.rupiah(…), $fmt.formatDate(…), $fmt.terbilang(…) etc. inside templates. */
+    Alpine.magic('fmt', () => fmt);
+    Alpine.magic('api', () => api);
+    Alpine.magic('notify', () => notify);
+    /** $clipboard('text', 'Tautan disalin') → Promise<boolean> */
+    Alpine.magic('clipboard', () => copyText);
+
+    /**
+     * x-reveal="delayMs" — fade/slide in when scrolled into view (motion-safe, no-JS safe).
+     * x-reveal.stagger on a parent reveals direct children with 70ms stagger.
+     */
+    Alpine.directive('reveal', (el, { expression, modifiers }, { evaluate, cleanup }) => {
+        if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+            return;
+        }
+
+        const targets = modifiers.includes('stagger') ? [...el.children] : [el];
+        const baseDelay = expression ? Number(evaluate(expression)) || 0 : 0;
+
+        targets.forEach((target, index) => {
+            target.dataset.reveal = 'hidden';
+            target.style.setProperty('--reveal-delay', `${baseDelay + (modifiers.includes('stagger') ? index * 70 : 0)}ms`);
+        });
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.dataset.reveal = 'shown';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+
+        targets.forEach((target) => observer.observe(target));
+        cleanup(() => observer.disconnect());
+    });
+
+    /**
+     * Rupiah input mask with terbilang.
+     * <div x-data="rupiahInput({ value: 25000000 })"> <input x-bind="field" …> <input type="hidden" name="price" :value="raw"> <p x-text="words"></p>
+     */
+    Alpine.data('rupiahInput', ({ value = null, max = 999999999999 } = {}) => ({
+        raw: fmt.parseRupiah(value),
+        get display() {
+            return this.raw === null ? '' : fmt.number(this.raw);
+        },
+        get words() {
+            return this.raw ? fmt.terbilangRupiah(this.raw) : '';
+        },
+        get formatted() {
+            return fmt.rupiah(this.raw);
+        },
+        field: {
+            inputmode: 'numeric',
+            autocomplete: 'off',
+            [':value']() {
+                return this.display;
+            },
+            ['@input'](event) {
+                const input = event.target;
+                const digitsBeforeCaret = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\D/g, '').length;
+                let parsed = fmt.parseRupiah(input.value);
+
+                if (parsed !== null && parsed > max) {
+                    parsed = max;
+                }
+
+                this.raw = parsed;
+                input.value = this.display;
+
+                let caret = 0;
+                let seen = 0;
+
+                while (caret < input.value.length && seen < digitsBeforeCaret) {
+                    if (/\d/.test(input.value[caret])) {
+                        seen++;
+                    }
+
+                    caret++;
+                }
+
+                input.setSelectionRange?.(caret, caret);
+                this.$dispatch('rupiah-change', { value: this.raw });
+            },
+        },
+        set(amount) {
+            this.raw = fmt.parseRupiah(amount);
+        },
+    }));
+
+    /**
+     * Date input that defaults to today.
+     * <div x-data="dateInput({ value: '', max: 'today' })"><input type="date" x-model="value" :max="maxDate"> <button @click="today()">Hari ini</button>
+     */
+    Alpine.data('dateInput', ({ value = null, max = null, min = null } = {}) => ({
+        value: value || fmt.todayIso(),
+        maxDate: max === 'today' ? fmt.todayIso() : max,
+        minDate: min === 'today' ? fmt.todayIso() : min,
+        get label() {
+            return fmt.formatDateLong(this.value, { withDay: true });
+        },
+        get isToday() {
+            return this.value === fmt.todayIso();
+        },
+        today() {
+            this.value = fmt.todayIso();
+        },
+        yesterday() {
+            this.value = fmt.todayIso(-1);
+        },
+        shift(days) {
+            const date = fmt.toDate(this.value) ?? new Date();
+            date.setDate(date.getDate() + days);
+            this.value = fmt.isoDate(date);
+        },
+    }));
+
+    /**
+     * Debounced live search against the API (aborts stale requests).
+     * x-data="debouncedSearch({ url: 'search/suggest', param: 'q', minLength: 2, syncUrl: true })"
+     * <input x-model="q" @input="onInput()"> → results, meta, loading, error, hasSearched
+     * Also dispatches 'search-results' with {q, response}.
+     */
+    Alpine.data('debouncedSearch', ({ url, param = 'q', delay = 350, minLength = 1, params = {}, syncUrl = false, initial = '' } = {}) => ({
+        q: initial || (syncUrl ? new URL(window.location.href).searchParams.get(param) ?? '' : ''),
+        results: [],
+        meta: null,
+        loading: false,
+        error: null,
+        hasSearched: false,
+        timer: null,
+        fetcher: latest(),
+
+        init() {
+            if (this.q.length >= minLength) {
+                this.run();
+            }
+        },
+
+        onInput() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.run(), delay);
+        },
+
+        clear() {
+            this.q = '';
+            this.results = [];
+            this.meta = null;
+            this.hasSearched = false;
+            this.syncToUrl();
+        },
+
+        syncToUrl() {
+            if (!syncUrl) {
+                return;
+            }
+
+            const current = new URL(window.location.href);
+            this.q ? current.searchParams.set(param, this.q) : current.searchParams.delete(param);
+            window.history.replaceState({}, '', current);
+        },
+
+        async run() {
+            const term = this.q.trim();
+            this.syncToUrl();
+
+            if (term.length < minLength) {
+                this.results = [];
+                this.meta = null;
+                this.hasSearched = false;
+
+                return;
+            }
+
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await this.fetcher(url, { ...params, [param]: term }, { silent: true });
+                this.results = response?.data ?? response ?? [];
+                this.meta = response?.meta ?? null;
+                this.hasSearched = true;
+                this.$dispatch('search-results', { q: term, response });
+            } catch (error) {
+                if (!error.isAbort) {
+                    this.error = 'Pencarian gagal. Periksa koneksi lalu coba lagi.';
+                }
+            } finally {
+                this.loading = false;
+            }
+        },
+    }));
+
+    /**
+     * Paginated list with skeleton / empty / error states and "Muat lagi".
+     * Works with Laravel resource pagination (links.next / meta.next_cursor).
+     *
+     * x-data="infiniteList({ url: 'animals', params: { status: 'active' }, auto: false })"
+     * State: items, initialLoading, loadingMore, error, hasMore, isEmpty, total.
+     * Methods: reload(), more(), retry(), setParams({...}), remove(id), prepend(item), replace(item).
+     * Sentinel for auto-loading: <div x-intersect.margin.400px="auto && more()"></div>
+     */
+    Alpine.data('infiniteList', ({ url, params = {}, auto = false, immediate = true, key = 'id' } = {}) => ({
+        items: [],
+        params: { ...params },
+        auto,
+        nextUrl: null,
+        total: null,
+        initialLoading: immediate,
+        loadingMore: false,
+        error: null,
+        fetcher: latest(),
+
+        init() {
+            if (immediate) {
+                this.reload();
+            }
+        },
+
+        get hasMore() {
+            return this.nextUrl !== null;
+        },
+        get isEmpty() {
+            return !this.initialLoading && !this.error && this.items.length === 0;
+        },
+        get busy() {
+            return this.initialLoading || this.loadingMore;
+        },
+
+        setParams(next) {
+            this.params = { ...this.params, ...next };
+            this.reload();
+        },
+
+        async reload() {
+            this.initialLoading = true;
+            this.items = [];
+            this.nextUrl = null;
+            await this.fetchPage(url, this.params, true);
+        },
+
+        async more() {
+            if (!this.hasMore || this.busy) {
+                return;
+            }
+
+            this.loadingMore = true;
+            await this.fetchPage(this.nextUrl, null, false);
+        },
+
+        retry() {
+            return this.items.length ? this.more() : this.reload();
+        },
+
+        async fetchPage(target, query, replace) {
+            this.error = null;
+
+            try {
+                const response = await this.fetcher(target, query, { silent: true });
+                const rows = response?.data ?? [];
+                this.items = replace ? rows : [...this.items, ...rows];
+                this.total = response?.meta?.total ?? this.total;
+                this.nextUrl = response?.links?.next ?? null;
+                this.$dispatch('list-loaded', { response, items: this.items });
+            } catch (error) {
+                if (error.isAbort) {
+                    return;
+                }
+
+                this.error = error.isNetwork || error.isTimeout ? 'Koneksi bermasalah. Periksa sinyal lalu coba lagi.' : 'Data gagal dimuat.';
+            } finally {
+                this.initialLoading = false;
+                this.loadingMore = false;
+            }
+        },
+
+        remove(id) {
+            this.items = this.items.filter((item) => item[key] !== id);
+        },
+        prepend(item) {
+            this.items = [item, ...this.items];
+        },
+        replace(item) {
+            this.items = this.items.map((existing) => (existing[key] === item[key] ? item : existing));
+        },
+    }));
+
+    /**
+     * Named modal / bottom sheet. Open from anywhere: $dispatch('open-modal', 'name') / window event.
+     * x-data="overlay({ name: 'catat-timbang' })"; template uses x-trap.noscroll.inert="open".
+     */
+    Alpine.data('overlay', ({ name, open = false } = {}) => ({
+        name,
+        open,
+        payload: null,
+        show(payload = null) {
+            this.payload = payload;
+            this.open = true;
+        },
+        close() {
+            this.open = false;
+            this.$dispatch('overlay-closed', { name: this.name });
+        },
+        onOpenEvent(event) {
+            const detail = event.detail;
+            const target = typeof detail === 'string' ? detail : detail?.name;
+
+            if (target === this.name) {
+                this.show(typeof detail === 'object' ? (detail.payload ?? null) : null);
+            }
+        },
+        onCloseEvent(event) {
+            const target = typeof event.detail === 'string' ? event.detail : event.detail?.name;
+
+            if (!target || target === this.name) {
+                this.close();
+            }
+        },
+    }));
+
+    /**
+     * Animated number (motion-safe). x-data="countUp({ to: 128, format: 'number'|'rupiah'|'rupiahShort'|'kg' })"
+     * x-intersect.once="start()" x-text="text"
+     */
+    Alpine.data('countUp', ({ to = 0, duration = 1200, format = 'number', decimals = 0 } = {}) => ({
+        current: prefersReducedMotion() ? Number(to) : 0,
+        target: Number(to),
+        started: false,
+        get text() {
+            const value = decimals ? Number(this.current.toFixed(decimals)) : Math.round(this.current);
+
+            return { rupiah: fmt.rupiah, rupiahShort: fmt.rupiahShort, kg: fmt.kg }[format]?.(value) ?? fmt.number(value);
+        },
+        start() {
+            if (this.started || prefersReducedMotion()) {
+                this.current = this.target;
+
+                return;
+            }
+
+            this.started = true;
+            const begin = performance.now();
+            const step = (now) => {
+                const progress = Math.min(1, (now - begin) / duration);
+                this.current = this.target * (1 - Math.pow(1 - progress, 3));
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            };
+            requestAnimationFrame(step);
+        },
+        update(next) {
+            this.target = Number(next);
+            this.started = false;
+            this.start();
+        },
+    }));
+
+    /**
+     * Accessible tabs synced with location.hash.
+     * x-data="tabs({ tabs: ['ringkasan','timbang'], active: 'ringkasan', hash: true })"
+     * Tab button: x-bind="tab('timbang')"; panel: x-bind="panel('timbang')".
+     */
+    Alpine.data('tabs', ({ tabs = [], active = null, hash = true, id = 'tabs' } = {}) => ({
+        tabs,
+        active: active ?? tabs[0] ?? null,
+
+        init() {
+            const fromHash = window.location.hash.replace('#', '');
+
+            if (hash && this.tabs.includes(fromHash)) {
+                this.active = fromHash;
+            }
+
+            if (hash) {
+                window.addEventListener('hashchange', () => {
+                    const next = window.location.hash.replace('#', '');
+
+                    if (this.tabs.includes(next)) {
+                        this.active = next;
+                    }
+                });
+            }
+        },
+
+        select(name, focus = false) {
+            this.active = name;
+
+            if (hash) {
+                window.history.replaceState({}, '', `#${name}`);
+            }
+
+            this.$dispatch('tab-changed', { name });
+
+            if (focus) {
+                this.$nextTick(() => document.getElementById(`${id}-tab-${name}`)?.focus());
+            }
+        },
+
+        isActive(name) {
+            return this.active === name;
+        },
+
+        tab(name) {
+            return {
+                id: `${id}-tab-${name}`,
+                role: 'tab',
+                type: 'button',
+                [':aria-selected']: () => String(this.active === name),
+                [':tabindex']: () => (this.active === name ? 0 : -1),
+                ['aria-controls']: `${id}-panel-${name}`,
+                ['@click']: () => this.select(name),
+                ['@keydown.right.prevent']: () => this.select(this.tabs[(this.tabs.indexOf(name) + 1) % this.tabs.length], true),
+                ['@keydown.left.prevent']: () =>
+                    this.select(this.tabs[(this.tabs.indexOf(name) - 1 + this.tabs.length) % this.tabs.length], true),
+                ['@keydown.home.prevent']: () => this.select(this.tabs[0], true),
+                ['@keydown.end.prevent']: () => this.select(this.tabs[this.tabs.length - 1], true),
+            };
+        },
+
+        panel(name) {
+            return {
+                id: `${id}-panel-${name}`,
+                role: 'tabpanel',
+                tabindex: 0,
+                ['aria-labelledby']: `${id}-tab-${name}`,
+                ['x-show']: () => this.active === name,
+            };
+        },
+    }));
+
+    /** x-data="copyButton({ text: 'https://…', message: 'Tautan disalin' })" @click="copy()" — `copied` flag for 2s. */
+    Alpine.data('copyButton', ({ text = '', message = 'Berhasil disalin' } = {}) => ({
+        copied: false,
+        async copy(value = null) {
+            if (await copyText(value ?? text, message)) {
+                this.copied = true;
+                setTimeout(() => (this.copied = false), 2000);
+            }
+        },
+    }));
+
+    /** x-data="shareButton({ title, text, url })" @click="share()" — Web Share API, falls back to copying the link. */
+    Alpine.data('shareButton', ({ title = document.title, text = '', url = window.location.href } = {}) => ({
+        canNativeShare: typeof navigator.share === 'function',
+        async share() {
+            if (this.canNativeShare) {
+                try {
+                    await navigator.share({ title, text, url });
+
+                    return;
+                } catch (error) {
+                    if (error?.name === 'AbortError') {
+                        return;
+                    }
+                }
+            }
+
+            await copyText(url, 'Tautan disalin. Tempel di WhatsApp untuk dibagikan.');
+        },
+    }));
+}
+
+/** Copy text to clipboard with toast feedback. Falls back to execCommand for old WebViews. */
+export async function copyText(text, message = 'Berhasil disalin') {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            area.remove();
+        }
+
+        notify.success(message);
+
+        return true;
+    } catch {
+        notify.error('Gagal menyalin. Tekan lama pada teks untuk menyalin manual.');
+
+        return false;
+    }
+}

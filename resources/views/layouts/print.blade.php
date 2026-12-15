@@ -1,0 +1,43 @@
+{{--
+    Print layout (A4). On screen: a toolbar (Cetak / Kembali) above a white A4 sheet preview; on paper: only the sheet.
+
+    Usage:
+      @extends('layouts.print', ['title' => 'Cetak label QR', 'page' => 'dashboard/qr-print', 'back' => url('/dashboard/qr')])
+      @section('toolbar') …extra controls (layout picker)… @endsection   (optional)
+      @section('content') …A4 content… @endsection
+
+    Variables: $title, $page, $back (URL for "Kembali"), $orientation ('portrait'|'landscape', default portrait),
+               $margin (CSS length for @page margin, default 10mm)
+    Sections: content, toolbar. Stacks: head, scripts.
+--}}
+@php
+    $orientation = $orientation ?? 'portrait';
+    $margin = $margin ?? '10mm';
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    @include('layouts.partials.head', ['entry' => 'app', 'pwa' => false, 'noindex' => true, 'seo' => null])
+    <style>
+        @page { size: A4 {{ $orientation }}; margin: {{ $margin }}; }
+        @media print { .print-sheet { box-shadow: none !important; margin: 0 !important; width: auto !important; min-height: 0 !important; padding: 0 !important; } }
+    </style>
+</head>
+<body x-data data-page="{{ $page ?? '' }}" class="bg-cream-200 print:bg-white">
+    <div class="sticky top-0 z-10 border-b border-line bg-white/95 backdrop-blur print:hidden" data-print-hide>
+        <div class="mx-auto flex max-w-[210mm] flex-wrap items-center gap-3 px-4 py-3">
+            @if (! empty($back))
+                <x-button variant="ghost" icon="arrow-left" :href="$back">Kembali</x-button>
+            @endif
+            <p class="flex-1 font-bold text-brand-900">{{ $title ?? 'Cetak' }}</p>
+            @yield('toolbar')
+            <x-button icon="printer" onclick="window.print()">Cetak</x-button>
+        </div>
+    </div>
+    <main class="print-sheet mx-auto my-6 bg-white p-[10mm] text-black shadow-lift {{ $orientation === 'landscape' ? 'min-h-[210mm] w-[297mm]' : 'min-h-[297mm] w-[210mm]' }}">
+        @yield('content')
+    </main>
+    <x-toast-container />
+    @stack('scripts')
+</body>
+</html>

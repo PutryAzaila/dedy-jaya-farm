@@ -1,0 +1,20 @@
+{{--
+    Panel for <x-tabs>. Must be a descendant of <x-tabs>.
+
+    @props
+      name  string  tab key
+      lazy  bool    render content only after the tab is first opened (x-if) — useful for charts/API lists
+    Usage: <x-tab-panel name="timbang" lazy> … </x-tab-panel>
+--}}
+@props(['name', 'lazy' => false])
+
+<div x-bind="panel(@js($name))" {{ $attributes->class(['focus:outline-none']) }}
+    @if ($lazy) x-data="{ opened: false }" x-effect="if (isActive(@js($name))) opened = true" @endif>
+    @if ($lazy)
+        <template x-if="opened">
+            <div>{{ $slot }}</div>
+        </template>
+    @else
+        {{ $slot }}
+    @endif
+</div>

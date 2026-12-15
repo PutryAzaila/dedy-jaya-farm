@@ -1,0 +1,309 @@
+{{--
+    Dashboard (admin) layout — desktop sidebar + top bar; mobile app bar + bottom tab bar + action sheets.
+    Always noindex. Loads resources/js/dashboard.js (PWA/SW + dashboard components).
+
+    Usage:
+      @extends('layouts.dashboard', ['title' => 'Ternak', 'page' => 'dashboard/animals-index', 'breadcrumbs' => [...], 'back' => url('/dashboard')])
+      @section('content') … @endsection
+
+    Variables (all optional):
+      $title        string  page title (app bar + <title>)
+      $page         string  <body data-page> → resources/js/pages/{page}.js
+      $breadcrumbs  array   [['label' => .., 'url' => ..], …] (desktop top bar)
+      $back         string  URL for the mobile app-bar back button (hidden when null)
+      $farm         array   settings (see layouts.public)
+      $appUser      array   ['id','name','email','is_owner','permissions'=>[]] → <script id="app-user"> for $store.auth.
+                            Default: built from auth()->user() + Gate checks of App\Enums\PermissionKey.
+      $quickActions array   override the "+ Catat" sheet items: [['label','description','icon','url','permission'], …]
+      $logoutUrl    string  POST target for logout (default route('logout') if defined, else /dashboard/keluar)
+      $hideTabBar   bool    hide the mobile bottom tab bar (e.g. full-screen stepper with its own sticky action)
+    Sections: content. Stacks: head, scripts, modals, appbar-actions (mobile right-side buttons).
+--}}
+@php
+    $farm = array_merge(
+        collect(config('farm.settings', []))->map(fn ($setting) => $setting['default'] ?? null)->all(),
+        (array) rescue(fn () => app(\App\Services\SettingsService::class)->all(), [], false),
+        $farm ?? [],
+    );
+    $farmName = $farm['farm_name'] ?? config('app.name');
+    $user = rescue(fn () => auth()->user(), null, false);
+    $can = fn (?string $permission): bool => $permission === null || (bool) rescue(fn () => $user?->can($permission), false, false);
+    $canAny = fn (array $permissions): bool => collect($permissions)->contains(fn ($permission) => $can($permission));
+
+    $appUser ??= $user ? [
+        'id' => $user->getKey(),
+        'name' => $user->name,
+        'email' => $user->email ?? null,
+        'is_owner' => (bool) rescue(fn () => $user->isOwner(), false, false),
+        'permissions' => class_exists(\App\Enums\PermissionKey::class)
+            ? collect(\App\Enums\PermissionKey::values())->filter(fn ($permission) => $can($permission))->values()->all()
+            : [],
+    ] : null;
+
+    $menu = [
+        ['group' => null, 'items' => [
+            ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard'), 'permission' => null],
+        ]],
+        ['group' => 'Peternakan', 'items' => [
+            ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*'), 'permission' => 'animals.view'],
+            ['label' => 'Kesehatan & Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'permission' => 'health.manage'],
+            ['label' => 'Booking & Penjualan', 'icon' => 'cash', 'url' => url('/dashboard/penjualan'), 'active' => request()->is('dashboard/penjualan*', 'dashboard/booking*'), 'permissions' => ['bookings.manage', 'sales.manage']],
+            ['label' => 'QR Code', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'permission' => 'qr.manage'],
+            ['label' => 'Laporan', 'icon' => 'chart', 'url' => url('/dashboard/laporan'), 'active' => request()->is('dashboard/laporan*'), 'permission' => 'dashboard.finance'],
+        ]],
+        ['group' => 'Pengaturan', 'items' => [
+            ['label' => 'Pengaturan', 'icon' => 'settings', 'url' => url('/dashboard/pengaturan'), 'active' => request()->is('dashboard/pengaturan*'), 'permission' => 'settings.manage'],
+            ['label' => 'Pengguna', 'icon' => 'users', 'url' => url('/dashboard/pengguna'), 'active' => request()->is('dashboard/pengguna*'), 'permission' => 'users.manage'],
+            ['label' => 'Peran & Akses', 'icon' => 'shield', 'url' => url('/dashboard/peran'), 'active' => request()->is('dashboard/peran*'), 'permission' => 'roles.manage'],
+        ]],
+    ];
+    $menu = collect($menu)
+        ->map(function ($group) use ($can, $canAny) {
+            $group['items'] = array_values(array_filter($group['items'], fn ($item) => isset($item['permissions']) ? $canAny($item['permissions']) : $can($item['permission'] ?? null)));
+
+            return $group;
+        })
+        ->filter(fn ($group) => count($group['items']) > 0)
+        ->values()
+        ->all();
+
+    $quickActions = collect($quickActions ?? [
+        ['label' => 'Catat timbang', 'description' => 'Catat bobot ternak hari ini', 'icon' => 'scale', 'url' => url('/dashboard/catat/timbang'), 'permission' => 'weights.manage'],
+        ['label' => 'Catat vaksin / perawatan', 'description' => 'Vaksin, obat cacing, vitamin, pemeriksaan', 'icon' => 'syringe', 'url' => url('/dashboard/catat/kesehatan'), 'permission' => 'health.manage'],
+        ['label' => 'Tambah ternak', 'description' => 'Daftarkan sapi atau kambing baru', 'icon' => 'plus', 'url' => url('/dashboard/ternak/baru'), 'permission' => 'animals.create'],
+        ['label' => 'Buat QR', 'description' => 'Buat & pasang QR untuk ternak', 'icon' => 'qr', 'url' => url('/dashboard/qr?aksi=buat'), 'permission' => 'qr.manage'],
+    ])->filter(fn ($action) => $can($action['permission'] ?? null))->values()->all();
+
+    $tabItems = [
+        ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard')],
+        ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*')],
+    ];
+    $tabItemsRight = [
+        ['label' => 'QR', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*')],
+    ];
+    $moreActive = collect($menu)->pluck('items')->flatten(1)->contains(fn ($item) => $item['active'] && ! in_array($item['label'], ['Beranda', 'Ternak', 'QR Code']));
+    $logoutUrl ??= \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/dashboard/keluar');
+    $initials = $user ? collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->join('') : '?';
+    $hideTabBar ??= false;
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    @include('layouts.partials.head', ['entry' => 'dashboard', 'pwa' => true, 'noindex' => true, 'seo' => null, 'farmName' => $farmName])
+</head>
+<body x-data data-page="{{ $page ?? '' }}" class="min-h-dvh bg-cream-100 [--app-bar-height:3.75rem] lg:[--app-bar-height:4.5rem]">
+    @if ($appUser)
+        <script type="application/json" id="app-user">@json($appUser)</script>
+    @endif
+    <a href="#konten" class="sr-only z-[90] rounded-xl bg-brand-800 px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Langsung ke isi</a>
+
+    {{-- Desktop sidebar --}}
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-brand-900/8 bg-white lg:flex [view-transition-name:app-nav]" data-print-hide>
+        <div class="flex h-[4.5rem] items-center border-b border-line px-5">
+            <x-logo :name="$farmName" href="{{ url('/dashboard') }}" />
+        </div>
+        <nav aria-label="Menu pengelola" class="flex-1 overflow-y-auto px-3 py-4">
+            @foreach ($menu as $group)
+                <div class="mb-4">
+                    @if ($group['group'])
+                        <p class="px-3 pb-1.5 text-xs font-bold tracking-wider text-ink-soft uppercase">{{ $group['group'] }}</p>
+                    @endif
+                    <ul class="flex flex-col gap-0.5">
+                        @foreach ($group['items'] as $item)
+                            <li>
+                                <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
+                                    class="focus-ring flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold text-ink-muted transition hover:bg-brand-50 hover:text-brand-900 aria-[current=page]:bg-brand-800 aria-[current=page]:text-white">
+                                    <x-icon :name="$item['icon']" class="size-6" />{{ $item['label'] }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </nav>
+        <div class="border-t border-line p-4">
+            <a href="{{ url('/') }}" target="_blank" class="focus-ring flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+                <x-icon name="external" class="size-5" /> Lihat website
+            </a>
+        </div>
+    </aside>
+
+    <div class="lg:pl-72">
+        {{-- Mobile app bar --}}
+        <header class="safe-top sticky top-0 z-30 border-b border-brand-900/8 bg-cream-100/95 backdrop-blur-md lg:hidden" data-print-hide>
+            <div class="flex h-[3.75rem] items-center gap-1 px-2">
+                @if (! empty($back))
+                    <a href="{{ $back }}" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50">
+                        <x-icon name="arrow-left" class="size-6" /><span class="sr-only">Kembali</span>
+                    </a>
+                @else
+                    <x-logo :name="$farmName" mark-only href="{{ url('/dashboard') }}" class="ml-1.5 mr-1" />
+                @endif
+                <p class="min-w-0 flex-1 truncate px-1 text-lg font-bold text-brand-900">{{ $title ?? 'Beranda' }}</p>
+                @stack('appbar-actions')
+                <a href="{{ url('/dashboard/ternak') }}?cari=1" class="focus-ring tap grid place-items-center rounded-xl text-brand-800 hover:bg-brand-50">
+                    <x-icon name="search" class="size-6" /><span class="sr-only">Cari ternak</span>
+                </a>
+            </div>
+        </header>
+
+        {{-- Desktop top bar --}}
+        <header class="sticky top-0 z-20 hidden h-[4.5rem] items-center gap-6 border-b border-brand-900/8 bg-cream-100/95 px-8 backdrop-blur-md lg:flex" data-print-hide>
+            <div class="min-w-0 flex-1">
+                @if (! empty($breadcrumbs))
+                    <x-breadcrumbs :items="$breadcrumbs" />
+                @else
+                    <p class="truncate text-lg font-bold text-brand-900">{{ $title ?? 'Beranda' }}</p>
+                @endif
+            </div>
+            <form action="{{ url('/dashboard/ternak') }}" method="get" role="search" class="relative w-72 xl:w-80">
+                <label for="cari-dashboard" class="sr-only">Cari ternak</label>
+                <x-icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-soft" />
+                <input id="cari-dashboard" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama / nomor ternak…"
+                    class="min-h-11 w-full rounded-xl border-0 bg-white pr-3 pl-11 text-base shadow-sm ring-1 ring-cream-300 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-600 focus:outline-none">
+            </form>
+            <x-text-size-toggle compact />
+            @if ($user)
+                <div x-data="{ open: false }" class="relative" @keydown.escape="open = false" @click.outside="open = false">
+                    <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="menu"
+                        class="focus-ring flex min-h-11 items-center gap-2 rounded-xl py-1 pr-2 pl-1 hover:bg-brand-50">
+                        <span class="grid size-10 place-items-center rounded-full bg-accent-300 font-bold text-brand-950">{{ $initials }}</span>
+                        <span class="max-w-32 truncate font-semibold text-brand-900">{{ $user->name }}</span>
+                        <x-icon name="chevron-down" class="size-4 text-ink-soft" />
+                    </button>
+                    <div x-show="open" x-cloak x-transition.origin.top.right role="menu"
+                        class="absolute right-0 mt-2 w-60 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-line">
+                        <a role="menuitem" href="{{ url('/dashboard/profil') }}" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-brand-50"><x-icon name="user" /> Profil & kata sandi</a>
+                        <form method="post" action="{{ $logoutUrl }}">
+                            @csrf
+                            <button role="menuitem" type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 font-medium text-danger-700 hover:bg-danger-50"><x-icon name="logout" /> Keluar</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+        </header>
+
+        <main id="konten" tabindex="-1" class="mx-auto w-full max-w-6xl px-4 pt-4 focus:outline-none sm:px-6 lg:px-8 lg:pt-8 lg:pb-12 {{ $hideTabBar ? 'pb-10' : 'pb-safe-nav' }}">
+            @yield('content')
+        </main>
+    </div>
+
+    {{-- Mobile bottom tab bar --}}
+    @unless ($hideTabBar)
+        <nav aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-nav]" data-print-hide>
+            <ul class="mx-auto grid h-[4.5rem] max-w-lg grid-cols-5 items-stretch">
+                @foreach ($tabItems as $item)
+                    <li>
+                        <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
+                            class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-soft aria-[current=page]:text-brand-800">
+                            <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon :name="$item['icon']" class="size-6" /></span>
+                            {{ $item['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+                <li class="flex items-start justify-center">
+                    <button type="button" @click="$dispatch('open-modal', 'aksi-catat')"
+                        class="focus-ring -mt-5 flex size-16 flex-col items-center justify-center rounded-full bg-accent-400 font-bold text-brand-950 shadow-lift ring-4 ring-cream-100 transition motion-safe:active:scale-95">
+                        <x-icon name="plus" class="size-7" stroke-width="2.6" />
+                        <span class="-mt-0.5 text-[0.7rem] leading-none">Catat</span>
+                    </button>
+                </li>
+                @foreach ($tabItemsRight as $item)
+                    <li>
+                        <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
+                            class="group flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-soft aria-[current=page]:text-brand-800">
+                            <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon :name="$item['icon']" class="size-6" /></span>
+                            {{ $item['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+                <li>
+                    <button type="button" @click="$dispatch('open-modal', 'menu-lainnya')" @if ($moreActive) aria-current="page" @endif
+                        class="group flex h-full w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-soft aria-[current=page]:text-brand-800">
+                        <span class="grid h-8 w-14 place-items-center rounded-full transition group-aria-[current=page]:bg-brand-100"><x-icon name="menu" class="size-6" /></span>
+                        Lainnya
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    @endunless
+
+    {{-- "+ Catat" action sheet --}}
+    <x-bottom-sheet name="aksi-catat" title="Mau mencatat apa?">
+        <ul class="flex flex-col gap-2 pb-2">
+            @forelse ($quickActions as $action)
+                <li>
+                    <a href="{{ $action['url'] }}" class="focus-ring flex min-h-16 items-center gap-4 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-line hover:ring-brand-300">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-800"><x-icon :name="$action['icon']" class="size-6" /></span>
+                        <span class="flex flex-1 flex-col">
+                            <span class="font-bold text-brand-900">{{ $action['label'] }}</span>
+                            @isset($action['description'])<span class="text-sm text-ink-muted">{{ $action['description'] }}</span>@endisset
+                        </span>
+                        <x-icon name="chevron-right" class="size-5 text-ink-soft" />
+                    </a>
+                </li>
+            @empty
+                <li class="text-ink-muted">Belum ada tindakan yang bisa Anda lakukan.</li>
+            @endforelse
+        </ul>
+    </x-bottom-sheet>
+
+    {{-- "Lainnya" sheet --}}
+    <x-bottom-sheet name="menu-lainnya" title="Menu lainnya">
+        <div class="flex flex-col gap-5 pb-2">
+            @if ($user)
+                <div class="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-line">
+                    <span class="grid size-12 place-items-center rounded-full bg-accent-300 text-lg font-bold text-brand-950">{{ $initials }}</span>
+                    <div class="flex min-w-0 flex-1 flex-col">
+                        <span class="truncate font-bold text-brand-900">{{ $user->name }}</span>
+                        <a href="{{ url('/dashboard/profil') }}" class="text-sm font-semibold text-brand-700">Profil & kata sandi</a>
+                    </div>
+                </div>
+            @endif
+            @foreach ($menu as $group)
+                @php $items = array_values(array_filter($group['items'], fn ($item) => ! in_array($item['label'], ['Beranda', 'Ternak', 'QR Code']))); @endphp
+                @if (count($items))
+                    <div>
+                        @if ($group['group'])
+                            <p class="pb-2 text-sm font-bold text-ink-soft">{{ $group['group'] }}</p>
+                        @endif
+                        <ul class="grid grid-cols-2 gap-2">
+                            @foreach ($items as $item)
+                                <li>
+                                    <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
+                                        class="focus-ring flex min-h-20 flex-col justify-center gap-1.5 rounded-2xl bg-white p-3 font-semibold text-brand-900 ring-1 ring-line aria-[current=page]:ring-2 aria-[current=page]:ring-brand-700">
+                                        <x-icon :name="$item['icon']" class="size-6 text-brand-700" />{{ $item['label'] }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            @endforeach
+            <x-text-size-toggle />
+            <div x-data="pwaInstall" x-show="visible" x-cloak class="rounded-2xl bg-accent-100 p-4">
+                <p class="font-bold text-brand-900">Pasang di layar HP</p>
+                <p class="mb-3 text-sm text-ink-muted" x-show="!canInstall && isIos">Ketuk tombol Bagikan di Safari, lalu pilih “Tambah ke Layar Utama”.</p>
+                <div class="flex gap-2">
+                    <x-button size="sm" icon="install" x-show="canInstall" @click="install()">Pasang aplikasi</x-button>
+                    <x-button size="sm" variant="ghost" @click="dismiss()">Nanti saja</x-button>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2">
+                <a href="{{ url('/') }}" target="_blank" class="focus-ring flex min-h-12 items-center gap-2 rounded-xl px-3 font-semibold text-brand-700 hover:bg-brand-50"><x-icon name="external" /> Lihat website</a>
+                @if ($user)
+                    <form method="post" action="{{ $logoutUrl }}">
+                        @csrf
+                        <button type="submit" class="flex min-h-12 w-full items-center gap-2 rounded-xl px-3 font-semibold text-danger-700 hover:bg-danger-50"><x-icon name="logout" /> Keluar</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    </x-bottom-sheet>
+
+    <x-toast-container offset :flash="session('status') ? ['message' => session('status'), 'tone' => 'success'] : null" />
+    <x-confirm-dialog />
+    @stack('modals')
+    @stack('scripts')
+</body>
+</html>
