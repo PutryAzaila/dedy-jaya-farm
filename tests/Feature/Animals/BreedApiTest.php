@@ -174,5 +174,7 @@ class BreedApiTest extends TestCase
         $this->actingAs(User::factory()->worker()->create())
             ->postJson('/api/v1/breeds', ['species' => 'cow', 'name' => 'Ras Baru'])
             ->assertForbidden();
+
+        $this->assertDatabaseMissing('breeds', ['name' => 'Ras Baru']);
     }
 }

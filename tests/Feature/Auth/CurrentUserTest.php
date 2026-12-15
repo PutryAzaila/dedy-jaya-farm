@@ -15,7 +15,7 @@ class CurrentUserTest extends TestCase
 
     public function test_guest_gets_401_from_me(): void
     {
-        $this->getJson('/api/v1/me')->assertUnauthorized();
+        $this->getJson('/api/v1/me')->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
     }
 
     public function test_worker_sees_their_roles_and_exact_permissions(): void

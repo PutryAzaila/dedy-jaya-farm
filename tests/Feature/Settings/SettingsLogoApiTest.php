@@ -131,5 +131,8 @@ class SettingsLogoApiTest extends TestCase
 
         $this->actingAs($worker)->post(self::URL, ['logo' => UploadedFile::fake()->image('a.png')], ['Accept' => 'application/json'])->assertForbidden();
         $this->actingAs($worker)->deleteJson(self::URL)->assertForbidden();
+
+        $this->assertNull(app(SettingsService::class)->get('logo_path'));
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 }

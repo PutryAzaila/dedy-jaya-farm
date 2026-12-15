@@ -115,7 +115,7 @@ class SaleAndBookingRulesTest extends TestCase
         $this->bookings->shouldReceive('update')->once()->andReturn($booking);
         $this->animals->shouldReceive('updateStatus')->once()->with($animal, AnimalStatus::Available);
 
-        $this->bookingService()->cancel($booking, 'Batal');
+        $this->assertSame($booking, $this->bookingService()->cancel($booking, 'Batal'));
     }
 
     public function test_cancelling_an_inactive_booking_is_refused(): void
@@ -219,6 +219,8 @@ class SaleAndBookingRulesTest extends TestCase
         $this->animals->shouldReceive('updateStatus')->once();
         $this->animals->shouldReceive('releaseQrTag')->once()->andReturn(null);
 
-        $this->saleService()->sell($animal, new SaleData(100, Carbon::parse('2026-01-01'), new BuyerData('Lain', '6282')), $this->actor());
+        $result = $this->saleService()->sell($animal, new SaleData(100, Carbon::parse('2026-01-01'), new BuyerData('Lain', '6282')), $this->actor());
+
+        $this->assertNull($result->releasedQrCode);
     }
 }

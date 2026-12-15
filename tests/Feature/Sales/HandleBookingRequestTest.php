@@ -193,6 +193,10 @@ class HandleBookingRequestTest extends TestCase
         $this->actingAs($worker)->getJson('/api/v1/booking-requests')->assertForbidden();
         $this->actingAs($worker)->postJson("/api/v1/booking-requests/{$request->id}/confirm", ['down_payment' => 1])->assertForbidden();
         $this->actingAs($worker)->postJson("/api/v1/booking-requests/{$request->id}/reject", ['reason' => 'x'])->assertForbidden();
+
+        $this->assertSame(BookingRequestStatus::Pending, $request->fresh()->status);
+        $this->assertDatabaseCount('bookings', 0);
+        $this->assertSame(AnimalStatus::Available, $request->animal->fresh()->status);
     }
 
     public function test_guest_cannot_list_requests(): void

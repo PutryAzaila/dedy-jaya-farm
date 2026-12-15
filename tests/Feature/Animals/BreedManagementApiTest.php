@@ -221,6 +221,9 @@ class BreedManagementApiTest extends TestCase
 
         $this->actingAs($worker)->putJson("/api/v1/breeds/{$breed->id}", ['name' => 'Baru', 'aliases' => [], 'sort_order' => 1])->assertForbidden();
         $this->actingAs($worker)->deleteJson("/api/v1/breeds/{$breed->id}")->assertForbidden();
+
+        $this->assertModelExists($breed);
+        $this->assertSame($breed->name, $breed->fresh()->name);
     }
 
     public function test_changing_a_breed_flushes_the_search_vocabulary_cache(): void

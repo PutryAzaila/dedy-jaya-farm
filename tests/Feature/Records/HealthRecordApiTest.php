@@ -281,6 +281,14 @@ class HealthRecordApiTest extends RecordsTestCase
         $trashed = HealthRecord::factory()->for($animal)->create();
         $trashed->delete();
         $this->actingAs($viewer)->postJson("/api/v1/health-records/{$trashed->id}/restore")->assertForbidden();
+
+        $this->assertSame(2, HealthRecord::withTrashed()->count());
+        $this->assertSoftDeleted($trashed);
+        $fresh = $task->fresh();
+        $this->assertNotNull($fresh);
+        $this->assertSame($task->title, $fresh->title);
+        $this->assertNull($fresh->performed_at);
+        $this->assertNull($fresh->skipped_at);
     }
 
     public function test_sold_or_archived_animals_cannot_get_new_records(): void

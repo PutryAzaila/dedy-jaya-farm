@@ -208,7 +208,9 @@ class BookAnimalTest extends TestCase
     {
         $animal = Animal::factory()->create();
 
-        $this->postJson("/api/v1/animals/{$animal->id}/bookings", $this->payload())->assertUnauthorized();
+        $this->postJson("/api/v1/animals/{$animal->id}/bookings", $this->payload())->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
+
+        $this->assertDatabaseCount('bookings', 0);
     }
 
     public function test_worker_without_booking_permission_gets_403(): void

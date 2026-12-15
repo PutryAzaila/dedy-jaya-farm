@@ -179,6 +179,9 @@ class AnimalPhotoApiTest extends TestCase
         $this->actingAs(User::factory()->worker()->create())
             ->post("/api/v1/animals/{$animal->id}/photos", ['photos' => [UploadedFile::fake()->image('a.jpg')]], ['Accept' => 'application/json'])
             ->assertForbidden();
+
+        $this->assertDatabaseCount('animal_photos', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
     public function test_set_cover_keeps_exactly_one_cover(): void

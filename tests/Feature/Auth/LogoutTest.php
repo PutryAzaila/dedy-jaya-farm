@@ -43,6 +43,6 @@ class LogoutTest extends TestCase
 
     public function test_api_logout_requires_login(): void
     {
-        $this->postJson('/api/v1/auth/logout')->assertUnauthorized();
+        $this->postJson('/api/v1/auth/logout')->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
     }
 }

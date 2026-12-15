@@ -162,7 +162,7 @@ class AccessDecisionTest extends TestCase
         $this->users->shouldReceive('update')->once();
         $this->users->shouldReceive('signOutEverywhere')->once();
 
-        $this->service()->deactivate($actor, $target);
+        $this->assertSame($target, $this->service()->deactivate($actor, $target));
     }
 
     public function test_nobody_deactivates_their_own_account(): void

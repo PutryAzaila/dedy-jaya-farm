@@ -176,6 +176,11 @@ class ManageBookingTest extends TestCase
 
         $this->actingAs($worker)->postJson("/api/v1/bookings/{$booking->id}/cancel", ['reason' => 'x'])->assertForbidden();
         $this->actingAs($worker)->patchJson("/api/v1/bookings/{$booking->id}", ['note' => 'x'])->assertForbidden();
+
+        $booking->refresh();
+        $this->assertNull($booking->cancelled_at);
+        $this->assertNotSame('x', $booking->note);
+        $this->assertSame(AnimalStatus::Booked, $booking->animal->status);
     }
 
     public function test_guest_cannot_cancel(): void

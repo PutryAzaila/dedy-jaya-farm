@@ -45,7 +45,9 @@ class AnimalStoreApiTest extends TestCase
 
     public function test_guest_gets_401(): void
     {
-        $this->postJson('/api/v1/animals', [])->assertUnauthorized();
+        $this->postJson('/api/v1/animals', [])->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
+
+        $this->assertDatabaseCount('animals', 0);
     }
 
     public function test_worker_cannot_create_animals(): void

@@ -159,7 +159,10 @@ class SaleCorrectionTest extends TestCase
     {
         $sale = Animal::factory()->sold()->create()->sale;
 
-        $this->postJson("/api/v1/sales/{$sale->id}/correction", ['reason' => 'x'])->assertUnauthorized();
+        $this->postJson("/api/v1/sales/{$sale->id}/correction", ['reason' => 'x'])->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
+
+        $this->assertModelExists($sale);
+        $this->assertDatabaseCount('sale_corrections', 0);
     }
 
     public function test_corrections_list_shows_the_audit_trail_newest_first(): void

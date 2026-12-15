@@ -19,7 +19,7 @@ class AnimalIndexApiTest extends TestCase
 
     public function test_guest_gets_401(): void
     {
-        $this->getJson('/api/v1/animals')->assertUnauthorized();
+        $this->getJson('/api/v1/animals')->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
     }
 
     public function test_user_without_animals_view_permission_gets_403(): void

@@ -268,6 +268,10 @@ class MarkSoldTest extends TestCase
             ->postJson("/api/v1/animals/{$animal->id}/sale", $this->payload())
             ->assertForbidden();
 
+        $this->assertDatabaseCount('sales', 0);
+        $this->assertDatabaseCount('buyers', 0);
+        $this->assertSame(AnimalStatus::Available, $animal->fresh()->status);
+
         $this->actingAs($user)
             ->postJson("/api/v1/animals/{$animal->id}/bookings", [
                 'buyer_name' => 'X', 'buyer_whatsapp' => '081234567890', 'down_payment' => 100,
@@ -279,7 +283,9 @@ class MarkSoldTest extends TestCase
     {
         $animal = Animal::factory()->create();
 
-        $this->postJson("/api/v1/animals/{$animal->id}/sale", $this->payload())->assertUnauthorized();
+        $this->postJson("/api/v1/animals/{$animal->id}/sale", $this->payload())->assertUnauthorized()->assertExactJson(['message' => 'Silakan masuk terlebih dahulu.']);
+
+        $this->assertDatabaseCount('sales', 0);
     }
 
     public function test_sales_list_shows_newest_first_and_filters_by_species_and_month(): void

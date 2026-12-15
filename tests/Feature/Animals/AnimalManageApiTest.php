@@ -214,6 +214,9 @@ class AnimalManageApiTest extends TestCase
         $this->actingAs(User::factory()->worker()->create())
             ->putJson("/api/v1/animals/{$animal->id}", ['tag_number' => 'X'])
             ->assertForbidden();
+
+        $this->assertSame($animal->tag_number, $animal->fresh()->tag_number);
+        $this->assertEquals($animal->updated_at, $animal->fresh()->updated_at);
     }
 
     public function test_soft_delete_moves_animal_to_trash_and_releases_qr(): void
@@ -411,6 +414,9 @@ class AnimalManageApiTest extends TestCase
         $this->actingAs(User::factory()->worker()->create())
             ->postJson("/api/v1/animals/{$animal->id}/archive", ['reason' => 'mati'])
             ->assertForbidden();
+
+        $this->assertSame(AnimalStatus::Available, $animal->fresh()->status);
+        $this->assertDatabaseCount('animal_archives', 0);
     }
 
     public function test_publish_toggle(): void
