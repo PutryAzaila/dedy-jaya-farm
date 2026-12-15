@@ -15,7 +15,7 @@
 
         {{-- Search & filter --}}
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <x-form.search id="cari-pengguna" label="Cari pengguna" class="flex-1" placeholder="Cari nama, email, atau HP" x-model="search"
+            <x-form.search id="cari-pengguna" label="Cari pengguna" class="flex-1 lg:max-w-2xl" placeholder="Cari nama, email, atau HP" x-model="search"
                 @search="applyFilters()" />
             <x-form.segmented name="status_filter" label="Saring status" hide-label size="md" class="lg:w-80" x-model="status" @change="status = $event.target.value; applyFilters()"
                 :options="['active' => 'Aktif', 'inactive' => 'Nonaktif', '' => 'Semua']" value="active" />
@@ -51,7 +51,7 @@
                 </x-card>
             </div>
 
-            <ul x-show="items.length" x-cloak class="flex flex-col gap-3">
+            <ul x-show="items.length" x-cloak class="grid grid-cols-1 gap-3 2xl:grid-cols-2">
                 <template x-for="(user, index) in items" :key="user.id">
                     <li class="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-900/5 motion-safe:animate-pop sm:p-5"
                         :class="!user.is_active && 'bg-cream-50 opacity-90'" :style="`animation-delay: ${Math.min(index, 8) * 40}ms`">

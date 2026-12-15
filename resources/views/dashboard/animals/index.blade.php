@@ -39,7 +39,7 @@
         </x-page-header>
 
         {{-- Search --}}
-        <x-form.search name="q" id="cari-ternak" label="Cari ternak" size="lg" placeholder="Cari nomor / nama / ras"
+        <x-form.search name="q" id="cari-ternak" label="Cari ternak" size="lg" class="max-w-2xl" placeholder="Cari nomor / nama / ras"
             x-model="q" loading="initialLoading" @search="q = $event.detail.q; load()" />
 
         {{-- Filters --}}

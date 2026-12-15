@@ -175,7 +175,7 @@
                     <x-form.date name="next_due" label="Jadwal berikutnya" min="today" :quick="[7 => '1 minggu lagi', 30 => '1 bulan lagi', 90 => '3 bulan lagi']" empty optional />
 
                     <div class="md:col-span-2">
-                        <x-form.number-stepper name="weight_kg" label="Berat sekarang" unit="kg" step="0.5" size="lg" :compare="340" compare-label="dari timbang 3 Des" warn-percent="15" x-model="form.weight" />
+                        <x-form.number-stepper name="weight_kg" label="Berat sekarang" class="max-w-xl" unit="kg" step="0.5" size="lg" :compare="340" compare-label="dari timbang 3 Des" warn-percent="15" x-model="form.weight" />
                     </div>
                     <x-form.number-stepper name="labels" label="Jumlah label QR" :min="1" :max="50" :decimals="0" unit="label" :chips="[4 => '4', 8 => '8', 12 => '12', 16 => '16']" x-model="form.labels" />
 

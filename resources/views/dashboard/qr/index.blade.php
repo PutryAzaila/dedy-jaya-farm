@@ -55,7 +55,7 @@
             </x-scroll-row>
             <x-form.search name="q_qr" label="Cari QR" placeholder="Kode QR atau nama ternak" x-model="q" loading="loading" @search="q = $event.detail.q; reload()" />
         </div>
-        <p class="text-sm text-ink-muted" x-show="stats" x-cloak>
+        <p class="max-w-2xl text-sm text-ink-muted" x-show="stats" x-cloak>
             <span x-text="`${$fmt.number(stats?.scans_last_30_days ?? 0)} kali QR dipindai dalam 30 hari terakhir.`"></span>
             <span x-show="selected.length === 0 && freeVisible > 0" x-cloak> Tandai kotak di kiri untuk mencetak beberapa label sekaligus.</span>
         </p>

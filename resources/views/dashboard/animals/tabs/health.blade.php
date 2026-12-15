@@ -57,7 +57,7 @@
             <x-icon name="calendar" class="size-5 text-info-600" /> Jadwal berikutnya
             <span class="nums rounded-full bg-cream-200 px-2 text-sm text-ink-muted" x-text="openTasks.length"></span>
         </h3>
-        <ul class="flex flex-col gap-3">
+        <ul class="flex max-w-3xl flex-col gap-3">
             <template x-for="task in openTasks" :key="task.id">
                 <li class="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 sm:flex-row sm:items-center"
                     :class="task.status.value === 'overdue' ? 'ring-danger-100 bg-danger-50' : 'ring-line'">
@@ -82,7 +82,7 @@
     {{-- History --}}
     <section x-show="!loading && history.length" x-cloak class="flex flex-col gap-3" aria-labelledby="riwayat-kesehatan">
         <h3 id="riwayat-kesehatan" class="flex items-center gap-2 text-lg font-bold text-brand-900"><x-icon name="heart-pulse" class="size-5 text-brand-700" /> Riwayat</h3>
-        <ol class="relative flex flex-col gap-3 border-l-2 border-cream-300 pl-5">
+        <ol class="relative flex max-w-3xl flex-col gap-3 border-l-2 border-cream-300 pl-5">
             <template x-for="record in history" :key="record.id">
                 <li class="relative">
                     <span class="absolute top-5 -left-[1.72rem] size-3.5 rounded-full ring-4 ring-cream-100" :class="record.status.value === 'skipped' ? 'bg-cream-400' : 'bg-success-600'" aria-hidden="true"></span>

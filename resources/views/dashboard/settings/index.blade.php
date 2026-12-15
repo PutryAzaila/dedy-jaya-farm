@@ -42,11 +42,11 @@
 
         <div x-show="!loading && !loadError" x-cloak>
             <x-tabs :tabs="$tabs" id="pengaturan" sticky>
-                <x-tab-panel name="profil">@include('dashboard.settings.tabs.profile')</x-tab-panel>
-                <x-tab-panel name="kontak">@include('dashboard.settings.tabs.contact')</x-tab-panel>
-                <x-tab-panel name="beranda">@include('dashboard.settings.tabs.home')</x-tab-panel>
-                <x-tab-panel name="alamat-web-qr">@include('dashboard.settings.tabs.public-url')</x-tab-panel>
-                <x-tab-panel name="booking">@include('dashboard.settings.tabs.booking')</x-tab-panel>
+                <x-tab-panel name="profil" class="max-w-2xl">@include('dashboard.settings.tabs.profile')</x-tab-panel>
+                <x-tab-panel name="kontak" class="max-w-2xl">@include('dashboard.settings.tabs.contact')</x-tab-panel>
+                <x-tab-panel name="beranda" class="max-w-2xl">@include('dashboard.settings.tabs.home')</x-tab-panel>
+                <x-tab-panel name="alamat-web-qr" class="max-w-2xl">@include('dashboard.settings.tabs.public-url')</x-tab-panel>
+                <x-tab-panel name="booking" class="max-w-2xl">@include('dashboard.settings.tabs.booking')</x-tab-panel>
             </x-tabs>
         </div>
     </div>

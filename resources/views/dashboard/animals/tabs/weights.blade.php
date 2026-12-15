@@ -94,7 +94,7 @@
             </template>
 
             {{-- History --}}
-            <ul class="flex flex-col gap-3">
+            <ul class="flex max-w-3xl flex-col gap-3">
                 <template x-for="record in records" :key="record.id">
                     <li class="flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-line sm:flex-row sm:items-center">
                         <div class="flex flex-1 items-center gap-4">

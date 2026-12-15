@@ -46,7 +46,7 @@
         <header class="flex flex-col gap-4">
             <div class="flex flex-col gap-1">
                 <h1 class="text-3xl font-extrabold text-brand-900 sm:text-4xl">{{ $hasQuery ? 'Hasil pencarian' : 'Cari sapi atau kambing' }}</h1>
-                <p class="text-lg text-ink-muted">
+                <p class="max-w-2xl text-lg text-ink-muted">
                     @if ($hasQuery)
                         Tulis saja seperti chat, misalnya jenis, ras, jantan/betina, atau kisaran harga.
                     @else
@@ -55,7 +55,7 @@
                 </p>
             </div>
 
-            <x-search.box :value="$query" id="cari-ternak" :autofocus="! $hasQuery" class="max-w-3xl" />
+            <x-search.box :value="$query" id="cari-ternak" :autofocus="! $hasQuery" class="max-w-2xl" />
 
             @if ($hasQuery && $suggestion && $suggestion['applied'])
                 <x-alert tone="info" icon="sparkles" class="motion-safe:animate-fade-up">

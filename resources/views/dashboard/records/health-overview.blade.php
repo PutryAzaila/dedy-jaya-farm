@@ -74,7 +74,7 @@
             </template>
 
             {{-- Task cards --}}
-            <ul x-show="!loading && items.length" class="flex flex-col gap-3">
+            <ul x-show="!loading && items.length" class="grid grid-cols-1 gap-3 2xl:grid-cols-2">
                 <template x-for="(task, index) in items" :key="task.id">
                     <li class="motion-safe:animate-fade-up" :style="`animation-delay:${Math.min(index, 8) * 40}ms`">
                         <article class="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line sm:flex-row sm:items-center">

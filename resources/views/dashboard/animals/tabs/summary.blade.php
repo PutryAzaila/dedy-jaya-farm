@@ -24,7 +24,7 @@
             {{-- Needs attention --}}
             <section x-show="attention.length" x-cloak class="flex flex-col gap-3 rounded-card bg-warn-50 p-5 ring-1 ring-warn-100 lg:col-span-3" aria-labelledby="judul-perhatian">
                 <h2 id="judul-perhatian" class="flex items-center gap-2 text-lg font-bold text-warn-700"><x-icon name="alert" class="size-5" /> Perlu perhatian</h2>
-                <ul class="flex flex-col gap-2">
+                <ul class="flex max-w-3xl flex-col gap-2">
                     <template x-for="item in attention" :key="item.text">
                         <li class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <span class="font-semibold text-ink" x-text="item.text"></span>

@@ -49,7 +49,7 @@
                 </p>
             </div>
 
-            <x-form.search action="{{ route('search') }}" id="cari-katalog" label="Cari ternak" size="lg" placeholder="Contoh: sapi limosin 25 juta"
+            <x-form.search action="{{ route('search') }}" id="cari-katalog" label="Cari ternak" size="lg" class="max-w-2xl" placeholder="Contoh: sapi limosin 25 juta"
                 hint="Tulis jenis, ras, atau harga yang Anda cari, lalu tekan Cari.">
                 <x-slot:button><x-button type="submit" size="lg" icon="search" class="shrink-0"><span class="max-sm:sr-only">Cari</span></x-button></x-slot:button>
             </x-form.search>
