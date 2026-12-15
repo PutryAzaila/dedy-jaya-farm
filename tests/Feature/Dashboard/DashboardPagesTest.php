@@ -28,6 +28,34 @@ class DashboardPagesTest extends TestCase
             ->assertSee('noindex', false);
     }
 
+    public function test_home_orders_greeting_then_stock_summary_then_quick_actions_then_tasks(): void
+    {
+        $html = $this->actingAs(User::factory()->owner()->create(['name' => 'Budi Santoso']))
+            ->get('/dashboard')
+            ->assertOk()
+            ->getContent();
+
+        $positions = array_map(
+            fn (string $needle): int|false => strpos($html, $needle),
+            ['Budi', 'id="judul-ringkasan"', 'id="judul-aksi-cepat"', 'id="judul-tugas"'],
+        );
+
+        $this->assertNotContains(false, $positions);
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, $positions, 'Home sections must follow: greeting, Ringkasan ternak, Aksi cepat, Perlu dikerjakan.');
+        $this->assertStringContainsString('Aksi cepat', $html);
+    }
+
+    public function test_home_task_cards_show_only_the_top_three_items_with_a_see_all_link(): void
+    {
+        $card = file_get_contents(resource_path('views/pages/dashboard/partials/task-card.blade.php'));
+
+        $this->assertStringContainsString('.slice(0, 3)', $card);
+        $this->assertStringNotContainsString('.slice(0, 5)', $card);
+        $this->assertStringContainsString('Lihat semua', $card);
+    }
+
     public function test_reports_page_requires_finance_permission(): void
     {
         $this->actingAs(User::factory()->worker()->create())->get('/dashboard/laporan')->assertForbidden();

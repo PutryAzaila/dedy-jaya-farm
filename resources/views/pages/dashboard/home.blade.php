@@ -34,28 +34,56 @@
             </p>
         </header>
 
-        {{-- Quick actions --}}
-        @if (count($quickActions))
-            <section aria-labelledby="judul-aksi-cepat" class="flex flex-col gap-3">
-                <h2 id="judul-aksi-cepat" class="text-lg font-bold text-brand-900">Mau mengerjakan apa?</h2>
-                <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
-                    @foreach ($quickActions as $action)
-                        <li>
-                            <a href="{{ $action['url'] }}"
-                                class="hover-lift focus-ring flex h-full min-h-[4.5rem] items-center gap-4 rounded-card border border-brand-900/6 bg-white p-4 shadow-card">
-                                <span class="grid size-12 shrink-0 place-items-center rounded-xl {{ $action['tone'] }}"><x-ui.icon :name="$action['icon']" class="size-6" /></span>
-                                <span class="flex min-w-0 flex-1 flex-col">
-                                    <span class="font-bold leading-snug text-brand-900">{{ $action['label'] }}</span>
-                                    <span class="text-sm text-ink-muted">{{ $action['hint'] }}</span>
-                                </span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
-
         @if ($canSeeDashboard)
+            {{-- Stats --}}
+            <section aria-labelledby="judul-ringkasan" class="flex flex-col gap-4">
+                <h2 id="judul-ringkasan" class="text-lg font-bold text-brand-900">Ringkasan ternak</h2>
+
+                <div x-show="loading.stats" class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true">
+                    <x-ui.skeleton variant="stat" :count="4" />
+                </div>
+
+                <template x-if="!loading.stats && errors.stats">
+                    <x-ui.alert tone="danger" title="Ringkasan gagal dimuat">
+                        Coba muat ulang sebentar lagi.
+                        <x-slot:actions><x-ui.button size="sm" variant="secondary" icon="refresh" @click="loadStats()">Coba lagi</x-ui.button></x-slot:actions>
+                    </x-ui.alert>
+                </template>
+
+                <template x-if="!loading.stats && stats">
+                    <div class="flex flex-col gap-6">
+                        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" x-reveal.stagger>
+                            @include('pages.dashboard.partials.stat', ['label' => 'Ternak aktif', 'icon' => 'grid', 'tone' => 'bg-brand-100 text-brand-800', 'value' => 'stats.stock.total_active', 'hint' => "'Tersedia + sudah dipesan'", 'href' => url('/dashboard/ternak')])
+                            <template x-for="row in stats.stock.by_species" :key="row.species.value">
+                                @include('pages.dashboard.partials.stat', ['label' => null, 'labelExpr' => 'row.species.label', 'iconExpr' => true, 'tone' => 'bg-accent-100 text-accent-800', 'value' => 'row.total', 'hint' => '`${row.available} tersedia · ${row.booked} dipesan`', 'hrefExpr' => "'".url('/dashboard/ternak')."?species=' + row.species.value"])
+                            </template>
+                            @include('pages.dashboard.partials.stat', ['label' => 'Ditimbang bulan ini', 'icon' => 'scale', 'tone' => 'bg-info-100 text-info-700', 'value' => 'stats.activity.weights_this_month', 'hint' => '`dari ${stats.stock.total_active} ternak aktif`'])
+                        </div>
+
+                        <template x-if="stats.finance">
+                            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                                <x-ui.card class="lg:col-span-2">
+                                    <x-slot:header>
+                                        <span>Pendapatan 6 bulan terakhir</span>
+                                        <a href="{{ url('/dashboard/laporan') }}" class="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-brand-700 hover:text-brand-900">Lihat laporan</a>
+                                    </x-slot:header>
+                                    <p class="nums text-2xl font-extrabold text-brand-900" x-text="$fmt.rupiah(stats.finance.revenue_total)"></p>
+                                    <p class="mb-4 text-sm text-ink-muted" x-text='`${stats.finance.sales_count} ternak terjual`'></p>
+                                    <div class="relative h-56" x-intersect.once="drawRevenue($refs.revenue)">
+                                        <canvas x-ref="revenue" role="img" :aria-label="revenueSummary"></canvas>
+                                        <div x-show="!chartReady" class="absolute inset-0" aria-hidden="true"><x-ui.skeleton variant="chart" :label="false" class="h-full !p-0 !shadow-none" /></div>
+                                    </div>
+                                </x-ui.card>
+                                <div class="grid grid-cols-2 gap-3 lg:grid-cols-1">
+                                    @include('pages.dashboard.partials.stat', ['label' => 'Terjual bulan ini', 'icon' => 'cash', 'tone' => 'bg-success-100 text-success-700', 'value' => 'stats.finance.this_month.total', 'format' => 'rupiahShort', 'hint' => '`${stats.finance.this_month.count} ekor`'])
+                                    @include('pages.dashboard.partials.stat', ['label' => 'Uang muka (DP) aktif', 'icon' => 'tag', 'tone' => 'bg-warn-100 text-warn-700', 'value' => 'stats.finance.active_down_payment_total', 'format' => 'rupiahShort', 'hint' => '`dari ${stats.finance.active_bookings_count} booking`', 'href' => url('/dashboard/penjualan#booking')])
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </section>
+
             {{-- Onboarding checklist --}}
             <template x-if="today?.onboarding && !today.onboarding.completed">
                 <section x-data="{ expanded: false }" aria-labelledby="judul-mulai" class="rounded-card bg-brand-800 p-5 text-white shadow-card sm:p-6"
@@ -93,7 +121,30 @@
                     </ol>
                 </section>
             </template>
+        @endif
 
+        {{-- Quick actions --}}
+        @if (count($quickActions))
+            <section aria-labelledby="judul-aksi-cepat" class="flex flex-col gap-3">
+                <h2 id="judul-aksi-cepat" class="text-lg font-bold text-brand-900">Aksi cepat</h2>
+                <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" x-reveal.stagger>
+                    @foreach ($quickActions as $action)
+                        <li>
+                            <a href="{{ $action['url'] }}"
+                                class="hover-lift focus-ring flex h-full min-h-[4.5rem] items-center gap-4 rounded-card border border-brand-900/6 bg-white p-4 shadow-card">
+                                <span class="grid size-12 shrink-0 place-items-center rounded-xl {{ $action['tone'] }}"><x-ui.icon :name="$action['icon']" class="size-6" /></span>
+                                <span class="flex min-w-0 flex-1 flex-col">
+                                    <span class="font-bold leading-snug text-brand-900">{{ $action['label'] }}</span>
+                                    <span class="text-sm text-ink-muted">{{ $action['hint'] }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if ($canSeeDashboard)
             {{-- Tasks --}}
             <section aria-labelledby="judul-tugas" class="flex flex-col gap-4">
                 <div class="flex items-center justify-between gap-3">
@@ -173,55 +224,6 @@
                         ])
                     </template>
                 </div>
-            </section>
-
-            {{-- Stats --}}
-            <section aria-labelledby="judul-ringkasan" class="flex flex-col gap-4">
-                <h2 id="judul-ringkasan" class="text-lg font-bold text-brand-900">Ringkasan ternak</h2>
-
-                <div x-show="loading.stats" class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true">
-                    <x-ui.skeleton variant="stat" :count="4" />
-                </div>
-
-                <template x-if="!loading.stats && errors.stats">
-                    <x-ui.alert tone="danger" title="Ringkasan gagal dimuat">
-                        Coba muat ulang sebentar lagi.
-                        <x-slot:actions><x-ui.button size="sm" variant="secondary" icon="refresh" @click="loadStats()">Coba lagi</x-ui.button></x-slot:actions>
-                    </x-ui.alert>
-                </template>
-
-                <template x-if="!loading.stats && stats">
-                    <div class="flex flex-col gap-6">
-                        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" x-reveal.stagger>
-                            @include('pages.dashboard.partials.stat', ['label' => 'Ternak aktif', 'icon' => 'grid', 'tone' => 'bg-brand-100 text-brand-800', 'value' => 'stats.stock.total_active', 'hint' => "'Tersedia + sudah dipesan'", 'href' => url('/dashboard/ternak')])
-                            <template x-for="row in stats.stock.by_species" :key="row.species.value">
-                                @include('pages.dashboard.partials.stat', ['label' => null, 'labelExpr' => 'row.species.label', 'iconExpr' => true, 'tone' => 'bg-accent-100 text-accent-800', 'value' => 'row.total', 'hint' => '`${row.available} tersedia · ${row.booked} dipesan`', 'hrefExpr' => "'".url('/dashboard/ternak')."?species=' + row.species.value"])
-                            </template>
-                            @include('pages.dashboard.partials.stat', ['label' => 'Ditimbang bulan ini', 'icon' => 'scale', 'tone' => 'bg-info-100 text-info-700', 'value' => 'stats.activity.weights_this_month', 'hint' => '`dari ${stats.stock.total_active} ternak aktif`'])
-                        </div>
-
-                        <template x-if="stats.finance">
-                            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                                <x-ui.card class="lg:col-span-2">
-                                    <x-slot:header>
-                                        <span>Pendapatan 6 bulan terakhir</span>
-                                        <a href="{{ url('/dashboard/laporan') }}" class="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-brand-700 hover:text-brand-900">Lihat laporan</a>
-                                    </x-slot:header>
-                                    <p class="nums text-2xl font-extrabold text-brand-900" x-text="$fmt.rupiah(stats.finance.revenue_total)"></p>
-                                    <p class="mb-4 text-sm text-ink-muted" x-text='`${stats.finance.sales_count} ternak terjual`'></p>
-                                    <div class="relative h-56" x-intersect.once="drawRevenue($refs.revenue)">
-                                        <canvas x-ref="revenue" role="img" :aria-label="revenueSummary"></canvas>
-                                        <div x-show="!chartReady" class="absolute inset-0" aria-hidden="true"><x-ui.skeleton variant="chart" :label="false" class="h-full !p-0 !shadow-none" /></div>
-                                    </div>
-                                </x-ui.card>
-                                <div class="grid grid-cols-2 gap-3 lg:grid-cols-1">
-                                    @include('pages.dashboard.partials.stat', ['label' => 'Terjual bulan ini', 'icon' => 'cash', 'tone' => 'bg-success-100 text-success-700', 'value' => 'stats.finance.this_month.total', 'format' => 'rupiahShort', 'hint' => '`${stats.finance.this_month.count} ekor`'])
-                                    @include('pages.dashboard.partials.stat', ['label' => 'Uang muka (DP) aktif', 'icon' => 'tag', 'tone' => 'bg-warn-100 text-warn-700', 'value' => 'stats.finance.active_down_payment_total', 'format' => 'rupiahShort', 'hint' => '`dari ${stats.finance.active_bookings_count} booking`', 'href' => url('/dashboard/penjualan#booking')])
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </template>
             </section>
         @endif
 

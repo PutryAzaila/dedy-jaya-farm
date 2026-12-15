@@ -27,7 +27,7 @@
         <span class="nums grid min-w-9 place-items-center rounded-full px-2.5 py-1 text-sm font-bold {{ $countTone }}" x-text="{{ $count }}"></span>
     </header>
     <ul class="flex flex-col divide-y divide-line px-4">
-        <template x-for="item in ({{ $list }}).slice(0, 5)" :key="item.id ?? item.animal.id">
+        <template x-for="item in ({{ $list }}).slice(0, 3)" :key="item.id ?? item.animal.id">
             <li class="relative flex items-center gap-3 py-3">
                 <a :href="item.animal.admin_url" class="focus-ring shrink-0 rounded-xl" tabindex="-1" aria-hidden="true">
                     <template x-if="item.animal.cover_url">
@@ -84,7 +84,7 @@
     </ul>
     <a href="{{ $moreUrl }}"
         class="focus-ring mt-auto flex min-h-12 items-center justify-center gap-1 border-t border-line text-sm font-semibold text-brand-700 hover:bg-brand-50">
-        <span x-text="{{ $count }} > 5 ? `Lihat semua (${ {{ $count }} })` : 'Buka halaman lengkap'"></span>
+        <span x-text="`Lihat semua (${ {{ $count }} })`"></span>
         <x-ui.icon name="chevron-right" class="size-4" />
     </a>
 </article>
