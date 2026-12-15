@@ -30,6 +30,29 @@ class LayoutsTest extends TestCase
         $this->assertStringNotContainsString('dashboard/laporan', $html);
     }
 
+    public function test_worker_bottom_tab_bar_links_to_health_instead_of_forbidden_qr_page(): void
+    {
+        $html = $this->renderDashboardFor(User::factory()->worker()->create());
+        $tabBar = $this->bottomTabBar($html);
+
+        $this->assertStringNotContainsString(url('/dashboard/qr'), $tabBar);
+        $this->assertStringContainsString(url('/dashboard/kesehatan'), $tabBar);
+    }
+
+    public function test_owner_bottom_tab_bar_links_to_qr_page(): void
+    {
+        $tabBar = $this->bottomTabBar($this->renderDashboardFor(User::factory()->owner()->create()));
+
+        $this->assertStringContainsString(url('/dashboard/qr'), $tabBar);
+    }
+
+    private function bottomTabBar(string $html): string
+    {
+        $start = (int) strpos($html, 'aria-label="Menu bawah"');
+
+        return substr($html, $start, (int) strpos($html, '</nav>', $start) - $start);
+    }
+
     public function test_owner_sees_management_menus_and_dashboard_is_noindex(): void
     {
         $html = $this->renderDashboardFor(User::factory()->owner()->create());

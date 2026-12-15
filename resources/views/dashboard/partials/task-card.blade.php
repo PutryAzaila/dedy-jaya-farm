@@ -29,7 +29,7 @@
     <ul class="flex flex-col divide-y divide-line px-4">
         <template x-for="item in ({{ $list }}).slice(0, 5)" :key="item.id ?? item.animal.id">
             <li class="flex items-center gap-3 py-3">
-                <a :href="item.animal.admin_url" class="focus-ring shrink-0 rounded-xl">
+                <a :href="item.animal.admin_url" class="focus-ring shrink-0 rounded-xl" tabindex="-1" aria-hidden="true">
                     <template x-if="item.animal.cover_url">
                         <img :src="item.animal.cover_url" alt="" class="size-12 rounded-xl object-cover" loading="lazy">
                     </template>

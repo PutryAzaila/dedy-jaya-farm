@@ -78,10 +78,13 @@
         ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard')],
         ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*')],
     ];
-    $tabItemsRight = [
-        ['label' => 'QR', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*')],
-    ];
-    $moreActive = collect($menu)->pluck('items')->flatten(1)->contains(fn ($item) => $item['active'] && ! in_array($item['label'], ['Beranda', 'Ternak', 'QR Code']));
+    // 4th tab follows permissions: QR for owners, health schedule for workers without qr.manage (never a 403 link).
+    $tabItemsRight = collect([
+        ['label' => 'QR', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'menuLabel' => 'QR Code', 'permission' => 'qr.manage'],
+        ['label' => 'Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'menuLabel' => 'Kesehatan & Jadwal', 'permission' => 'health.manage'],
+    ])->filter(fn ($item) => $can($item['permission']))->take(1)->values()->all();
+    $tabBarLabels = ['Beranda', 'Ternak', ...array_column($tabItemsRight, 'menuLabel')];
+    $moreActive = collect($menu)->pluck('items')->flatten(1)->contains(fn ($item) => $item['active'] && ! in_array($item['label'], $tabBarLabels));
     $logoutUrl ??= \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/dashboard/keluar');
     $initials = $user ? collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->join('') : '?';
     $hideTabBar ??= false;
@@ -191,7 +194,7 @@
     {{-- Mobile bottom tab bar --}}
     @unless ($hideTabBar)
         <nav aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-nav]" data-print-hide>
-            <ul class="mx-auto grid h-[4.5rem] max-w-lg grid-cols-5 items-stretch">
+            <ul @class(['mx-auto grid h-[4.5rem] max-w-lg items-stretch', $tabItemsRight ? 'grid-cols-5' : 'grid-cols-4'])>
                 @foreach ($tabItems as $item)
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
