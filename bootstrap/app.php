@@ -22,6 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
 
+        /*
+         * Only answer requests for the APP_URL host (and its subdomains). Absolute URLs in the cached
+         * sitemap, robots.txt and llms*.txt are built from the request host, so a forged Host header
+         * must never reach them. TrustHosts is skipped automatically in local and testing.
+         */
+        $middleware->trustHosts();
+
         $middleware->web(append: [
             EnsureSetupComplete::class,
             EnsureUserIsActive::class,
