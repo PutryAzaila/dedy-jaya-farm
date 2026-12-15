@@ -14,9 +14,26 @@ class EloquentBreedRepository implements BreedRepository
     /**
      * @return Collection<int, Breed>
      */
-    public function forSpecies(Species $species): Collection
+    public function forSpecies(Species $species, string $term = ''): Collection
     {
-        return Breed::query()->ofSpecies($species)->ordered()->get();
+        $term = Str::lower(trim($term));
+
+        if ($term === '') {
+            return Breed::query()->ofSpecies($species)->ordered()->get();
+        }
+
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
+        $like = "%{$escaped}%";
+
+        return Breed::query()
+            ->ofSpecies($species)
+            ->where(fn (Builder $query) => $query
+                ->whereRaw("lower(name) like ? escape '!'", [$like])
+                ->orWhereRaw("lower(slug) like ? escape '!'", [$like])
+                ->orWhereRaw("lower(cast(aliases as char)) like ? escape '!'", [$like]))
+            ->orderByRaw("case when lower(name) = ? then 0 when lower(name) like ? escape '!' then 1 else 2 end", [$term, "{$escaped}%"])
+            ->ordered()
+            ->get();
     }
 
     public function findByName(Species $species, string $name): ?Breed

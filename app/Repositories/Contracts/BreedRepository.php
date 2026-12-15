@@ -12,9 +12,11 @@ use Illuminate\Database\Eloquent\Collection;
 interface BreedRepository
 {
     /**
+     * Ordered breeds of the species; a non-empty term keeps names, slugs or aliases containing it (exact name first).
+     *
      * @return Collection<int, Breed>
      */
-    public function forSpecies(Species $species): Collection;
+    public function forSpecies(Species $species, string $term = ''): Collection;
 
     /**
      * Case-insensitive match on name or slug within the species.

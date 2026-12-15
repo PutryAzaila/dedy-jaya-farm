@@ -19,7 +19,7 @@ class BreedController extends ApiController
 
     public function index(IndexBreedsRequest $request): AnonymousResourceCollection
     {
-        return BreedResource::collection($this->breeds->forSpecies($request->species()));
+        return BreedResource::collection($this->breeds->forSpecies($request->species(), $request->term()));
     }
 
     public function store(StoreBreedRequest $request): JsonResponse

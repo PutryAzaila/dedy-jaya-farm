@@ -16,11 +16,13 @@ class BreedService
     public function __construct(private readonly BreedRepository $breeds) {}
 
     /**
+     * Breeds of the species, optionally narrowed to names/aliases containing the typed term.
+     *
      * @return Collection<int, Breed>
      */
-    public function forSpecies(Species $species): Collection
+    public function forSpecies(Species $species, string $term = ''): Collection
     {
-        return $this->breeds->forSpecies($species);
+        return $this->breeds->forSpecies($species, $term);
     }
 
     /**

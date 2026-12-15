@@ -20,7 +20,10 @@ class IndexBreedsRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['species' => ['required', Rule::enum(Species::class)]];
+        return [
+            'species' => ['required', Rule::enum(Species::class)],
+            'q' => ['nullable', 'string', 'max:100'],
+        ];
     }
 
     /**
@@ -37,5 +40,13 @@ class IndexBreedsRequest extends FormRequest
     public function species(): Species
     {
         return Species::from($this->validated('species'));
+    }
+
+    /**
+     * Typed text from the combobox; empty means "all breeds of the species".
+     */
+    public function term(): string
+    {
+        return trim((string) $this->validated('q', ''));
     }
 }

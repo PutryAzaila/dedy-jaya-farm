@@ -24,6 +24,29 @@ class BreedApiTest extends TestCase
             ->assertJsonStructure(['data' => [['id', 'species', 'name', 'slug']]]);
     }
 
+    public function test_breeds_are_filtered_by_typed_name_or_alias_with_best_match_first(): void
+    {
+        Breed::factory()->cow()->create(['name' => 'Limousin', 'slug' => 'limousin', 'sort_order' => 1]);
+        Breed::factory()->cow()->create(['name' => 'Angus', 'slug' => 'angus', 'sort_order' => 3]);
+        Breed::factory()->cow()->create(['name' => 'Brangus', 'slug' => 'brangus', 'sort_order' => 2]);
+        Breed::factory()->cow()->create(['name' => 'Peranakan Ongole', 'slug' => 'peranakan-ongole', 'aliases' => ['po'], 'sort_order' => 4]);
+        Breed::factory()->goat()->create(['name' => 'Anglo Nubian', 'slug' => 'anglo-nubian']);
+
+        $worker = User::factory()->worker()->create();
+
+        $this->actingAs($worker)->getJson('/api/v1/breeds?species=cow&q=ANG')
+            ->assertOk()
+            ->assertJsonPath('data.*.name', ['Angus', 'Brangus']);
+
+        $this->actingAs($worker)->getJson('/api/v1/breeds?species=cow&q=po')
+            ->assertOk()
+            ->assertJsonPath('data.*.name', ['Peranakan Ongole']);
+
+        $this->actingAs($worker)->getJson('/api/v1/breeds?species=cow&q=50%25')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+    }
+
     public function test_species_filter_is_required(): void
     {
         $this->actingAs(User::factory()->worker()->create())

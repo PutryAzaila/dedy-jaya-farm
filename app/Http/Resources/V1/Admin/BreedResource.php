@@ -21,6 +21,7 @@ class BreedResource extends JsonResource
             'species' => $this->species->value,
             'name' => $this->name,
             'slug' => $this->slug,
+            'aliases' => array_values($this->aliases ?? []),
         ];
     }
 }
