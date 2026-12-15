@@ -40,7 +40,7 @@
                         </div>
                         <x-form.input name="name" label="Nama" required icon="user" autocomplete="name" x-model="form.name" alpine-error="errors.name" />
                         <x-form.input name="email" type="email" label="Email" required icon="mail" autocomplete="email" inputmode="email" autocapitalize="none"
-                            hint="Dipakai untuk masuk dan jika lupa kata sandi." x-model="form.email" alpine-error="errors.email" />
+                            hint="Dipakai untuk masuk ke dashboard." x-model="form.email" alpine-error="errors.email" />
                         <div x-show="emailChanged" x-cloak>
                             <x-form.password name="current_password" id="profile-current-password" label="Kata sandi sekarang" required autocomplete="current-password"
                                 hint="Untuk keamanan, ganti email perlu kata sandi Anda." x-model="form.current_password" alpine-error="errors.current_password" />
@@ -68,7 +68,7 @@
                         <x-button type="submit" block icon="lock" loading-when="saving">
                             <span x-text="saving ? 'Menyimpan…' : 'Ganti kata sandi'">Ganti kata sandi</span>
                         </x-button>
-                        <p class="text-sm text-ink-muted">Lupa kata sandi sekarang? Keluar, lalu pilih <strong>Lupa kata sandi?</strong> di halaman masuk.</p>
+                        <p class="text-sm text-ink-muted">Lupa kata sandi sekarang? Minta pemilik peternakan membuatkan kata sandi baru.</p>
                     </form>
                 </x-card>
             @endif

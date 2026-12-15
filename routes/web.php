@@ -3,7 +3,6 @@
 use App\Enums\PermissionKey;
 use App\Http\Controllers\Web\Animals\AnimalPageController as DashboardAnimalPageController;
 use App\Http\Controllers\Web\Auth\LogoutController;
-use App\Http\Controllers\Web\Auth\ResetPasswordPageController;
 use App\Http\Controllers\Web\Public\AnimalPageController;
 use App\Http\Controllers\Web\Public\CatalogController;
 use App\Http\Controllers\Web\Public\HomeController;
@@ -62,11 +61,7 @@ Route::get('setup', SetupPageController::class)->name('setup');
 Route::redirect('login', '/dashboard/masuk');
 Route::redirect('admin', '/dashboard/masuk');
 
-Route::middleware('guest')->prefix('dashboard')->group(function (): void {
-    Route::view('masuk', 'auth.login')->name('login');
-    Route::view('lupa-sandi', 'auth.forgot-password')->name('password.request');
-    Route::get('lupa-sandi/{token}', ResetPasswordPageController::class)->name('password.reset');
-});
+Route::view('dashboard/masuk', 'auth.login')->middleware('guest')->name('login');
 
 /*
 | Dashboard shells (/dashboard/*). Data comes from /api/v1. Every page names the

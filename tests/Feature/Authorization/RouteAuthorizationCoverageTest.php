@@ -21,7 +21,7 @@ class RouteAuthorizationCoverageTest extends TestCase
      *
      * @var list<string>
      */
-    private const array PUBLIC_DASHBOARD_ROUTES = ['login', 'logout', 'password.request', 'password.reset'];
+    private const array PUBLIC_DASHBOARD_ROUTES = ['login', 'logout'];
 
     /**
      * API routes reachable without a permission: public site data, search, setup wizard,
@@ -43,8 +43,6 @@ class RouteAuthorizationCoverageTest extends TestCase
         'api.v1.setup.store',
         'api.v1.auth.login',
         'api.v1.auth.logout',
-        'api.v1.auth.password.email',
-        'api.v1.auth.password.reset',
         'api.v1.me',
     ];
 

@@ -6,10 +6,8 @@ use App\Enums\PermissionKey;
 use App\Exceptions\BusinessRuleException;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepository;
-use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 /**
@@ -90,42 +88,6 @@ class AuthService
     }
 
     /**
-     * Email a reset link to an active account. Always succeeds silently so the answer
-     * never reveals whether an email address is registered.
-     */
-    public function sendResetLink(string $email): void
-    {
-        Password::sendResetLink([
-            'email' => mb_strtolower(trim($email)),
-            'is_active' => true,
-        ]);
-    }
-
-    /**
-     * Save the new password from an emailed link. Only active accounts can use a link (a link
-     * sent before the account was deactivated stops working), and every device is signed out.
-     *
-     * @param  array{token: string, email: string, password: string}  $credentials
-     *
-     * @throws BusinessRuleException when the token is invalid or expired
-     */
-    public function resetPassword(array $credentials): void
-    {
-        $status = Password::reset(
-            [...$credentials, 'email' => mb_strtolower(trim($credentials['email'])), 'is_active' => true],
-            function (User $user, string $password): void {
-                $this->users->update($user, ['password' => $password]);
-                $this->users->signOutEverywhere($user);
-                event(new PasswordReset($user));
-            },
-        );
-
-        if ($status !== Password::PasswordReset) {
-            throw BusinessRuleException::withMessages(['email' => __($status === Password::ResetThrottled ? 'passwords.throttled' : 'passwords.token')]);
-        }
-    }
-
-    /**
      * Permission slugs the user holds (owners hold everything).
      *
      * @return list<string>
@@ -162,8 +124,7 @@ class AuthService
             && ! str_contains($path, '\\')
             && ! str_contains($path, '//')
             && ! str_starts_with($path, '/dashboard/masuk')
-            && ! str_starts_with($path, '/dashboard/keluar')
-            && ! str_starts_with($path, '/dashboard/lupa-sandi');
+            && ! str_starts_with($path, '/dashboard/keluar');
     }
 
     private function pathFromUrl(?string $url): ?string

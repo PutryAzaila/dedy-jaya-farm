@@ -35,7 +35,7 @@ class UpdateProfileRequest extends FormRequest
 
     /**
      * Changing the login email needs the current password, so a borrowed or stolen
-     * session cannot take over the account through "lupa kata sandi".
+     * session cannot quietly move the account to another email address.
      */
     public function changesEmail(): bool
     {

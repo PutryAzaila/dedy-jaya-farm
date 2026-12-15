@@ -1,5 +1,5 @@
 {{--
-    Centered friendly card layout for login, setup wizard, password reset. Always noindex.
+    Centered friendly card layout for login and the setup wizard. Always noindex.
 
     Usage:
       @extends('layouts.auth', ['title' => 'Masuk', 'page' => 'auth/login', 'illustration' => 'barn', 'wide' => false])

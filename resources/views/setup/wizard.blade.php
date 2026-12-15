@@ -72,7 +72,7 @@
                     <p class="-mt-3 text-ink-muted">Akun ini dipakai untuk masuk ke dashboard. Pemilik bisa mengatur semuanya.</p>
                     <x-form.input name="owner_name" label="Nama Anda" required icon="user" autocomplete="name" x-model="form.owner_name" x-ref="owner_name" alpine-error="errors.owner_name" />
                     <x-form.input name="owner_email" type="email" label="Email" required icon="mail" autocomplete="email" inputmode="email" autocapitalize="none"
-                        hint="Dipakai untuk masuk dan jika lupa kata sandi." x-model="form.owner_email" alpine-error="errors.owner_email" />
+                        hint="Dipakai untuk masuk ke dashboard." x-model="form.owner_email" alpine-error="errors.owner_email" />
                     <x-form.input name="owner_phone" type="tel" label="Nomor HP" optional icon="phone" inputmode="tel" autocomplete="tel"
                         x-model="form.owner_phone" alpine-error="errors.owner_phone" />
                     <x-form.password name="password" label="Kata sandi" required autocomplete="new-password" hint="Minimal 8 karakter."

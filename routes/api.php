@@ -8,7 +8,6 @@ use App\Http\Controllers\Api\V1\Animals\AnimalTrashController;
 use App\Http\Controllers\Api\V1\Animals\AnimalVisibilityController;
 use App\Http\Controllers\Api\V1\Animals\BreedController;
 use App\Http\Controllers\Api\V1\Auth\CurrentUserController;
-use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
 use App\Http\Controllers\Api\V1\Dashboard\ReportController;
 use App\Http\Controllers\Api\V1\Dashboard\StatsController;
@@ -81,11 +80,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     });
 
     Route::post('auth/login', [SessionController::class, 'store'])->middleware('throttle:login')->name('auth.login');
-
-    Route::controller(PasswordResetController::class)->middleware('throttle:password-reset')->group(function (): void {
-        Route::post('auth/forgot-password', 'sendLink')->name('auth.password.email');
-        Route::post('auth/reset-password', 'reset')->name('auth.password.reset');
-    });
 
     /*
     | QR images are not rate limited: the QR page shows one thumbnail per tag (cached server-side).

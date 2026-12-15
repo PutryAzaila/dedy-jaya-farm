@@ -32,7 +32,5 @@
 @endsection
 
 @section('below')
-    <a href="{{ route('password.request') }}" class="focus-ring inline-flex min-h-12 items-center rounded-lg px-2 font-semibold text-brand-700 underline-offset-4 hover:underline">
-        Lupa kata sandi?
-    </a>
+    <p class="px-2 text-center text-ink-muted">Lupa kata sandi? Minta pemilik peternakan membuatkan kata sandi baru.</p>
 @endsection

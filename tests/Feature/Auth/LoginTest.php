@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -32,8 +33,23 @@ class LoginTest extends TestCase
             ->assertOk()
             ->assertSee('data-page="auth/login"', false)
             ->assertSee('Ingat saya')
-            ->assertSee('Lupa kata sandi?')
+            ->assertSee('Lupa kata sandi? Minta pemilik peternakan membuatkan kata sandi baru.')
+            ->assertDontSee('lupa-sandi')
             ->assertSee('noindex', false);
+    }
+
+    public function test_self_service_password_reset_is_not_available(): void
+    {
+        $user = $this->makeUser();
+
+        $this->assertFalse(Route::has('password.request'));
+        $this->assertFalse(Route::has('password.reset'));
+        $this->get('/dashboard/lupa-sandi')->assertNotFound();
+        $this->get('/dashboard/lupa-sandi/token-apa-saja')->assertNotFound();
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertNotFound();
+        $this->postJson('/api/v1/auth/reset-password', [
+            'token' => 'x', 'email' => $user->email, 'password' => 'SandiBaru!2026', 'password_confirmation' => 'SandiBaru!2026',
+        ])->assertNotFound();
     }
 
     public function test_remember_me_checkbox_starts_unchecked(): void
