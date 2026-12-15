@@ -50,7 +50,8 @@ class SeoService
 
     /**
      * /sapi and /kambing. A searched, filtered or re-sorted list is noindex with the plain species
-     * page as canonical; plain pages 2+ are canonical to themselves with prev/next links.
+     * page as canonical; plain pages 2+ with results are canonical to themselves with prev/next links; a page past the
+     * last is noindex with the plain species page as canonical and no prev/next.
      *
      * @param  LengthAwarePaginator<int, Animal>  $page
      */
@@ -59,6 +60,8 @@ class SeoService
         $heading = $species->label().' dijual';
         $base = url('/'.$species->urlPrefix());
         $current = $page->currentPage();
+        $outOfRange = $current > max(1, $page->lastPage());
+        $paged = ! $narrowed && ! $outOfRange;
         $crumbs = [['label' => 'Beranda', 'url' => url('/')], ['label' => $species->label(), 'url' => $base]];
 
         return new SeoData(
@@ -69,8 +72,8 @@ class SeoService
                 strtolower($species->label()),
                 $this->farmName(),
             ),
-            canonical: $current > 1 && ! $narrowed ? $base.'?page='.$current : $base,
-            robots: $narrowed || $current > max(1, $page->lastPage()) ? 'noindex, follow' : 'index, follow',
+            canonical: $current > 1 && $paged ? $base.'?page='.$current : $base,
+            robots: $narrowed || $outOfRange ? 'noindex, follow' : 'index, follow',
             image: $this->defaultImage(),
             siteName: $this->farmName(),
             jsonLd: [
@@ -78,8 +81,8 @@ class SeoService
                 $this->collectionPage($heading, $base, $page),
                 $this->breadcrumbList($crumbs),
             ],
-            prev: ! $narrowed && $current > 1 ? ($current === 2 ? $base : $base.'?page='.($current - 1)) : null,
-            next: ! $narrowed && $page->hasMorePages() ? $base.'?page='.($current + 1) : null,
+            prev: $paged && $current > 1 ? ($current === 2 ? $base : $base.'?page='.($current - 1)) : null,
+            next: $paged && $page->hasMorePages() ? $base.'?page='.($current + 1) : null,
         );
     }
 
@@ -89,12 +92,14 @@ class SeoService
     public function sold(LengthAwarePaginator $page): SeoData
     {
         $base = url('/terjual');
+        $current = $page->currentPage();
+        $outOfRange = $current > max(1, $page->lastPage());
 
         return new SeoData(
             title: $this->title('Ternak yang sudah terjual'),
             description: 'Galeri sapi dan kambing dari '.$this->farmName().' yang sudah sampai ke pembeli. Riwayat timbang dan kesehatannya tetap bisa dilihat.',
-            canonical: $base,
-            robots: $page->currentPage() > 1 ? 'noindex, follow' : 'index, follow',
+            canonical: $current > 1 && ! $outOfRange ? $base.'?page='.$current : $base,
+            robots: $outOfRange ? 'noindex, follow' : 'index, follow',
             image: $this->defaultImage(),
             siteName: $this->farmName(),
             jsonLd: [
@@ -102,6 +107,8 @@ class SeoService
                 $this->collectionPage('Ternak yang sudah terjual', $base, $page),
                 $this->breadcrumbList([['label' => 'Beranda', 'url' => url('/')], ['label' => 'Sudah terjual', 'url' => $base]]),
             ],
+            prev: ! $outOfRange && $current > 1 ? ($current === 2 ? $base : $base.'?page='.($current - 1)) : null,
+            next: ! $outOfRange && $page->hasMorePages() ? $base.'?page='.($current + 1) : null,
         );
     }
 
