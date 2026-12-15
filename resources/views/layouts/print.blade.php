@@ -20,7 +20,7 @@
     @include('layouts.partials.head', ['entry' => 'app', 'pwa' => false, 'noindex' => true, 'seo' => null])
     <style>
         @page { size: A4 {{ $orientation }}; margin: {{ $margin }}; }
-        @media print { .print-sheet { box-shadow: none !important; margin: 0 !important; width: auto !important; min-height: 0 !important; padding: 0 !important; } }
+        @media print { .print-sheet { zoom: 1 !important; box-shadow: none !important; margin: 0 !important; width: auto !important; min-height: 0 !important; padding: 0 !important; } }
     </style>
 </head>
 <body x-data data-page="{{ $page ?? '' }}" class="bg-cream-200 print:bg-white">
@@ -34,10 +34,23 @@
             <x-button icon="printer" onclick="window.print()">Cetak</x-button>
         </div>
     </div>
-    <main class="print-sheet mx-auto my-6 bg-white p-[10mm] text-black shadow-lift {{ $orientation === 'landscape' ? 'min-h-[210mm] w-[297mm]' : 'min-h-[297mm] w-[210mm]' }}">
+    <main class="print-sheet mx-auto my-2 sm:my-6 bg-white p-[10mm] text-black shadow-lift {{ $orientation === 'landscape' ? 'min-h-[210mm] w-[297mm]' : 'min-h-[297mm] w-[210mm]' }}">
         @yield('content')
     </main>
     <x-toast-container />
+    <script>
+        /* Screen preview only: shrink the fixed-mm sheet to the viewport. Print output keeps exact mm (zoom reset in print CSS). */
+        (function () {
+            var sheet = document.querySelector('.print-sheet');
+            var fit = function () {
+                sheet.style.zoom = '';
+                var ratio = (document.documentElement.clientWidth - 16) / sheet.offsetWidth;
+                sheet.style.zoom = ratio < 1 ? String(Math.max(ratio, 0.3)) : '';
+            };
+            fit();
+            window.addEventListener('resize', fit);
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
