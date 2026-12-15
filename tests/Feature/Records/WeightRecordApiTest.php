@@ -65,7 +65,7 @@ class WeightRecordApiTest extends RecordsTestCase
             ->assertJsonPath('summary.adg_kg', 0.5)
             ->assertJsonPath('summary.days_since_last_weighing', 13)
             ->assertJsonPath('summary.max_weight_kg', 2000)
-            ->assertJsonPath('can.manage', false);
+            ->assertJsonPath('can', ['create' => false, 'update' => false, 'delete' => false]);
     }
 
     public function test_worker_records_a_weighing(): void
@@ -399,7 +399,7 @@ class WeightRecordApiTest extends RecordsTestCase
         $animal = Animal::factory()->cow()->create();
         WeightRecord::factory()->for($animal)->create(['weighed_at' => '2026-12-01', 'weight_kg' => 300]);
         $latest = WeightRecord::factory()->for($animal)->create(['weighed_at' => '2026-12-10', 'weight_kg' => 320]);
-        $worker = $this->worker();
+        $worker = $this->recordKeeper();
 
         $this->actingAs($worker)->deleteJson("/api/v1/weights/{$latest->id}")
             ->assertOk()
@@ -425,7 +425,7 @@ class WeightRecordApiTest extends RecordsTestCase
         $deleted->delete();
         WeightRecord::factory()->for($animal)->create(['weighed_at' => '2026-12-10']);
 
-        $this->actingAs($this->worker())->postJson("/api/v1/weights/{$deleted->id}/restore")
+        $this->actingAs($this->recordKeeper())->postJson("/api/v1/weights/{$deleted->id}/restore")
             ->assertUnprocessable()
             ->assertJsonValidationErrors('weighed_at');
 

@@ -39,7 +39,7 @@ class AnimalController extends ApiController
     }
 
     /**
-     * Admin detail: requires animals.view (the policy's "view" ability also lets anyone see
+     * Admin detail: requires dashboard:animals:view (the policy's "view" ability also lets anyone see
      * published animals, which is right for public pages but not for this admin shape).
      */
     public function show(Animal $animal): AnimalResource

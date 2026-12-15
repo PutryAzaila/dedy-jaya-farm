@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Money totals are only shown to users with dashboard.finance.
+ * Money totals are only shown to users with dashboard:finance:view.
  *
  * @property SalesOverview $resource
  */
@@ -21,7 +21,7 @@ class SalesOverviewResource extends JsonResource
     {
         $overview = $this->resource;
         $user = $request->user();
-        $seesFinance = (bool) $user?->can(PermissionKey::DashboardFinance->value);
+        $seesFinance = (bool) $user?->can(PermissionKey::FinanceView->value);
 
         return [
             'pending_requests' => $overview->pendingRequests,
@@ -34,9 +34,10 @@ class SalesOverviewResource extends JsonResource
             'corrections' => $overview->corrections,
             'booking_requests_enabled' => $overview->bookingRequestsEnabled,
             'can' => [
-                'bookings' => (bool) $user?->can(PermissionKey::BookingsManage->value),
-                'sales' => (bool) $user?->can(PermissionKey::SalesManage->value),
-                'correct' => (bool) $user?->can(PermissionKey::SalesCorrect->value),
+                'requests' => (bool) $user?->can(PermissionKey::BookingRequestsView->value),
+                'bookings' => (bool) $user?->can(PermissionKey::BookingsView->value),
+                'sales' => (bool) $user?->can(PermissionKey::SalesView->value),
+                'correct' => (bool) $user?->can(PermissionKey::SaleCorrectionsCreate->value),
             ],
         ];
     }

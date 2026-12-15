@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthorizeAny;
 use App\Http\Middleware\EnsureSetupComplete;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Auth\AuthenticationException;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'setup.complete' => EnsureSetupComplete::class,
+            'can.any' => AuthorizeAny::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

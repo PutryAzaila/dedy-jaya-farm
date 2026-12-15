@@ -19,7 +19,7 @@ class StoreSaleRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::SalesManage->value);
+        return (bool) $this->user()?->can(PermissionKey::SalesCreate->value);
     }
 
     /**

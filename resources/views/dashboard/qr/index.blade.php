@@ -19,16 +19,20 @@
     <x-page-header title="QR Code" subtitle="Label QR di kandang. Pembeli tinggal memindai untuk melihat data ternaknya.">
         <x-slot:actions>
             <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                <x-button icon="plus" size="lg" @click="openCreateSheet()">Buat QR</x-button>
-                <x-button variant="secondary" size="lg" icon="printer" ::href="printLink(selected)" href="{{ route('dashboard.qr.print') }}">
-                    <span x-text="selected.length ? `Cetak ${selected.length} label terpilih` : 'Cetak label'">Cetak label</span>
-                </x-button>
+                @can('dashboard:qr:create')
+                    <x-button icon="plus" size="lg" @click="openCreateSheet()">Buat QR</x-button>
+                @endcan
+                @can('dashboard:qr:print')
+                    <x-button variant="secondary" size="lg" icon="printer" ::href="printLink(selected)" href="{{ route('dashboard.qr.print') }}">
+                        <span x-text="selected.length ? `Cetak ${selected.length} label terpilih` : 'Cetak label'">Cetak label</span>
+                    </x-button>
+                @endcan
             </div>
         </x-slot:actions>
     </x-page-header>
 
     {{-- Main call to action: animals that buyers cannot scan yet --}}
-    <template x-if="stats && stats.animals_without_tag > 0">
+    <template x-if="stats && stats.animals_without_tag > 0 && $store.auth.can('dashboard:qr:create') && $store.auth.can('dashboard:qr:assign')">
         <x-alert tone="warn" icon="alert" title="Ada ternak yang belum punya QR">
             <span x-text="`${stats.animals_without_tag} ternak belum dipasangi QR, jadi pembeli belum bisa memindai datanya.`"></span>
             <x-slot:actions><x-button icon="qr" @click="openCreateSheet('animal', true)">Pasang sekarang</x-button></x-slot:actions>
@@ -89,7 +93,9 @@
                 <template x-if="!q && status === 'semua'">
                     <x-empty-state title="Belum ada QR" illustration="barn">
                         Buat QR pertama untuk ternak Anda. Setelah dicetak dan dipasang, pembeli bisa memindainya untuk melihat data ternak.
-                        <x-slot:actions><x-button icon="plus" size="lg" @click="openCreateSheet()">Buat QR pertama</x-button></x-slot:actions>
+                        @can('dashboard:qr:create')
+                            <x-slot:actions><x-button icon="plus" size="lg" @click="openCreateSheet()">Buat QR pertama</x-button></x-slot:actions>
+                        @endcan
                     </x-empty-state>
                 </template>
             </div>
@@ -125,10 +131,10 @@
                         </span>
                     </label>
                     <div class="flex shrink-0 flex-col justify-center gap-1 sm:flex-row sm:items-center">
-                        <template x-if="!tag.animal">
+                        <template x-if="!tag.animal && $store.auth.can('dashboard:qr:assign')">
                             <x-button size="sm" icon="qr" @click="openAssignSheet(tag)">Pasang</x-button>
                         </template>
-                        <template x-if="tag.animal">
+                        <template x-if="tag.animal && $store.auth.can('dashboard:qr:print')">
                             <x-button size="sm" variant="secondary" icon="printer" ::href="printLink([tag.id])" href="#">Cetak</x-button>
                         </template>
                         <button type="button" class="tap focus-ring grid place-items-center rounded-control px-2 text-brand-800 hover:bg-brand-50" @click="openActions(tag)">
@@ -165,7 +171,9 @@
         <div class="mx-auto flex max-w-3xl items-center gap-3 rounded-sheet bg-brand-900 p-3 pl-5 text-white shadow-lift">
             <p class="min-w-0 flex-1 font-semibold"><span class="nums" x-text="selected.length"></span> QR dipilih</p>
             <x-button variant="ghost" class="text-white hover:bg-white/10" @click="selected = []">Batal</x-button>
-            <x-button variant="accent" icon="printer" ::href="printLink(selected)" href="#"><span x-text="`Cetak ${selected.length} label`">Cetak</span></x-button>
+            @can('dashboard:qr:print')
+                <x-button variant="accent" icon="printer" ::href="printLink(selected)" href="#"><span x-text="`Cetak ${selected.length} label`">Cetak</span></x-button>
+            @endcan
         </div>
     </div>
 
@@ -173,7 +181,7 @@
     <x-bottom-sheet name="qr-buat" title="Buat QR baru" size="lg">
         <div class="flex flex-col gap-5 px-5 pb-6 sm:px-6">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Jenis QR">
-                <button type="button" role="radio" :aria-checked="createMode === 'animal'" @click="createMode = 'animal'; searchAnimals()"
+                <button type="button" role="radio" :aria-checked="createMode === 'animal'" @click="createMode = 'animal'; searchAnimals()" x-show="$store.auth.can('dashboard:qr:assign')"
                     class="flex gap-3 rounded-card bg-white p-4 text-left ring-1 ring-inset transition focus-ring"
                     :class="createMode === 'animal' ? 'ring-2 ring-brand-700 bg-brand-50' : 'ring-cream-300'">
                     <x-icon name="cow" class="size-7 shrink-0 text-brand-800" />
@@ -220,21 +228,21 @@
                 <b class="font-mono text-lg text-brand-900" x-text="actionTag?.code"></b>
                 <span x-text="actionTag?.animal ? `· terpasang di ${actionTag.animal.display_name}` : '· belum dipasang'"></span>
             </p>
-            <a :href="actionTag ? printLink([actionTag.id]) : '#'" class="tap flex items-center gap-3 rounded-xl bg-white px-4 font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="printer" /> Cetak label QR ini</a>
-            <a :href="actionTag?.download_png_url" download class="tap flex items-center gap-3 rounded-xl bg-white px-4 font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="download" /> Simpan gambar QR (PNG)</a>
+            <a x-show="$store.auth.can('dashboard:qr:print')" :href="actionTag ? printLink([actionTag.id]) : '#'" class="tap flex items-center gap-3 rounded-xl bg-white px-4 font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="printer" /> Cetak label QR ini</a>
+            <a x-show="$store.auth.can('dashboard:qr:print')" :href="actionTag?.download_png_url" download class="tap flex items-center gap-3 rounded-xl bg-white px-4 font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="download" /> Simpan gambar QR (PNG)</a>
             <button type="button" @click="copyLink(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="share" /> Salin alamat QR</button>
             <template x-if="actionTag?.animal">
                 <div class="flex flex-col gap-2">
                     <a :href="actionTag.animal.dashboard_url" class="tap flex items-center gap-3 rounded-xl bg-white px-4 font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="cow" /> Buka data ternak</a>
                     <a :href="actionTag.animal.public_url" target="_blank" rel="noopener" class="tap flex items-center gap-3 rounded-xl bg-white px-4 font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="external" /> Lihat halaman yang dibuka pembeli</a>
-                    <button type="button" @click="openAssignSheet(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="refresh" /> Pindahkan ke ternak lain</button>
-                    <button type="button" @click="release(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-danger-700 ring-1 ring-inset ring-cream-300 hover:bg-danger-50 focus-ring"><x-icon name="x" /> Lepas dari ternak</button>
+                    <button type="button" x-show="$store.auth.can('dashboard:qr:assign')" @click="openAssignSheet(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="refresh" /> Pindahkan ke ternak lain</button>
+                    <button type="button" x-show="$store.auth.can('dashboard:qr:release')" @click="release(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-danger-700 ring-1 ring-inset ring-cream-300 hover:bg-danger-50 focus-ring"><x-icon name="x" /> Lepas dari ternak</button>
                 </div>
             </template>
             <template x-if="actionTag && !actionTag.animal">
                 <div class="flex flex-col gap-2">
-                    <button type="button" @click="openAssignSheet(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="qr" /> Pasang ke ternak</button>
-                    <button type="button" @click="remove(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-danger-700 ring-1 ring-inset ring-cream-300 hover:bg-danger-50 focus-ring"><x-icon name="trash" /> Hapus QR (hanya jika belum pernah dipakai)</button>
+                    <button type="button" x-show="$store.auth.can('dashboard:qr:assign')" @click="openAssignSheet(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-brand-900 ring-1 ring-inset ring-cream-300 hover:bg-brand-50 focus-ring"><x-icon name="qr" /> Pasang ke ternak</button>
+                    <button type="button" x-show="$store.auth.can('dashboard:qr:delete')" @click="remove(actionTag)" class="tap flex items-center gap-3 rounded-xl bg-white px-4 text-left font-semibold text-danger-700 ring-1 ring-inset ring-cream-300 hover:bg-danger-50 focus-ring"><x-icon name="trash" /> Hapus QR (hanya jika belum pernah dipakai)</button>
                 </div>
             </template>
         </div>

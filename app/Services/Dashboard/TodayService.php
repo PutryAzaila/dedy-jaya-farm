@@ -53,11 +53,10 @@ class TodayService
         $now = now();
         $today = $now->copy()->startOfDay();
 
-        $healthTasks = $user->can(PermissionKey::HealthManage->value) ? $this->healthTasks($today) : null;
-        $notWeighed = $user->can(PermissionKey::WeightsManage->value) ? $this->notWeighed($today) : null;
-        $canManageBookings = $user->can(PermissionKey::BookingsManage->value);
-        $expiringBookings = $canManageBookings ? $this->expiringBookings($today) : null;
-        $bookingRequests = $canManageBookings ? [
+        $healthTasks = $user->can(PermissionKey::HealthView->value) ? $this->healthTasks($today) : null;
+        $notWeighed = $user->can(PermissionKey::WeightsCreate->value) ? $this->notWeighed($today) : null;
+        $expiringBookings = $user->can(PermissionKey::BookingsView->value) ? $this->expiringBookings($today) : null;
+        $bookingRequests = $user->can(PermissionKey::BookingRequestsView->value) ? [
             'pending_count' => $this->dashboard->countPendingBookingRequests(),
             'items' => $this->dashboard->pendingBookingRequests(self::LIST_LIMIT),
         ] : null;
@@ -77,7 +76,7 @@ class TodayService
             'not_weighed' => $notWeighed,
             'expiring_bookings' => $expiringBookings,
             'booking_requests' => $bookingRequests,
-            'onboarding' => $user->can(PermissionKey::SettingsManage->value) ? $this->onboarding() : null,
+            'onboarding' => $user->can(PermissionKey::SettingsUpdate->value) ? $this->onboarding() : null,
         ];
     }
 

@@ -42,19 +42,19 @@
 
     $menu = [
         ['group' => null, 'items' => [
-            ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard'), 'permission' => null],
+            ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard'), 'permission' => 'dashboard:home:view'],
         ]],
         ['group' => 'Peternakan', 'items' => [
-            ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*'), 'permission' => 'animals.view'],
-            ['label' => 'Kesehatan & Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'permission' => 'health.manage'],
-            ['label' => 'Booking & Penjualan', 'icon' => 'cash', 'url' => url('/dashboard/penjualan'), 'active' => request()->is('dashboard/penjualan*', 'dashboard/booking*'), 'permissions' => ['bookings.manage', 'sales.manage']],
-            ['label' => 'QR Code', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'permission' => 'qr.manage'],
-            ['label' => 'Laporan', 'icon' => 'chart', 'url' => url('/dashboard/laporan'), 'active' => request()->is('dashboard/laporan*'), 'permission' => 'dashboard.finance'],
+            ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*'), 'permission' => 'dashboard:animals:view'],
+            ['label' => 'Kesehatan & Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'permission' => 'dashboard:health:view'],
+            ['label' => 'Booking & Penjualan', 'icon' => 'cash', 'url' => url('/dashboard/penjualan'), 'active' => request()->is('dashboard/penjualan*', 'dashboard/booking*'), 'permissions' => ['dashboard:bookings:view', 'dashboard:booking-requests:view', 'dashboard:sales:view', 'dashboard:sale-corrections:view']],
+            ['label' => 'QR Code', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'permission' => 'dashboard:qr:view'],
+            ['label' => 'Laporan', 'icon' => 'chart', 'url' => url('/dashboard/laporan'), 'active' => request()->is('dashboard/laporan*'), 'permission' => 'dashboard:reports:view'],
         ]],
         ['group' => 'Pengaturan', 'items' => [
-            ['label' => 'Pengaturan', 'icon' => 'settings', 'url' => url('/dashboard/pengaturan'), 'active' => request()->is('dashboard/pengaturan*'), 'permission' => 'settings.manage'],
-            ['label' => 'Pengguna', 'icon' => 'users', 'url' => url('/dashboard/pengguna'), 'active' => request()->is('dashboard/pengguna*'), 'permission' => 'users.manage'],
-            ['label' => 'Peran & Akses', 'icon' => 'shield', 'url' => url('/dashboard/peran'), 'active' => request()->is('dashboard/peran*'), 'permission' => 'roles.manage'],
+            ['label' => 'Pengaturan', 'icon' => 'settings', 'url' => url('/dashboard/pengaturan'), 'active' => request()->is('dashboard/pengaturan*'), 'permission' => 'dashboard:settings:view'],
+            ['label' => 'Pengguna', 'icon' => 'users', 'url' => url('/dashboard/pengguna'), 'active' => request()->is('dashboard/pengguna*'), 'permission' => 'dashboard:users:view'],
+            ['label' => 'Peran & Akses', 'icon' => 'shield', 'url' => url('/dashboard/peran'), 'active' => request()->is('dashboard/peran*'), 'permission' => 'dashboard:roles:view'],
         ]],
     ];
     $menu = collect($menu)
@@ -68,22 +68,24 @@
         ->all();
 
     $quickActions = collect($quickActions ?? [
-        ['label' => 'Catat timbang', 'description' => 'Catat bobot ternak hari ini', 'icon' => 'scale', 'url' => url('/dashboard/catat/timbang'), 'permission' => 'weights.manage'],
-        ['label' => 'Catat vaksin / perawatan', 'description' => 'Vaksin, obat cacing, vitamin, pemeriksaan', 'icon' => 'syringe', 'url' => url('/dashboard/catat/kesehatan'), 'permission' => 'health.manage'],
-        ['label' => 'Tambah ternak', 'description' => 'Daftarkan sapi atau kambing baru', 'icon' => 'plus', 'url' => url('/dashboard/ternak/baru'), 'permission' => 'animals.create'],
-        ['label' => 'Buat QR', 'description' => 'Buat & pasang QR untuk ternak', 'icon' => 'qr', 'url' => url('/dashboard/qr?aksi=buat'), 'permission' => 'qr.manage'],
+        ['label' => 'Catat timbang', 'description' => 'Catat bobot ternak hari ini', 'icon' => 'scale', 'url' => url('/dashboard/catat/timbang'), 'permission' => 'dashboard:weights:create'],
+        ['label' => 'Catat vaksin / perawatan', 'description' => 'Vaksin, obat cacing, vitamin, pemeriksaan', 'icon' => 'syringe', 'url' => url('/dashboard/catat/kesehatan'), 'permission' => 'dashboard:health:create'],
+        ['label' => 'Tambah ternak', 'description' => 'Daftarkan sapi atau kambing baru', 'icon' => 'plus', 'url' => url('/dashboard/ternak/baru'), 'permission' => 'dashboard:animals:create'],
+        ['label' => 'Buat QR', 'description' => 'Buat & pasang QR untuk ternak', 'icon' => 'qr', 'url' => url('/dashboard/qr?aksi=buat'), 'permission' => 'dashboard:qr:create'],
     ])->filter(fn ($action) => $can($action['permission'] ?? null))->values()->all();
 
-    $tabItems = [
-        ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard')],
-        ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*')],
-    ];
-    // 4th tab follows permissions: QR for owners, health schedule for workers without qr.manage (never a 403 link).
+    $tabItems = collect([
+        ['label' => 'Beranda', 'icon' => 'home', 'url' => url('/dashboard'), 'active' => request()->is('dashboard'), 'permission' => 'dashboard:home:view'],
+        ['label' => 'Ternak', 'icon' => 'cow', 'url' => url('/dashboard/ternak'), 'active' => request()->is('dashboard/ternak*'), 'permission' => 'dashboard:animals:view'],
+    ])->filter(fn ($item) => $can($item['permission']))->values()->all();
+    // 4th tab follows permissions: QR for owners, health schedule for workers without QR access (never a 403 link).
     $tabItemsRight = collect([
-        ['label' => 'QR', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'menuLabel' => 'QR Code', 'permission' => 'qr.manage'],
-        ['label' => 'Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'menuLabel' => 'Kesehatan & Jadwal', 'permission' => 'health.manage'],
+        ['label' => 'QR', 'icon' => 'qr', 'url' => url('/dashboard/qr'), 'active' => request()->is('dashboard/qr*'), 'menuLabel' => 'QR Code', 'permission' => 'dashboard:qr:view'],
+        ['label' => 'Jadwal', 'icon' => 'syringe', 'url' => url('/dashboard/kesehatan'), 'active' => request()->is('dashboard/kesehatan*'), 'menuLabel' => 'Kesehatan & Jadwal', 'permission' => 'dashboard:health:view'],
     ])->filter(fn ($item) => $can($item['permission']))->take(1)->values()->all();
-    $tabBarLabels = ['Beranda', 'Ternak', ...array_column($tabItemsRight, 'menuLabel')];
+    $tabColumns = [2 => 'grid-cols-2', 3 => 'grid-cols-3', 4 => 'grid-cols-4', 5 => 'grid-cols-5'][count($tabItems) + count($tabItemsRight) + 2];
+    $canViewProfile = $can('dashboard:profile:view');
+    $tabBarLabels = [...array_column($tabItems, 'label'), ...array_column($tabItemsRight, 'menuLabel')];
     $moreActive = collect($menu)->pluck('items')->flatten(1)->contains(fn ($item) => $item['active'] && ! in_array($item['label'], $tabBarLabels));
     $logoutUrl ??= \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/dashboard/keluar');
     $initials = $user ? collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->join('') : '?';
@@ -178,7 +180,9 @@
                     </button>
                     <div x-show="open" x-cloak x-transition.origin.top.right role="menu"
                         class="absolute right-0 mt-2 w-60 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-line">
-                        <a role="menuitem" href="{{ url('/dashboard/profil') }}" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-brand-50"><x-icon name="user" /> Profil & kata sandi</a>
+                        @if ($canViewProfile)
+                            <a role="menuitem" href="{{ url('/dashboard/profil') }}" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-brand-50"><x-icon name="user" /> Profil & kata sandi</a>
+                        @endif
                         <form method="post" action="{{ $logoutUrl }}">
                             @csrf
                             <button role="menuitem" type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 font-medium text-danger-700 hover:bg-danger-50"><x-icon name="logout" /> Keluar</button>
@@ -196,7 +200,7 @@
     {{-- Mobile bottom tab bar --}}
     @unless ($hideTabBar)
         <nav data-bottom-bar aria-label="Menu bawah" class="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-brand-900/10 bg-white/95 backdrop-blur-md lg:hidden [view-transition-name:app-nav]" data-print-hide>
-            <ul @class(['mx-auto grid h-[4.5rem] max-w-lg items-stretch', $tabItemsRight ? 'grid-cols-5' : 'grid-cols-4'])>
+            <ul @class(['mx-auto grid h-[4.5rem] max-w-lg items-stretch', $tabColumns])>
                 @foreach ($tabItems as $item)
                     <li>
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
@@ -263,7 +267,9 @@
                     <span class="grid size-12 place-items-center rounded-full bg-accent-300 text-lg font-bold text-brand-950">{{ $initials }}</span>
                     <div class="flex min-w-0 flex-1 flex-col">
                         <span class="truncate font-bold text-brand-900">{{ $user->name }}</span>
-                        <a href="{{ url('/dashboard/profil') }}" class="focus-ring inline-flex min-h-11 items-center self-start rounded-lg text-sm font-semibold text-brand-700">Profil & kata sandi</a>
+                        @if ($canViewProfile)
+                            <a href="{{ url('/dashboard/profil') }}" class="focus-ring inline-flex min-h-11 items-center self-start rounded-lg text-sm font-semibold text-brand-700">Profil & kata sandi</a>
+                        @endif
                     </div>
                 </div>
             @endif

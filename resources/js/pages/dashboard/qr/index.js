@@ -174,7 +174,9 @@ export default function init(Alpine) {
         },
 
         openCreateSheet(mode = 'animal', withoutTagOnly = true) {
-            this.createMode = mode;
+            // Creating for an animal also attaches the tag (dashboard:qr:assign); without it only blank tags.
+            this.createMode = mode === 'animal' && !this.$store.auth.can('dashboard:qr:assign') ? 'blank' : mode;
+            mode = this.createMode;
             this.pickerPurpose = 'create';
             this.picker.withoutTagOnly = withoutTagOnly;
             this.picker.q = '';

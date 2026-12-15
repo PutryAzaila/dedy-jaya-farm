@@ -6,13 +6,16 @@ use App\Enums\PermissionKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Read access to the bookings & sales area: bookings.manage or sales.manage.
+ * Read access to the bookings & sales area (overview, animal commerce, pickers). Each route narrows
+ * this with its own can.any: list; here any bookings/sales permission is enough.
  */
 class SalesAreaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->canAny([PermissionKey::BookingsManage->value, PermissionKey::SalesManage->value]);
+        $permissions = [...PermissionKey::salesArea(), PermissionKey::BookingsCreate, PermissionKey::SalesCreate, PermissionKey::BookingRequestsConfirm];
+
+        return (bool) $this->user()?->canAny(array_map(fn (PermissionKey $permission): string => $permission->value, $permissions));
     }
 
     /**

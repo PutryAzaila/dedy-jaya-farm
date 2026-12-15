@@ -32,24 +32,36 @@ class SalesAuthorizationTest extends TestCase
     private Sale $sale;
 
     /**
+     * Every permission of the bookings & sales area.
+     *
+     * @var list<string>
+     */
+    private const array SALES_PERMISSIONS = [
+        'dashboard:bookings:view', 'dashboard:bookings:create', 'dashboard:bookings:extend', 'dashboard:bookings:cancel',
+        'dashboard:booking-requests:view', 'dashboard:booking-requests:confirm', 'dashboard:booking-requests:reject',
+        'dashboard:sales:view', 'dashboard:sales:create',
+        'dashboard:sale-corrections:view', 'dashboard:sale-corrections:create',
+    ];
+
+    /**
      * @return array<string, array{0: string, 1: string, 2: list<string>}>
      */
     public static function staffEndpoints(): array
     {
         return [
-            'overview' => ['get', '/api/v1/sales-overview', ['bookings.manage', 'sales.manage']],
-            'animal commerce' => ['get', '/api/v1/animals/{animal}/commerce', ['bookings.manage', 'sales.manage']],
-            'list requests' => ['get', '/api/v1/booking-requests', ['bookings.manage']],
-            'confirm request' => ['post', '/api/v1/booking-requests/{request}/confirm', ['bookings.manage']],
-            'reject request' => ['post', '/api/v1/booking-requests/{request}/reject', ['bookings.manage']],
-            'list bookings' => ['get', '/api/v1/bookings', ['bookings.manage']],
-            'book' => ['post', '/api/v1/animals/{animal}/bookings', ['bookings.manage']],
-            'edit booking' => ['patch', '/api/v1/bookings/{booking}', ['bookings.manage']],
-            'cancel booking' => ['post', '/api/v1/bookings/{booking}/cancel', ['bookings.manage']],
-            'list sales' => ['get', '/api/v1/sales', ['sales.manage']],
-            'sell' => ['post', '/api/v1/animals/{animal}/sale', ['sales.manage']],
-            'correct sale' => ['post', '/api/v1/sales/{sale}/correction', ['sales.correct']],
-            'list corrections' => ['get', '/api/v1/sale-corrections', ['sales.correct']],
+            'overview' => ['get', '/api/v1/sales-overview', ['dashboard:bookings:view', 'dashboard:booking-requests:view', 'dashboard:sales:view', 'dashboard:sale-corrections:view']],
+            'animal commerce' => ['get', '/api/v1/animals/{animal}/commerce', ['dashboard:bookings:view', 'dashboard:sales:view']],
+            'list requests' => ['get', '/api/v1/booking-requests', ['dashboard:booking-requests:view']],
+            'confirm request' => ['post', '/api/v1/booking-requests/{request}/confirm', ['dashboard:booking-requests:confirm']],
+            'reject request' => ['post', '/api/v1/booking-requests/{request}/reject', ['dashboard:booking-requests:reject']],
+            'list bookings' => ['get', '/api/v1/bookings', ['dashboard:bookings:view']],
+            'book' => ['post', '/api/v1/animals/{animal}/bookings', ['dashboard:bookings:create']],
+            'edit booking' => ['patch', '/api/v1/bookings/{booking}', ['dashboard:bookings:extend']],
+            'cancel booking' => ['post', '/api/v1/bookings/{booking}/cancel', ['dashboard:bookings:cancel']],
+            'list sales' => ['get', '/api/v1/sales', ['dashboard:sales:view']],
+            'sell' => ['post', '/api/v1/animals/{animal}/sale', ['dashboard:sales:create']],
+            'correct sale' => ['post', '/api/v1/sales/{sale}/correction', ['dashboard:sale-corrections:create']],
+            'list corrections' => ['get', '/api/v1/sale-corrections', ['dashboard:sale-corrections:view']],
         ];
     }
 
@@ -84,7 +96,7 @@ class SalesAuthorizationTest extends TestCase
     #[DataProvider('staffEndpoints')]
     public function test_a_role_without_the_needed_permission_gets_403(string $method, string $uri, array $allowed): void
     {
-        $others = array_values(array_diff(['bookings.manage', 'sales.manage', 'sales.correct'], $allowed));
+        $others = array_values(array_diff(self::SALES_PERMISSIONS, $allowed));
 
         $this->actingAs($this->userWith($others))
             ->json($method, $this->resolve($uri))
@@ -113,7 +125,7 @@ class SalesAuthorizationTest extends TestCase
     {
         $user = User::factory()->worker()->create();
         $role = Role::factory()->create();
-        $role->permissions()->sync(Permission::query()->whereIn('slug', [...$slugs, 'dashboard.view'])->pluck('id'));
+        $role->permissions()->sync(Permission::query()->whereIn('slug', [...$slugs, 'dashboard:home:view'])->pluck('id'));
         $user->roles()->attach($role);
         $user->flushPermissionCache();
 

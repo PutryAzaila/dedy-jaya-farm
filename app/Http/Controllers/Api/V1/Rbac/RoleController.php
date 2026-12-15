@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 /**
- * Roles & permissions (roles.manage).
+ * Roles & permissions (dashboard:roles:*).
  */
 class RoleController extends ApiController
 {

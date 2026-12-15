@@ -56,10 +56,18 @@ abstract class RecordsTestCase extends TestCase
     }
 
     /**
-     * Staff who may look at animals but not record anything.
+     * Staff who may look at animals and their records but not record anything.
      */
     protected function viewer(): User
     {
-        return $this->userWith(PermissionKey::DashboardView, PermissionKey::AnimalsView);
+        return $this->userWith(PermissionKey::HomeView, PermissionKey::AnimalsView, PermissionKey::WeightsView, PermissionKey::HealthView);
+    }
+
+    /**
+     * Worker who may also delete (and undo deleting) weight and health records.
+     */
+    protected function recordKeeper(): User
+    {
+        return $this->userWith(...PermissionKey::workerDefaults(), ...[PermissionKey::WeightsDelete, PermissionKey::HealthDelete]);
     }
 }

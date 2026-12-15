@@ -28,9 +28,12 @@ class RoleManagementTest extends TestCase
     {
         $role = Role::factory()->create(['name' => 'Mandor']);
         $role->permissions()->attach(Permission::query()->whereIn('slug', [
-            PermissionKey::RolesManage->value,
+            PermissionKey::RolesView->value,
+            PermissionKey::RolesCreate->value,
+            PermissionKey::RolesUpdate->value,
+            PermissionKey::RolesDelete->value,
             PermissionKey::AnimalsView->value,
-            PermissionKey::WeightsManage->value,
+            PermissionKey::WeightsCreate->value,
         ])->pluck('id'));
         $manager = User::factory()->create();
         $manager->roles()->attach($role);
@@ -68,19 +71,26 @@ class RoleManagementTest extends TestCase
             ->assertJsonPath('data.1.users_count', 2)
             ->assertJsonPath('data.1.is_system', true);
 
-        $this->assertContains('weights.manage', $response->json('data.1.permissions'));
+        $this->assertContains('dashboard:weights:create', $response->json('data.1.permissions'));
     }
 
     public function test_permissions_are_grouped_and_flag_what_the_editor_may_grant(): void
     {
         $response = $this->actingAs($this->roleManager())->getJson('/api/v1/permissions')->assertOk();
 
-        $groups = collect($response->json('data'))->keyBy('group');
-        $this->assertTrue($groups->has('Ternak'));
-        $animals = collect($groups['Ternak']['permissions'])->keyBy('slug');
-        $this->assertTrue($animals['animals.view']['grantable']);
-        $this->assertFalse($animals['animals.delete']['grantable']);
-        $this->assertSame('Lihat data ternak', $animals['animals.view']['name']);
+        $groups = collect($response->json('data'))->keyBy('feature');
+        $this->assertSame(
+            ['home', 'profile', 'animals', 'animal-photos', 'breeds', 'weights', 'health', 'bookings', 'booking-requests', 'sales', 'sale-corrections', 'qr', 'reports', 'finance', 'settings', 'users', 'roles'],
+            $groups->keys()->all(),
+        );
+        $this->assertSame('dashboard', $groups['animals']['area']);
+        $this->assertSame('Dashboard pengelola', $groups['animals']['area_label']);
+        $this->assertSame('Ternak', $groups['animals']['group']);
+        $animals = collect($groups['animals']['permissions'])->keyBy('slug');
+        $this->assertTrue($animals['dashboard:animals:view']['grantable']);
+        $this->assertSame('view', $animals['dashboard:animals:view']['action']);
+        $this->assertFalse($animals['dashboard:animals:delete']['grantable']);
+        $this->assertSame('Lihat daftar & detail ternak', $animals['dashboard:animals:view']['name']);
     }
 
     public function test_owner_creates_a_custom_role_with_permissions(): void
@@ -88,7 +98,7 @@ class RoleManagementTest extends TestCase
         $this->actingAs(User::factory()->owner()->create())->postJson('/api/v1/roles', [
             'name' => 'Kasir Kandang',
             'description' => 'Mengurus booking',
-            'permissions' => ['bookings.manage', 'animals.view'],
+            'permissions' => ['dashboard:bookings:view', 'dashboard:animals:view'],
         ])->assertCreated()
             ->assertJsonPath('message', 'Peran Kasir Kandang sudah dibuat.')
             ->assertJsonPath('data.slug', 'kasir-kandang')
@@ -96,7 +106,7 @@ class RoleManagementTest extends TestCase
             ->assertJsonPath('data.is_owner', false);
 
         $role = $this->role('kasir-kandang');
-        $this->assertEqualsCanonicalizing(['bookings.manage', 'animals.view'], $role->permissions->pluck('slug')->all());
+        $this->assertEqualsCanonicalizing(['dashboard:bookings:view', 'dashboard:animals:view'], $role->permissions->pluck('slug')->all());
     }
 
     public function test_role_slug_stays_unique_when_names_collide_after_slugging(): void
@@ -133,45 +143,45 @@ class RoleManagementTest extends TestCase
 
     public function test_editor_cannot_grant_a_permission_they_do_not_hold(): void
     {
-        $this->actingAs($this->roleManager())->postJson('/api/v1/roles', ['name' => 'Penjual', 'permissions' => ['sales.manage']])
+        $this->actingAs($this->roleManager())->postJson('/api/v1/roles', ['name' => 'Penjual', 'permissions' => ['dashboard:sales:create']])
             ->assertForbidden()
             ->assertJsonPath('message', 'Anda tidak bisa memberi atau mencabut hak akses yang tidak Anda miliki: Catat penjualan.');
     }
 
     public function test_editor_may_grant_permissions_they_hold(): void
     {
-        $this->actingAs($this->roleManager())->postJson('/api/v1/roles', ['name' => 'Penimbang', 'permissions' => ['weights.manage']])
+        $this->actingAs($this->roleManager())->postJson('/api/v1/roles', ['name' => 'Penimbang', 'permissions' => ['dashboard:weights:create']])
             ->assertCreated();
     }
 
     public function test_editing_keeps_permissions_the_editor_cannot_touch(): void
     {
         $role = Role::factory()->create(['name' => 'Campuran']);
-        $role->permissions()->attach(Permission::query()->whereIn('slug', ['sales.manage', 'animals.view'])->pluck('id'));
+        $role->permissions()->attach(Permission::query()->whereIn('slug', ['dashboard:sales:create', 'dashboard:animals:view'])->pluck('id'));
 
         // Removing sales.manage (not held) is refused.
-        $this->actingAs($this->roleManager())->putJson("/api/v1/roles/{$role->id}", ['name' => 'Campuran', 'permissions' => ['animals.view']])
+        $this->actingAs($this->roleManager())->putJson("/api/v1/roles/{$role->id}", ['name' => 'Campuran', 'permissions' => ['dashboard:animals:view']])
             ->assertForbidden();
 
         // Keeping sales.manage while adding weights.manage is fine.
-        $this->actingAs($this->roleManager())->putJson("/api/v1/roles/{$role->id}", ['name' => 'Campuran', 'description' => null, 'permissions' => ['sales.manage', 'animals.view', 'weights.manage']])
+        $this->actingAs($this->roleManager())->putJson("/api/v1/roles/{$role->id}", ['name' => 'Campuran', 'description' => null, 'permissions' => ['dashboard:sales:create', 'dashboard:animals:view', 'dashboard:weights:create']])
             ->assertOk()
             ->assertJsonPath('message', 'Peran Campuran sudah disimpan.');
 
-        $this->assertEqualsCanonicalizing(['sales.manage', 'animals.view', 'weights.manage'], $role->fresh()->permissions->pluck('slug')->all());
+        $this->assertEqualsCanonicalizing(['dashboard:sales:create', 'dashboard:animals:view', 'dashboard:weights:create'], $role->fresh()->permissions->pluck('slug')->all());
     }
 
     public function test_owner_edits_the_worker_role_permissions(): void
     {
         $worker = User::factory()->worker()->create();
-        $this->assertFalse($worker->hasPermission('qr.manage'));
+        $this->assertFalse($worker->hasPermission('dashboard:qr:view'));
 
         $this->actingAs(User::factory()->owner()->create())
-            ->putJson('/api/v1/roles/'.$this->role(Role::WORKER_SLUG)->id, ['name' => 'Pekerja', 'description' => 'Pekerja kandang', 'permissions' => ['animals.view', 'qr.manage']])
+            ->putJson('/api/v1/roles/'.$this->role(Role::WORKER_SLUG)->id, ['name' => 'Pekerja', 'description' => 'Pekerja kandang', 'permissions' => ['dashboard:animals:view', 'dashboard:qr:view']])
             ->assertOk();
 
-        $this->assertTrue($worker->fresh()->hasPermission('qr.manage'));
-        $this->assertFalse($worker->fresh()->hasPermission('weights.manage'));
+        $this->assertTrue($worker->fresh()->hasPermission('dashboard:qr:view'));
+        $this->assertFalse($worker->fresh()->hasPermission('dashboard:weights:create'));
     }
 
     public function test_non_owner_cannot_edit_the_owner_role(): void
@@ -186,7 +196,7 @@ class RoleManagementTest extends TestCase
         $ownerRole = $this->role(Role::OWNER_SLUG);
 
         $this->actingAs(User::factory()->owner()->create())
-            ->putJson("/api/v1/roles/{$ownerRole->id}", ['name' => 'Pemilik Usaha', 'permissions' => ['animals.view']])
+            ->putJson("/api/v1/roles/{$ownerRole->id}", ['name' => 'Pemilik Usaha', 'permissions' => ['dashboard:animals:view']])
             ->assertOk()
             ->assertJsonPath('data.name', 'Pemilik Usaha');
 

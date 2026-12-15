@@ -45,7 +45,7 @@ class PermissionGatesTest extends TestCase
         Role::query()->where('is_owner', true)->sole()->permissions()->detach();
         $owner->flushPermissionCache();
 
-        $this->assertTrue(Gate::forUser($owner)->allows(PermissionKey::RolesManage->value));
+        $this->assertTrue(Gate::forUser($owner)->allows(PermissionKey::RolesUpdate->value));
     }
 
     public function test_worker_is_allowed_only_daily_care_permissions(): void
@@ -65,13 +65,13 @@ class PermissionGatesTest extends TestCase
     public function test_custom_role_grants_exactly_its_ticked_permissions(): void
     {
         $role = Role::factory()->create();
-        $role->permissions()->attach(Permission::query()->where('slug', PermissionKey::BookingsManage->value)->sole());
+        $role->permissions()->attach(Permission::query()->where('slug', PermissionKey::BookingsView->value)->sole());
         $user = User::factory()->create();
         $user->roles()->attach($role);
 
-        $this->assertTrue(Gate::forUser($user)->allows('bookings.manage'));
-        $this->assertTrue($user->can(PermissionKey::BookingsManage->value));
-        $this->assertFalse(Gate::forUser($user)->allows('sales.manage'));
+        $this->assertTrue(Gate::forUser($user)->allows('dashboard:bookings:view'));
+        $this->assertTrue($user->can(PermissionKey::BookingsView->value));
+        $this->assertFalse(Gate::forUser($user)->allows('dashboard:sales:create'));
     }
 
     public function test_inactive_users_are_denied_everything(): void
@@ -87,7 +87,7 @@ class PermissionGatesTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->assertFalse(Gate::forUser($user)->allows(PermissionKey::DashboardView->value));
+        $this->assertFalse(Gate::forUser($user)->allows(PermissionKey::HomeView->value));
     }
 
     public function test_a_custom_role_can_not_become_an_owner_by_holding_every_permission(): void
@@ -114,15 +114,15 @@ class PermissionGatesTest extends TestCase
     {
         $role = Role::factory()->create();
         $role->permissions()->attach(Permission::query()->whereIn('slug', [
-            PermissionKey::RolesManage->value, PermissionKey::AnimalsView->value,
+            PermissionKey::RolesUpdate->value, PermissionKey::AnimalsView->value,
         ])->pluck('id'));
         $manager = User::factory()->create();
         $manager->roles()->attach($role);
 
         $this->assertTrue(Gate::forUser($manager)->allows('grant-permission', PermissionKey::AnimalsView->value));
-        $this->assertFalse(Gate::forUser($manager)->allows('grant-permission', PermissionKey::SalesCorrect->value));
-        $this->assertFalse(Gate::forUser($manager)->allows('grant-permission', PermissionKey::UsersManage));
-        $this->assertTrue(Gate::forUser(User::factory()->owner()->create())->allows('grant-permission', PermissionKey::SalesCorrect->value));
+        $this->assertFalse(Gate::forUser($manager)->allows('grant-permission', PermissionKey::SaleCorrectionsCreate->value));
+        $this->assertFalse(Gate::forUser($manager)->allows('grant-permission', PermissionKey::UsersUpdate));
+        $this->assertTrue(Gate::forUser(User::factory()->owner()->create())->allows('grant-permission', PermissionKey::SaleCorrectionsCreate->value));
     }
 
     public function test_inactive_owner_gets_no_bypass(): void
@@ -130,7 +130,7 @@ class PermissionGatesTest extends TestCase
         $owner = User::factory()->owner()->inactive()->create();
 
         $this->assertFalse(Gate::forUser($owner)->allows('manage-owners'));
-        $this->assertFalse(Gate::forUser($owner)->allows(PermissionKey::DashboardView->value));
+        $this->assertFalse(Gate::forUser($owner)->allows(PermissionKey::HomeView->value));
     }
 
     public function test_owner_bypass_never_grants_forbidden_abilities(): void

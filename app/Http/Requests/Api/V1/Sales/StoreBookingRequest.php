@@ -16,7 +16,7 @@ class StoreBookingRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::BookingsManage->value);
+        return (bool) $this->user()?->can(PermissionKey::BookingsCreate->value);
     }
 
     /**

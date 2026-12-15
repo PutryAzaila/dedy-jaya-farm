@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PermissionKey;
 use App\Http\Controllers\Web\Animals\AnimalPageController as DashboardAnimalPageController;
 use App\Http\Controllers\Web\Auth\LogoutController;
 use App\Http\Controllers\Web\Auth\ResetPasswordPageController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Web\Sales\SalesPageController;
 use App\Http\Controllers\Web\Search\SearchPageController;
 use App\Http\Controllers\Web\Seo\SeoFileController;
 use App\Http\Controllers\Web\Setup\SetupPageController;
+use App\Http\Middleware\AuthorizeAny;
 use App\Providers\SearchServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -67,37 +69,40 @@ Route::middleware('guest')->prefix('dashboard')->group(function (): void {
 });
 
 /*
-| Dashboard shells (/dashboard/*). Data comes from /api/v1.
+| Dashboard shells (/dashboard/*). Data comes from /api/v1. Every page names the
+| permission it needs; the same keys hide menus and buttons in the views.
 */
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function (): void {
-    Route::view('/', 'dashboard.home')->name('home');
-    Route::view('laporan', 'dashboard.reports')->middleware('can:dashboard.finance')->name('reports');
-    Route::view('profil', 'dashboard.profile')->name('profile');
+    Route::view('/', 'dashboard.home')->can(PermissionKey::HomeView)->name('home');
+    Route::view('profil', 'dashboard.profile')->can(PermissionKey::ProfileView)->name('profile');
+    Route::view('laporan', 'dashboard.reports')->can(PermissionKey::ReportsView)->name('reports');
 
     Route::controller(DashboardAnimalPageController::class)->prefix('ternak')->name('animals.')->group(function (): void {
-        Route::get('/', 'index')->middleware('can:animals.view')->name('index');
-        Route::get('baru', 'create')->middleware('can:animals.create')->name('create');
-        Route::get('sampah', 'trash')->middleware('can:animals.delete')->name('trash');
-        Route::get('{animal}', 'show')->whereNumber('animal')->middleware('can:animals.view')->name('show');
-        Route::get('{animal}/ubah', 'edit')->whereNumber('animal')->middleware('can:animals.update')->name('edit');
+        Route::get('/', 'index')->can(PermissionKey::AnimalsView)->name('index');
+        Route::get('baru', 'create')->can(PermissionKey::AnimalsCreate)->name('create');
+        Route::get('sampah', 'trash')->can(PermissionKey::AnimalsRestore)->name('trash');
+        Route::get('{animal}', 'show')->whereNumber('animal')->can(PermissionKey::AnimalsView)->name('show');
+        Route::get('{animal}/ubah', 'edit')->whereNumber('animal')->can(PermissionKey::AnimalsUpdate)->name('edit');
     });
 
     Route::controller(RecordPageController::class)->group(function (): void {
-        Route::get('kesehatan', 'healthOverview')->middleware('can:health.manage')->name('health.index');
-        Route::get('catat/timbang', 'weigh')->middleware('can:weights.manage')->name('records.weigh');
-        Route::get('catat/kesehatan', 'health')->middleware('can:health.manage')->name('records.health');
+        Route::get('kesehatan', 'healthOverview')->can(PermissionKey::HealthView)->name('health.index');
+        Route::get('catat/timbang', 'weigh')->can(PermissionKey::WeightsCreate)->name('records.weigh');
+        Route::get('catat/kesehatan', 'health')->can(PermissionKey::HealthCreate)->name('records.health');
     });
 
-    Route::get('penjualan', SalesPageController::class)->name('sales.index');
+    Route::get('penjualan', SalesPageController::class)
+        ->middleware(AuthorizeAny::using(...PermissionKey::salesArea()))
+        ->name('sales.index');
 
-    Route::controller(QrDashboardController::class)->prefix('qr')->name('qr.')->middleware('can:qr.manage')->group(function (): void {
-        Route::get('/', 'index')->name('index');
-        Route::get('cetak', 'print')->name('print');
+    Route::controller(QrDashboardController::class)->prefix('qr')->name('qr.')->group(function (): void {
+        Route::get('/', 'index')->can(PermissionKey::QrView)->name('index');
+        Route::get('cetak', 'print')->can(PermissionKey::QrPrint)->name('print');
     });
 
-    Route::view('pengaturan', 'dashboard.settings.index')->middleware('can:settings.manage')->name('settings');
-    Route::view('pengguna', 'dashboard.rbac.users')->middleware('can:users.manage')->name('users.index');
-    Route::view('peran', 'dashboard.rbac.roles')->middleware('can:roles.manage')->name('roles.index');
+    Route::view('pengaturan', 'dashboard.settings.index')->can(PermissionKey::SettingsView)->name('settings');
+    Route::view('pengguna', 'dashboard.rbac.users')->can(PermissionKey::UsersView)->name('users.index');
+    Route::view('peran', 'dashboard.rbac.roles')->can(PermissionKey::RolesView)->name('roles.index');
 });
 
 Route::post('dashboard/keluar', LogoutController::class)->middleware('auth')->name('logout');

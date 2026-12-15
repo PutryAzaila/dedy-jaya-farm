@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * Admin (dashboard) shape of an animal. Relations are only rendered when loaded:
  * qr_tag, cover_photo (list + detail), photos / active_booking / archive (detail only).
- * Buyer name inside active_booking is only shown to users with bookings.manage.
+ * Buyer name inside active_booking is only shown to users who may view bookings or sales.
  *
  * @mixin Animal
  */
@@ -108,7 +108,7 @@ class AnimalResource extends JsonResource
             return null;
         }
 
-        $mayViewBuyer = (bool) $request->user()?->can(PermissionKey::BookingsManage->value);
+        $mayViewBuyer = (bool) $request->user()?->canAny([PermissionKey::BookingsView->value, PermissionKey::SalesView->value]);
 
         return [
             'id' => $booking->id,

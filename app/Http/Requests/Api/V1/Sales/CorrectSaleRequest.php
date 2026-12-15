@@ -6,13 +6,13 @@ use App\Enums\PermissionKey;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Owner-level "Koreksi penjualan": cancel a recorded sale with a reason (sales.correct).
+ * Owner-level "Koreksi penjualan": cancel a recorded sale with a reason (dashboard:sale-corrections:create).
  */
 class CorrectSaleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::SalesCorrect->value);
+        return (bool) $this->user()?->can(PermissionKey::SaleCorrectionsCreate->value);
     }
 
     /**

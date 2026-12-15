@@ -2,10 +2,14 @@ import { api } from '../../../lib/api';
 import { notify } from '../../../lib/notify';
 import { failureMessage, flattenFieldErrors } from '../../auth/form-helpers';
 
-const blankRole = () => ({ name: '', description: '', permissions: [] });
+/** Every role needs these to open the dashboard at all; pre-ticked for a new role (when grantable). */
+const BASIC_PERMISSIONS = ['dashboard:home:view', 'dashboard:profile:view', 'dashboard:profile:update'];
+
+const blankRole = (permissions = []) => ({ name: '', description: '', permissions });
 
 /**
  * /dashboard/peran: role cards (GET /api/v1/roles), grouped permission checklist (GET /api/v1/permissions),
+ * grouped per area and feature (labels from App\Enums\PermissionKey) with "Pilih semua" per group and overall,
  * create/edit sheet and delete with confirmation. Permissions the editor does not hold are shown disabled.
  */
 export default function init(Alpine) {
@@ -22,6 +26,41 @@ export default function init(Alpine) {
 
         init() {
             this.load();
+        },
+
+        /** Feature groups bundled per area: [{ area, label, groups: [...] }]. */
+        get permissionAreas() {
+            return this.permissionGroups.reduce((areas, group) => {
+                const area = areas.find((item) => item.area === group.area);
+
+                if (area) {
+                    area.groups.push(group);
+                } else {
+                    areas.push({ area: group.area, label: group.area_label, groups: [group] });
+                }
+
+                return areas;
+            }, []);
+        },
+
+        get grantableSlugs() {
+            return this.permissionGroups.flatMap((group) => group.permissions.filter((permission) => permission.grantable).map((permission) => permission.slug));
+        },
+
+        get allChecked() {
+            return this.grantableSlugs.length > 0 && this.grantableSlugs.every((slug) => this.form.permissions.includes(slug));
+        },
+
+        toggleAll() {
+            const grantable = this.grantableSlugs;
+
+            this.form.permissions = this.allChecked
+                ? this.form.permissions.filter((slug) => !grantable.includes(slug))
+                : [...new Set([...this.form.permissions, ...grantable])];
+        },
+
+        groupCheckedCount(group) {
+            return group.permissions.filter((permission) => this.form.permissions.includes(permission.slug)).length;
         },
 
         get totalPermissions() {
@@ -50,7 +89,7 @@ export default function init(Alpine) {
 
         openCreate() {
             this.editing = null;
-            this.form = blankRole();
+            this.form = blankRole(BASIC_PERMISSIONS.filter((slug) => this.grantableSlugs.includes(slug)));
             this.errors = {};
             this.$dispatch('open-modal', 'form-peran');
         },

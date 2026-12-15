@@ -3,7 +3,7 @@
     Data: GET /api/v1/animals/{id}/photos. Variables: $animal.
 --}}
 @php
-    $canUpdate = auth()->user()->can('update', $animal);
+    $canManagePhotos = auth()->user()->can('dashboard:animal-photos:manage');
 @endphp
 
 <div x-data="animalPhotosTab" class="flex flex-col gap-5">
@@ -12,7 +12,7 @@
             <h2 class="text-lg font-bold text-brand-900">Foto ternak</h2>
             <p class="text-ink-muted">Foto bertanda ★ tampil pertama di website dan saat dibagikan lewat WhatsApp.</p>
         </div>
-        @if ($canUpdate)
+        @if ($canManagePhotos)
             <label x-show="remaining > 0 && !loading" class="focus-within:shadow-[var(--shadow-focus)] inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand-800 px-5 font-semibold text-white transition hover:bg-brand-900"
                 :class="uploading && 'pointer-events-none opacity-70'">
                 <x-icon name="camera" class="size-5" />
@@ -68,7 +68,7 @@
                     </template>
                     <span x-show="photo.is_cover" class="absolute top-2 left-2 rounded-full bg-accent-400 px-2 py-0.5 text-xs font-bold text-brand-950">★ Sampul</span>
                 </div>
-                @if ($canUpdate)
+                @if ($canManagePhotos)
                     <div class="flex items-center justify-between gap-1 p-1" :class="busyId === photo.id && 'opacity-60'">
                         <button type="button" class="tap grid place-items-center rounded-lg text-ink-muted hover:bg-cream-200 disabled:opacity-30" @click="move(photo, -1)" :disabled="index === 0 || busyId">
                             <x-icon name="chevron-left" class="size-5" /><span class="sr-only">Geser ke kiri</span>

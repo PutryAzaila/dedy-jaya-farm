@@ -5,8 +5,8 @@
 --}}
 @php
     $user = auth()->user();
-    $canCreate = $user->can('animals.create');
-    $canDelete = $user->can('animals.delete');
+    $canCreate = $user->can('dashboard:animals:create');
+    $canRestore = $user->can('dashboard:animals:restore');
     $speciesOptions = ['' => 'Semua', 'cow' => ['label' => 'Sapi', 'icon' => 'cow'], 'goat' => ['label' => 'Kambing', 'icon' => 'goat']];
     $sortOptions = [
         'terbaru' => 'Terbaru masuk',
@@ -191,7 +191,7 @@
             <p x-show="!hasMore && items.length > 5" class="text-sm text-ink-muted">Semua ternak sudah ditampilkan.</p>
         </div>
 
-        @if ($canDelete)
+        @if ($canRestore)
             <p class="text-center"><a href="{{ route('dashboard.animals.trash') }}" class="focus-ring inline-flex min-h-12 items-center gap-2 rounded-control px-4 text-sm font-semibold text-ink-muted hover:bg-cream-200"><x-icon name="trash" class="size-5" />Lihat sampah (ternak yang dihapus)</a></p>
         @endif
 

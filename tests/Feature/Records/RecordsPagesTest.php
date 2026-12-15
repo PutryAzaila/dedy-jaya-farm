@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Records;
 
+use App\Enums\PermissionKey;
 use App\Models\Animal;
 
 class RecordsPagesTest extends RecordsTestCase
@@ -56,7 +57,7 @@ class RecordsPagesTest extends RecordsTestCase
 
     public function test_staff_without_record_permissions_are_refused(): void
     {
-        $viewer = $this->viewer();
+        $viewer = $this->userWith(PermissionKey::HomeView, PermissionKey::AnimalsView);
 
         $this->actingAs($viewer)->get(route('dashboard.health.index'))->assertForbidden();
         $this->actingAs($viewer)->get(route('dashboard.records.weigh'))->assertForbidden();

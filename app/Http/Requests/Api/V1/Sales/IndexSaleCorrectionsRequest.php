@@ -9,7 +9,7 @@ class IndexSaleCorrectionsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(PermissionKey::SalesCorrect->value);
+        return (bool) $this->user()?->can(PermissionKey::SaleCorrectionsView->value);
     }
 
     /**

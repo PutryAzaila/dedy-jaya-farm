@@ -5,6 +5,8 @@
 @php
     $canUpdate = auth()->user()->can('update', $animal);
     $canDelete = auth()->user()->can('delete', $animal);
+    $canArchive = auth()->user()->can('archive', $animal);
+    $canPublish = auth()->user()->can('publish', $animal);
     $archiveOptions = [
         'mati' => ['label' => 'Mati', 'description' => 'Ternak mati karena sakit atau kecelakaan'],
         'dipotong' => ['label' => 'Dipotong', 'description' => 'Disembelih untuk keperluan sendiri'],
@@ -60,7 +62,7 @@
             <section class="flex flex-col gap-4 rounded-card bg-white p-5 shadow-card" aria-labelledby="judul-pengaturan-ternak" x-reveal="100">
                 <h2 id="judul-pengaturan-ternak" class="text-lg font-bold text-brand-900">Tampilan di website</h2>
 
-                @if ($canUpdate)
+                @if ($canPublish)
                     <x-form.toggle name="" id="toggle-publish" label="Tampilkan di website" compact
                         description="Jika dimatikan, pembeli tidak bisa melihat ternak ini."
                         x-bind:checked="animal.is_published" x-bind:disabled="busy === 'publish'" @click.prevent="togglePublish()" />
@@ -80,14 +82,14 @@
             </section>
 
             {{-- Archive / delete --}}
-            @if ($canUpdate || $canDelete)
+            @if ($canArchive || $canDelete)
                 <section class="flex flex-col gap-4 rounded-card border-2 border-danger-100 bg-danger-50/40 p-5 lg:col-span-3" aria-labelledby="judul-zona-bahaya">
                     <div class="flex items-center gap-2">
                         <x-icon name="warning" class="size-6 text-danger-700" />
                         <h2 id="judul-zona-bahaya" class="text-lg font-bold text-danger-700">Hapus atau arsipkan</h2>
                     </div>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        @if ($canUpdate)
+                        @if ($canArchive)
                             <div class="flex flex-col gap-3 rounded-control bg-white p-4 ring-1 ring-danger-100">
                                 <template x-if="animal.status.value !== 'archived'">
                                     <div class="flex flex-col gap-3">
@@ -128,7 +130,7 @@
         </div>
     </template>
 
-    @if ($canUpdate)
+    @if ($canArchive)
         <x-bottom-sheet name="arsipkan-ternak" title="Arsipkan ternak" description="Pilih alasan ternak ini tidak ada lagi di kandang.">
             <form id="form-arsip" class="flex flex-col gap-5" @submit.prevent="submitArchive()">
                 <x-form.radio-cards name="archive_reason" label="Alasan" required :options="$archiveOptions" :columns="1"

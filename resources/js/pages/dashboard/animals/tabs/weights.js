@@ -31,7 +31,7 @@ export default function init(Alpine, ctx = {}) {
             cannotRecordReason: config.cannotRecordReason ?? null,
             records: [],
             summary: null,
-            can: { manage: false },
+            can: { create: false, update: false, delete: false },
             loading: true,
             error: null,
             chartPending: true,
@@ -60,7 +60,7 @@ export default function init(Alpine, ctx = {}) {
                     const response = await api.get(`animals/${this.animal.id}/weights`, null, { silent: true });
                     this.records = response.data ?? [];
                     this.summary = response.summary ?? null;
-                    this.can = response.can ?? { manage: false };
+                    this.can = response.can ?? { create: false, update: false, delete: false };
                     this.animal.current_weight_kg = this.summary?.latest?.weight_kg ?? null;
                     this.animal.last_weighed_at = this.summary?.latest?.weighed_at ?? null;
                     this.chartPending = true;

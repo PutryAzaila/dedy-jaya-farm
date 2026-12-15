@@ -70,7 +70,7 @@ class LoginTest extends TestCase
             ->assertJsonPath('data.email', 'budi@contoh.test')
             ->assertJsonPath('data.is_owner', false)
             ->assertJsonPath('redirect', '/dashboard')
-            ->assertJsonFragment(['weights.manage'])
+            ->assertJsonFragment(['dashboard:weights:create'])
             ->assertJsonPath('message', 'Selamat datang, '.$user->name.'!');
 
         $this->assertAuthenticatedAs($user);

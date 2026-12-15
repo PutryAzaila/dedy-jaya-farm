@@ -35,7 +35,12 @@ class HealthRecordController extends ApiController
                 'overdue' => $open->filter(fn (HealthRecord $record): bool => $record->task_status->value === 'overdue')->count(),
                 'history' => $records->count() - $open->count(),
             ],
-            'can' => ['manage' => (bool) $request->user()?->can(PermissionKey::HealthManage->value)],
+            'can' => [
+                'create' => (bool) $request->user()?->can(PermissionKey::HealthCreate->value),
+                'update' => (bool) $request->user()?->can(PermissionKey::HealthUpdate->value),
+                'delete' => (bool) $request->user()?->can(PermissionKey::HealthDelete->value),
+                'complete' => (bool) $request->user()?->can(PermissionKey::HealthComplete->value),
+            ],
         ]);
     }
 

@@ -9,7 +9,7 @@ class PublishAnimalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('update', $this->route('animal')) ?? false;
+        return $this->user()?->can('publish', $this->route('animal')) ?? false;
     }
 
     /**

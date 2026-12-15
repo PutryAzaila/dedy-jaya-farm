@@ -90,7 +90,7 @@ class HealthRecordApiTest extends RecordsTestCase
             ->assertJsonPath('counts.open', 2)
             ->assertJsonPath('counts.overdue', 1)
             ->assertJsonPath('counts.history', 3)
-            ->assertJsonPath('can.manage', false);
+            ->assertJsonPath('can', ['create' => false, 'update' => false, 'delete' => false, 'complete' => false]);
     }
 
     public function test_health_staff_see_the_private_cost(): void
@@ -102,7 +102,7 @@ class HealthRecordApiTest extends RecordsTestCase
             ->getJson("/api/v1/animals/{$animal->id}/health-records")
             ->assertOk()
             ->assertJsonPath('data.0.cost', 75000)
-            ->assertJsonPath('can.manage', true);
+            ->assertJsonPath('can', ['create' => true, 'update' => true, 'delete' => false, 'complete' => true]);
     }
 
     public function test_staff_without_animal_access_cannot_list(): void
@@ -452,7 +452,7 @@ class HealthRecordApiTest extends RecordsTestCase
     public function test_delete_can_be_undone(): void
     {
         $record = HealthRecord::factory()->create(['title' => 'Vitamin B']);
-        $worker = $this->worker();
+        $worker = $this->recordKeeper();
 
         $this->actingAs($worker)->deleteJson("/api/v1/health-records/{$record->id}")
             ->assertOk()

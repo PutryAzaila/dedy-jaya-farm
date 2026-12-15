@@ -15,7 +15,7 @@ class UploadLogoRequest extends FormRequest
     public const int MAX_DIMENSION = 6000;
 
     /**
-     * Authorization is handled by the route's can:settings.manage middleware.
+     * Authorization is handled by the route's can:dashboard:settings:update middleware.
      */
     public function authorize(): bool
     {

@@ -7,7 +7,7 @@
     $animalId = (int) data_get($animal ?? null, 'id');
     $summaryRow = 'flex items-start justify-between gap-4 border-b border-line py-3 last:border-0';
 @endphp
-@canany(['bookings.manage', 'sales.manage'])
+@canany(['dashboard:bookings:view', 'dashboard:sales:view'])
     <div x-data="animalBookingTab({ animalId: @js($animalId) })" class="flex flex-col gap-5" data-tab="booking">
         <div x-show="loading" aria-busy="true" class="flex flex-col gap-4">
             <x-skeleton variant="card" />
@@ -37,14 +37,14 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                @can('bookings.manage')
+                                @can('dashboard:bookings:create')
                                     <button type="button" class="hover-lift focus-ring flex flex-col items-start gap-1 rounded-2xl bg-accent-50 p-4 text-left ring-1 ring-accent-200"
                                         @click="$dispatch('sales-action', { action: 'book', animal: data.animal })">
                                         <span class="flex items-center gap-2 text-lg font-bold text-accent-800"><x-icon name="clock" class="size-5" /> Booking</span>
                                         <span class="text-sm text-ink-muted">Pembeli sudah bayar uang muka (DP). Ternak disimpan untuknya.</span>
                                     </button>
                                 @endcan
-                                @can('sales.manage')
+                                @can('dashboard:sales:create')
                                     <button type="button" class="hover-lift focus-ring flex flex-col items-start gap-1 rounded-2xl bg-brand-50 p-4 text-left ring-1 ring-brand-200"
                                         @click="$dispatch('sales-action', { action: 'sell', animal: data.animal })">
                                         <span class="flex items-center gap-2 text-lg font-bold text-brand-800"><x-icon name="cash" class="size-5" /> Langsung terjual</span>
@@ -79,12 +79,16 @@
                             </template>
                         </dl>
                         <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                            @can('sales.manage')
+                            @can('dashboard:sales:create')
                                 <x-button size="lg" icon="cash" @click="$dispatch('sales-action', { action: 'sell', animal: data.animal, booking: data.active_booking })">Tandai terjual</x-button>
                             @endcan
-                            @can('bookings.manage')
+                            @can('dashboard:bookings:extend')
                                 <x-button variant="secondary" icon="edit" @click="$dispatch('sales-action', { action: 'edit-booking', booking: withAnimal(data.active_booking) })">Ubah / perpanjang</x-button>
+                            @endcan
+                            @can('dashboard:bookings:view')
                                 <x-button variant="whatsapp" icon="whatsapp" @click="$dispatch('sales-action', { action: 'receipt', receipt: data.active_booking.receipt, title: 'Kirim tanda booking' })">Kirim tanda booking</x-button>
+                            @endcan
+                            @can('dashboard:bookings:cancel')
                                 <x-button variant="ghost" icon="x" class="text-danger-700" @click="$dispatch('sales-action', { action: 'cancel-booking', booking: withAnimal(data.active_booking) })">Batalkan booking</x-button>
                             @endcan
                         </div>
@@ -121,7 +125,7 @@
                 </template>
 
                 {{-- Pending requests for this animal --}}
-                @can('bookings.manage')
+                @can('dashboard:booking-requests:view')
                     <template x-if="data.pending_requests.length">
                         <section class="flex flex-col gap-3" aria-label="Permintaan booking">
                             <h3 class="text-lg font-bold text-brand-900">Permintaan dari website <span class="nums text-ink-muted" x-text="`(${data.pending_requests.length})`"></span></h3>
@@ -134,9 +138,13 @@
                                     </div>
                                     <div class="flex flex-wrap gap-2">
                                         <x-button variant="whatsapp" size="sm" icon="whatsapp" ::href="request.buyer.whatsapp_url" href="#" target="_blank" rel="noopener">Chat</x-button>
-                                        <x-button variant="ghost" size="sm" @click="$dispatch('sales-action', { action: 'reject-request', request: withAnimal(request) })">Tolak</x-button>
-                                        <x-button variant="accent" size="sm" icon="check" ::disabled="!data.can_book"
-                                            @click="$dispatch('sales-action', { action: 'confirm-request', request: withAnimal(request) })">Konfirmasi</x-button>
+                                        @can('dashboard:booking-requests:reject')
+                                            <x-button variant="ghost" size="sm" @click="$dispatch('sales-action', { action: 'reject-request', request: withAnimal(request) })">Tolak</x-button>
+                                        @endcan
+                                        @can('dashboard:booking-requests:confirm')
+                                            <x-button variant="accent" size="sm" icon="check" ::disabled="!data.can_book"
+                                                @click="$dispatch('sales-action', { action: 'confirm-request', request: withAnimal(request) })">Konfirmasi</x-button>
+                                        @endcan
                                     </div>
                                 </article>
                             </template>

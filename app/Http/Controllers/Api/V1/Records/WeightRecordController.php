@@ -38,7 +38,11 @@ class WeightRecordController extends ApiController
                 'days_since_last_weighing' => $lastDate === null ? null : (int) now()->startOfDay()->diffInDays(now()->parse($lastDate)->startOfDay(), true),
                 'max_weight_kg' => $animal->species->maxWeightKg(),
             ],
-            'can' => ['manage' => (bool) $request->user()?->can(PermissionKey::WeightsManage->value)],
+            'can' => [
+                'create' => (bool) $request->user()?->can(PermissionKey::WeightsCreate->value),
+                'update' => (bool) $request->user()?->can(PermissionKey::WeightsUpdate->value),
+                'delete' => (bool) $request->user()?->can(PermissionKey::WeightsDelete->value),
+            ],
         ]);
     }
 

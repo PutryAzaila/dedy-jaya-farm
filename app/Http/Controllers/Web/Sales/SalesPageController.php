@@ -10,7 +10,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 /**
- * Blade shell of /dashboard/penjualan. Tabs are filtered by permission; data comes from /api/v1.
+ * Blade shell of /dashboard/penjualan (route needs one of PermissionKey::salesArea()). Tabs are
+ * filtered by their view permission; action buttons by their own permission; data comes from /api/v1.
  */
 class SalesPageController extends Controller
 {
@@ -19,26 +20,26 @@ class SalesPageController extends Controller
     public function __invoke(Request $request, SalesStatsService $stats): View
     {
         $user = $request->user();
-        $canBookings = $user->can(PermissionKey::BookingsManage->value);
-        $canSales = $user->can(PermissionKey::SalesManage->value);
-        $canCorrect = $user->can(PermissionKey::SalesCorrect->value);
-
-        abort_unless($canBookings || $canSales, 403);
+        $canRequests = $user->can(PermissionKey::BookingRequestsView->value);
+        $canBookings = $user->can(PermissionKey::BookingsView->value);
+        $canSales = $user->can(PermissionKey::SalesView->value);
+        $canCorrections = $user->can(PermissionKey::SaleCorrectionsView->value);
 
         $tabs = array_filter([
-            'permintaan' => $canBookings ? ['label' => 'Permintaan', 'icon' => 'mail', 'count' => $stats->pendingRequestsCount() ?: null] : null,
+            'permintaan' => $canRequests ? ['label' => 'Permintaan', 'icon' => 'mail', 'count' => $stats->pendingRequestsCount() ?: null] : null,
             'booking' => $canBookings ? ['label' => 'Booking aktif', 'icon' => 'clock', 'count' => $stats->activeBookingsCount() ?: null] : null,
             'terjual' => $canSales ? ['label' => 'Terjual', 'icon' => 'cash'] : null,
-            'koreksi' => $canCorrect ? ['label' => 'Koreksi', 'icon' => 'undo'] : null,
+            'koreksi' => $canCorrections ? ['label' => 'Koreksi', 'icon' => 'undo'] : null,
         ]);
 
         return view('dashboard.sales.index', [
             'tabs' => $tabs,
             'monthOptions' => $this->monthOptions(),
             'permissions' => [
+                'requests' => $canRequests,
                 'bookings' => $canBookings,
                 'sales' => $canSales,
-                'correct' => $canCorrect,
+                'corrections' => $canCorrections,
             ],
         ]);
     }

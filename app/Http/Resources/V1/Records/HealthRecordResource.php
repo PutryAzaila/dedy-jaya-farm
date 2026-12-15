@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Health history entry and/or scheduled task (dashboard shape). `cost` is private and only
- * included for staff with health.manage. `animal` appears when eager loaded via the task list.
+ * included for staff who record health (dashboard:health:create or :update). `animal` appears when eager loaded via the task list.
  *
  * @mixin HealthRecord
  */
@@ -54,7 +54,7 @@ class HealthRecordResource extends JsonResource
             'days_until_due' => $isOpen ? (int) now()->startOfDay()->diffInDays($this->scheduled_for->copy()->startOfDay(), false) : null,
             'product_or_dose' => $this->product_or_dose,
             'vet_name' => $this->vet_name,
-            'cost' => $this->when((bool) $request->user()?->can(PermissionKey::HealthManage->value), fn (): ?int => $this->cost),
+            'cost' => $this->when((bool) $request->user()?->canAny([PermissionKey::HealthCreate->value, PermissionKey::HealthUpdate->value]), fn (): ?int => $this->cost),
             'is_public' => $this->is_public,
             'youtube_url' => $this->youtube_url,
             'youtube_embed_url' => YouTube::embed($this->youtube_url),

@@ -154,7 +154,7 @@
             <p class="max-w-3xl text-ink-muted">Semua kontrol dibuat khusus (bukan bawaan browser): tinggi minimal 48px, label selalu terlihat, kolom opsional ditandai “boleh kosong”, galat tampil di bawah kolom. Di HP, daftar pilihan dan kalender muncul dari bawah layar.</p>
             <x-card>
                 <form class="grid grid-cols-1 gap-6 md:grid-cols-2"
-                    x-data="{ form: { price_min: 25000000, weighed_at: null, sort: 'newest', breed_id: null, breed_name: '', coat_color: '', breeds: [], scope: '', bcs: '3', weight: 352.5, labels: 8, birth_date: null, remember: true, permissions: ['animals.view'], is_published: true }, q: '', errors: { name: 'Nama wajib diisi.' } }"
+                    x-data="{ form: { price_min: 25000000, weighed_at: null, sort: 'newest', breed_id: null, breed_name: '', coat_color: '', breeds: [], scope: '', bcs: '3', weight: 352.5, labels: 8, birth_date: null, remember: true, permissions: ['dashboard:animals:view'], is_published: true }, q: '', errors: { name: 'Nama wajib diisi.' } }"
                     @submit.prevent>
                     <x-form.input name="name" label="Nama ternak" placeholder="Contoh: Bima" required alpine-error="errors.name" />
                     <x-form.rupiah name="price_min" label="Harga" model="form.price_min" optional />
@@ -190,7 +190,7 @@
 
                     <div class="flex flex-col gap-2">
                         <x-form.checkbox name="remember" label="Ingat saya di HP ini" x-model="form.remember" />
-                        <x-form.checkbox name="permissions[]" value="animals.view" label="Lihat ternak" description="Daftar dan detail ternak" card x-model="form.permissions" />
+                        <x-form.checkbox name="permissions[]" value="dashboard:animals:view" label="Lihat ternak" description="Daftar dan detail ternak" card x-model="form.permissions" />
                         <x-form.checkbox name="permissions[]" value="animals.edit" label="Ubah ternak" description="Tambah, ubah, hapus ternak" card x-model="form.permissions" />
                     </div>
                     <div class="flex flex-col gap-3">

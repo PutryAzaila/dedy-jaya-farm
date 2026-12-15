@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
+use App\Enums\PermissionKey;
 use App\Enums\Species;
-use App\Models\Animal;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -11,15 +11,13 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Add a breed from the animal form ("Tambah ras …"). Anyone who may create or edit animals may add one.
+ * Add a breed ("Tambah ras …" in the animal form, later the breeds page): dashboard:breeds:create.
  */
 class StoreBreedRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        return $user !== null && ($user->can('create', Animal::class) || $user->can('animals.update'));
+        return (bool) $this->user()?->can(PermissionKey::BreedsCreate->value);
     }
 
     protected function prepareForValidation(): void

@@ -20,7 +20,7 @@
             <h2 class="text-xl font-bold text-brand-900">Riwayat timbang</h2>
             <p class="text-ink-muted">Bobot dan pertambahannya dari waktu ke waktu.</p>
         </div>
-        <template x-if="can.manage && canRecord">
+        <template x-if="can.create && canRecord">
             <x-button icon="scale" @click="openCreate()">Catat timbang</x-button>
         </template>
     </div>
@@ -49,7 +49,7 @@
         <x-empty-state title="Belum pernah ditimbang" illustration="cow" compact>
             Timbang rutin tiap bulan supaya pertambahan bobot terlihat jelas di grafik.
             <x-slot:actions>
-                <template x-if="can.manage && canRecord"><x-button icon="scale" @click="openCreate()">Catat timbang pertama</x-button></template>
+                <template x-if="can.create && canRecord"><x-button icon="scale" @click="openCreate()">Catat timbang pertama</x-button></template>
             </x-slot:actions>
         </x-empty-state>
     </template>
@@ -117,9 +117,9 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="flex flex-wrap gap-2" x-show="can.manage">
-                            <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(record)">Ubah</x-button>
-                            <x-button variant="ghost" size="sm" icon="trash" class="text-danger-700" @click="remove(record)">Hapus</x-button>
+                        <div class="flex flex-wrap gap-2" x-show="can.update || can.delete">
+                            <x-button variant="ghost" size="sm" icon="edit" x-show="can.update" @click="openEdit(record)">Ubah</x-button>
+                            <x-button variant="ghost" size="sm" icon="trash" class="text-danger-700" x-show="can.delete" @click="remove(record)">Hapus</x-button>
                         </div>
                     </li>
                 </template>

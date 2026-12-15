@@ -19,7 +19,7 @@
             <h2 class="text-xl font-bold text-brand-900">Kesehatan & jadwal</h2>
             <p class="text-ink-muted">Vaksin, obat cacing, vitamin, perawatan dan pengobatan.</p>
         </div>
-        <template x-if="can.manage && canRecord">
+        <template x-if="can.create && canRecord">
             <div class="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-none">
                 <x-button icon="plus" @click="openCreate('done')">Catat</x-button>
                 <x-button variant="secondary" icon="calendar" @click="openCreate('scheduled')">Buat jadwal</x-button>
@@ -46,7 +46,7 @@
         <x-empty-state title="Belum ada catatan kesehatan" illustration="barn" compact>
             Catat vaksin atau obat cacing yang sudah diberikan, atau buat jadwal berikutnya supaya tidak lupa.
             <x-slot:actions>
-                <template x-if="can.manage && canRecord"><x-button icon="calendar" @click="openCreate('scheduled')">Buat jadwal pertama</x-button></template>
+                <template x-if="can.create && canRecord"><x-button icon="calendar" @click="openCreate('scheduled')">Buat jadwal pertama</x-button></template>
             </x-slot:actions>
         </x-empty-state>
     </template>
@@ -69,10 +69,10 @@
                             <span class="text-sm text-ink-muted" x-text="'· ' + task.category.label"></span>
                         </p>
                     </div>
-                    <div class="flex flex-wrap gap-2" x-show="can.manage">
-                        <x-button icon="check" class="flex-1 sm:flex-none" @click="complete(task)">Selesai</x-button>
-                        <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(task)">Ubah</x-button>
-                        <x-button variant="ghost" size="sm" @click="skip(task)">Lewati</x-button>
+                    <div class="flex flex-wrap gap-2" x-show="can.complete || can.update">
+                        <x-button icon="check" class="flex-1 sm:flex-none" x-show="can.complete" @click="complete(task)">Selesai</x-button>
+                        <x-button variant="ghost" size="sm" icon="edit" x-show="can.update" @click="openEdit(task)">Ubah</x-button>
+                        <x-button variant="ghost" size="sm" x-show="can.complete" @click="skip(task)">Lewati</x-button>
                     </div>
                 </li>
             </template>
@@ -101,10 +101,10 @@
                             <p class="text-sm font-semibold text-ink-muted" x-show="record.cost" x-text="'Biaya ' + $fmt.rupiah(record.cost) + ' (pribadi)'"></p>
                             <p class="text-ink" x-show="record.description" x-text="record.description"></p>
                         </div>
-                        <div class="flex flex-wrap gap-1" x-show="can.manage">
-                            <template x-if="record.is_task"><x-button variant="ghost" size="sm" icon="undo" @click="reopen(record)">Buka lagi</x-button></template>
-                            <x-button variant="ghost" size="sm" icon="edit" @click="openEdit(record)">Ubah</x-button>
-                            <x-button variant="ghost" size="sm" icon="trash" class="text-danger-700" @click="remove(record)">Hapus</x-button>
+                        <div class="flex flex-wrap gap-1" x-show="can.complete || can.update || can.delete">
+                            <template x-if="record.is_task && can.complete"><x-button variant="ghost" size="sm" icon="undo" @click="reopen(record)">Buka lagi</x-button></template>
+                            <x-button variant="ghost" size="sm" icon="edit" x-show="can.update" @click="openEdit(record)">Ubah</x-button>
+                            <x-button variant="ghost" size="sm" icon="trash" class="text-danger-700" x-show="can.delete" @click="remove(record)">Hapus</x-button>
                         </div>
                     </article>
                 </li>

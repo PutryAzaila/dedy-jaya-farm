@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * GET /api/v1/dashboard/stats. `finance` is null without the dashboard.finance permission.
+ * GET /api/v1/dashboard/stats. `finance` is null without the dashboard:finance:view permission.
  *
  * @property array<string, mixed> $resource
  */

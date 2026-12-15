@@ -6,9 +6,12 @@ use App\Enums\AnimalStatus;
 use App\Models\Animal;
 use App\Models\AnimalPhoto;
 use App\Models\Breed;
+use App\Models\Permission;
 use App\Models\QrTag;
 use App\Models\QrTagAssignment;
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -139,6 +142,29 @@ class AnimalManageApiTest extends TestCase
             ->assertJsonPath('data.slug', $slug)
             ->assertJsonPath('data.details.body_condition_score', 4)
             ->assertJsonPath('message', 'Perubahan data Sapi Bima Sakti (DJF-1) sudah disimpan.');
+    }
+
+    public function test_editor_without_publish_permission_cannot_change_website_visibility_through_the_form(): void
+    {
+        $this->seed(RbacSeeder::class);
+        $animal = Animal::factory()->cow()->create(['tag_number' => 'DJF-1', 'is_published' => true]);
+        $role = Role::factory()->create();
+        $role->permissions()->sync(Permission::query()->where('slug', 'dashboard:animals:update')->pluck('id'));
+        $editor = User::factory()->create();
+        $editor->roles()->attach($role);
+
+        $this->actingAs($editor)
+            ->putJson("/api/v1/animals/{$animal->id}", [
+                'tag_number' => 'DJF-1',
+                'breed_id' => $animal->breed_id,
+                'gender' => 'jantan',
+                'arrived_at' => now()->subWeek()->toDateString(),
+                'is_published' => false,
+            ])
+            ->assertOk();
+
+        $this->assertTrue($animal->fresh()->is_published);
+        $this->actingAs($editor)->patchJson("/api/v1/animals/{$animal->id}/publish", ['is_published' => false])->assertForbidden();
     }
 
     public function test_update_cannot_change_species_or_status(): void

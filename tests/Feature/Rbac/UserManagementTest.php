@@ -33,12 +33,22 @@ class UserManagementTest extends TestCase
      * A non-owner staff member who may manage users and holds everything a Pekerja holds
      * (so the Pekerja role is within their access), but is not an owner.
      */
+    /**
+     * Every user-management permission (list, create, edit, deactivate, reset password).
+     *
+     * @var list<string>
+     */
+    private const array USER_MANAGEMENT = [
+        'dashboard:users:view', 'dashboard:users:create', 'dashboard:users:update',
+        'dashboard:users:deactivate', 'dashboard:users:reset-password',
+    ];
+
     private function userManager(): User
     {
         $role = Role::factory()->create(['name' => 'Mandor']);
         $role->permissions()->attach(
             $this->workerRole->permissions()->pluck('permissions.id')
-                ->merge(Permission::query()->where('slug', PermissionKey::UsersManage->value)->pluck('id'))
+                ->merge(Permission::query()->whereIn('slug', self::USER_MANAGEMENT)->pluck('id'))
                 ->unique(),
         );
         $manager = User::factory()->create();
@@ -54,9 +64,9 @@ class UserManagementTest extends TestCase
     {
         $role = Role::factory()->create(['name' => 'Kepala Kandang']);
         $role->permissions()->attach(Permission::query()->whereIn('slug', [
-            PermissionKey::UsersManage->value,
-            PermissionKey::SalesCorrect->value,
-            PermissionKey::SettingsManage->value,
+            ...self::USER_MANAGEMENT,
+            PermissionKey::SaleCorrectionsCreate->value,
+            PermissionKey::SettingsUpdate->value,
         ])->pluck('id'));
 
         return $role;
@@ -155,7 +165,7 @@ class UserManagementTest extends TestCase
         $created = User::query()->where('email', 'slamet@contoh.test')->sole();
         $this->assertTrue(Hash::check('SandiAwal!2026', $created->password));
         $this->assertTrue($created->is_active);
-        $this->assertTrue($created->hasPermission(PermissionKey::WeightsManage));
+        $this->assertTrue($created->hasPermission(PermissionKey::WeightsCreate));
     }
 
     public function test_create_validates_input_in_indonesian(): void
@@ -204,7 +214,7 @@ class UserManagementTest extends TestCase
     public function test_manager_without_the_worker_permissions_cannot_hand_out_the_worker_role(): void
     {
         $role = Role::factory()->create(['name' => 'Admin akun']);
-        $role->permissions()->attach(Permission::query()->where('slug', PermissionKey::UsersManage->value)->pluck('id'));
+        $role->permissions()->attach(Permission::query()->whereIn('slug', self::USER_MANAGEMENT)->pluck('id'));
         $manager = User::factory()->create();
         $manager->roles()->attach($role);
 
@@ -383,7 +393,7 @@ class UserManagementTest extends TestCase
                 'role_ids' => [...$manager->roles()->pluck('roles.id')->all(), $stronger->id],
             ])->assertForbidden();
 
-        $this->assertFalse($manager->fresh()->hasPermission(PermissionKey::SalesCorrect));
+        $this->assertFalse($manager->fresh()->hasPermission(PermissionKey::SaleCorrectionsCreate));
     }
 
     public function test_manager_cannot_take_over_an_account_with_more_access(): void

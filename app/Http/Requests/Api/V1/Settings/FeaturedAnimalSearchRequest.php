@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class FeaturedAnimalSearchRequest extends FormRequest
 {
     /**
-     * Authorization is handled by the route's can:settings.manage middleware.
+     * Authorization is handled by the route's can:dashboard:settings:update middleware.
      */
     public function authorize(): bool
     {

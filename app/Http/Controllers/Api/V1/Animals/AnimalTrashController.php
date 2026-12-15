@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Animals;
 
+use App\Enums\PermissionKey;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Resources\V1\Admin\AnimalResource;
 use App\Models\Animal;
@@ -18,7 +19,7 @@ class AnimalTrashController extends ApiController
 
     public function index(): AnonymousResourceCollection
     {
-        Gate::authorize('animals.delete');
+        Gate::authorize(PermissionKey::AnimalsRestore->value);
 
         return AnimalResource::collection($this->animals->trash());
     }

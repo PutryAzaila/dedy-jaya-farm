@@ -74,10 +74,10 @@ class DatabaseSeederTest extends TestCase
     {
         $this->seed();
         $worker = Role::query()->where('slug', 'pekerja')->sole();
-        $worker->permissions()->attach(Permission::query()->where('slug', 'qr.manage')->sole());
+        $worker->permissions()->attach(Permission::query()->where('slug', 'dashboard:qr:view')->sole());
 
         $this->seed();
 
-        $this->assertContains('qr.manage', $worker->permissions()->pluck('slug')->all());
+        $this->assertContains('dashboard:qr:view', $worker->permissions()->pluck('slug')->all());
     }
 }

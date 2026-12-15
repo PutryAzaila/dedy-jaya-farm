@@ -7,12 +7,12 @@
     $firstName = \Illuminate\Support\Str::before(trim($user->name), ' ') ?: $user->name;
     $can = fn (string $permission): bool => $user->can($permission);
     $quickActions = array_values(array_filter([
-        ['label' => 'Catat timbang', 'hint' => 'Bobot hari ini', 'icon' => 'scale', 'url' => url('/dashboard/catat/timbang'), 'tone' => 'bg-brand-100 text-brand-800', 'permission' => 'weights.manage'],
-        ['label' => 'Catat vaksin / perawatan', 'hint' => 'Vaksin, obat, vitamin', 'icon' => 'syringe', 'url' => url('/dashboard/catat/kesehatan'), 'tone' => 'bg-success-100 text-success-700', 'permission' => 'health.manage'],
-        ['label' => 'Tambah ternak', 'hint' => 'Sapi atau kambing baru', 'icon' => 'plus', 'url' => url('/dashboard/ternak/baru'), 'tone' => 'bg-accent-100 text-accent-800', 'permission' => 'animals.create'],
-        ['label' => 'Cetak QR', 'hint' => 'Label untuk kandang', 'icon' => 'printer', 'url' => url('/dashboard/qr/cetak'), 'tone' => 'bg-info-100 text-info-700', 'permission' => 'qr.manage'],
+        ['label' => 'Catat timbang', 'hint' => 'Bobot hari ini', 'icon' => 'scale', 'url' => url('/dashboard/catat/timbang'), 'tone' => 'bg-brand-100 text-brand-800', 'permission' => 'dashboard:weights:create'],
+        ['label' => 'Catat vaksin / perawatan', 'hint' => 'Vaksin, obat, vitamin', 'icon' => 'syringe', 'url' => url('/dashboard/catat/kesehatan'), 'tone' => 'bg-success-100 text-success-700', 'permission' => 'dashboard:health:create'],
+        ['label' => 'Tambah ternak', 'hint' => 'Sapi atau kambing baru', 'icon' => 'plus', 'url' => url('/dashboard/ternak/baru'), 'tone' => 'bg-accent-100 text-accent-800', 'permission' => 'dashboard:animals:create'],
+        ['label' => 'Cetak QR', 'hint' => 'Label untuk kandang', 'icon' => 'printer', 'url' => url('/dashboard/qr/cetak'), 'tone' => 'bg-info-100 text-info-700', 'permission' => 'dashboard:qr:print'],
     ], fn (array $action): bool => $can($action['permission'])));
-    $canSeeDashboard = $can('dashboard.view');
+    $canSeeDashboard = $can('dashboard:home:view');
 @endphp
 @extends('layouts.dashboard', ['title' => 'Beranda', 'page' => 'dashboard/home'])
 

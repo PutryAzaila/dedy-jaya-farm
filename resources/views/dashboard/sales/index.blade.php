@@ -5,7 +5,7 @@
 
     @var array<string, array{label: string, icon: string, count?: int|null}> $tabs   visible tabs (filtered by permission)
     @var array<string, string>                                              $monthOptions  ['' => 'Semua bulan', '2026-12' => 'Desember 2026', …]
-    @var array{bookings: bool, sales: bool, correct: bool}                  $permissions
+    @var array{requests: bool, bookings: bool, sales: bool, corrections: bool} $permissions  tab (view) permissions; actions use @can / $store.auth.can
 --}}
 @php
     $chip = 'tap inline-flex shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition focus-ring';
@@ -25,11 +25,11 @@
 @section('content')
     <div x-data="salesPage({ permissions: @js($permissions) })" class="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5">
         <x-page-header title="Booking & Penjualan" subtitle="Pesanan masuk, booking yang menunggu pelunasan, dan ternak yang sudah laku.">
-            @if ($permissions['sales'])
+            @can('dashboard:sales:create')
                 <x-slot:actions>
                     <x-button size="lg" icon="plus" class="w-full sm:w-auto" @click="$dispatch('sales-action', { action: 'new-sale' })">Jual ternak</x-button>
                 </x-slot:actions>
-            @endif
+            @endcan
         </x-page-header>
 
         {{-- Summary strip: compact, the work list stays within the first screen --}}
@@ -39,7 +39,7 @@
             </template>
             <template x-if="!loadingOverview && overview">
                 <div class="contents" x-reveal.stagger>
-                    @if ($permissions['bookings'])
+                    @if ($permissions['requests'])
                         <a href="#permintaan" class="hover-lift focus-ring flex min-w-0 items-center gap-3 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-900/6">
                             <span class="nums text-3xl font-extrabold text-brand-900" x-text="overview.pending_requests"></span>
                             <span class="flex min-w-0 flex-col leading-tight">
@@ -47,6 +47,8 @@
                                 <span class="text-sm text-ink-muted" x-text="overview.pending_requests ? 'Perlu dibalas' : 'Tidak ada'"></span>
                             </span>
                         </a>
+                    @endif
+                    @if ($permissions['bookings'])
                         <a href="#booking" class="hover-lift focus-ring flex min-w-0 items-center gap-3 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-900/6">
                             <span class="nums text-3xl font-extrabold text-accent-800" x-text="overview.active_bookings"></span>
                             <span class="flex min-w-0 flex-col leading-tight">
@@ -84,10 +86,10 @@
             </template>
         </section>
 
-        <template x-if="overview && !overview.booking_requests_enabled && permissions.bookings">
+        <template x-if="overview && !overview.booking_requests_enabled && permissions.requests">
             <x-alert tone="info" title="Booking lewat website sedang mati">
                 Pembeli hanya bisa memesan lewat WhatsApp. Jika ingin pembeli bisa mengisi formulir booking di website, nyalakan di Pengaturan.
-                @can('settings.manage')
+                @can('dashboard:settings:update')
                     <x-slot:actions><x-button variant="secondary" size="sm" icon="settings" :href="url('/dashboard/pengaturan#booking')">Buka Pengaturan</x-button></x-slot:actions>
                 @endcan
             </x-alert>
@@ -95,7 +97,7 @@
 
         <x-tabs :tabs="$tabs" id="penjualan" sticky>
             {{-- ================= Permintaan ================= --}}
-            @if ($permissions['bookings'])
+            @if ($permissions['requests'])
                 <x-tab-panel name="permintaan" lazy>
                     <section x-data="infiniteList({ url: 'booking-requests', params: { status: 'pending' } })" @sales-changed.window="reload()"
                         class="flex flex-col gap-4" aria-label="Permintaan booking">
@@ -139,12 +141,16 @@
                                         <x-button variant="whatsapp" icon="whatsapp" ::href="request.buyer.whatsapp_url" href="#" target="_blank" rel="noopener">Chat pembeli</x-button>
                                         <template x-if="request.status.value === 'pending'">
                                             <div class="ml-auto flex items-center gap-2">
-                                                <x-button variant="accent" icon="check" ::disabled="!request.can_confirm"
-                                                    @click="$dispatch('sales-action', { action: 'confirm-request', request })">Terima booking</x-button>
-                                                <x-sales.card-menu>
-                                                    <button type="button" role="menuitem" class="{{ $menuItem }} text-danger-700 hover:bg-danger-50"
-                                                        @click="open = false; $dispatch('sales-action', { action: 'reject-request', request })"><x-icon name="x" class="size-5" /> Tolak permintaan</button>
-                                                </x-sales.card-menu>
+                                                @can('dashboard:booking-requests:confirm')
+                                                    <x-button variant="accent" icon="check" ::disabled="!request.can_confirm"
+                                                        @click="$dispatch('sales-action', { action: 'confirm-request', request })">Terima booking</x-button>
+                                                @endcan
+                                                @can('dashboard:booking-requests:reject')
+                                                    <x-sales.card-menu>
+                                                        <button type="button" role="menuitem" class="{{ $menuItem }} text-danger-700 hover:bg-danger-50"
+                                                            @click="open = false; $dispatch('sales-action', { action: 'reject-request', request })"><x-icon name="x" class="size-5" /> Tolak permintaan</button>
+                                                    </x-sales.card-menu>
+                                                @endcan
                                             </div>
                                         </template>
                                     </div>
@@ -154,8 +160,10 @@
                         @include('dashboard.sales.partials.load-more')
                     </section>
                 </x-tab-panel>
+            @endif
 
-                {{-- ================= Booking aktif ================= --}}
+            {{-- ================= Booking aktif ================= --}}
+            @if ($permissions['bookings'])
                 <x-tab-panel name="booking" lazy>
                     <section x-data="infiniteList({ url: 'bookings', params: {} })" @sales-changed.window="reload()" class="flex flex-col gap-4" aria-label="Booking aktif">
                         <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -197,15 +205,21 @@
                                     <template x-if="booking.note"><p class="rounded-xl bg-cream-100 p-3 text-sm break-words" x-text="booking.note"></p></template>
                                     <div class="flex flex-wrap items-center gap-2">
                                         <x-button variant="whatsapp" icon="whatsapp" ::href="booking.buyer.whatsapp_url" href="#" target="_blank" rel="noopener">Chat</x-button>
-                                        @if ($permissions['sales'])
+                                        @can('dashboard:sales:create')
                                             <x-button icon="cash" class="ml-auto" @click="$dispatch('sales-action', { action: 'sell', animal: booking.animal, booking })">Tandai terjual</x-button>
-                                        @endif
-                                        <x-sales.card-menu>
-                                            <button type="button" role="menuitem" class="{{ $menuItem }}"
-                                                @click="open = false; $dispatch('sales-action', { action: 'edit-booking', booking })"><x-icon name="edit" class="size-5" /> Ubah / perpanjang</button>
-                                            <button type="button" role="menuitem" class="{{ $menuItem }} text-danger-700 hover:bg-danger-50"
-                                                @click="open = false; $dispatch('sales-action', { action: 'cancel-booking', booking })"><x-icon name="x" class="size-5" /> Batalkan booking</button>
-                                        </x-sales.card-menu>
+                                        @endcan
+                                        @canany(['dashboard:bookings:extend', 'dashboard:bookings:cancel'])
+                                            <x-sales.card-menu>
+                                                @can('dashboard:bookings:extend')
+                                                    <button type="button" role="menuitem" class="{{ $menuItem }}"
+                                                        @click="open = false; $dispatch('sales-action', { action: 'edit-booking', booking })"><x-icon name="edit" class="size-5" /> Ubah / perpanjang</button>
+                                                @endcan
+                                                @can('dashboard:bookings:cancel')
+                                                    <button type="button" role="menuitem" class="{{ $menuItem }} text-danger-700 hover:bg-danger-50"
+                                                        @click="open = false; $dispatch('sales-action', { action: 'cancel-booking', booking })"><x-icon name="x" class="size-5" /> Batalkan booking</button>
+                                                @endcan
+                                            </x-sales.card-menu>
+                                        @endcanany
                                     </div>
                                 </article>
                             </template>
@@ -269,7 +283,7 @@
             @endif
 
             {{-- ================= Koreksi ================= --}}
-            @if ($permissions['correct'])
+            @if ($permissions['corrections'])
                 <x-tab-panel name="koreksi" lazy>
                     <section x-data="infiniteList({ url: 'sale-corrections' })" @sales-changed.window="reload()" class="flex flex-col gap-4" aria-label="Koreksi penjualan">
                         <p class="text-ink-muted">Penjualan yang pernah dibatalkan karena salah catat. Disimpan supaya tetap bisa ditelusuri.</p>

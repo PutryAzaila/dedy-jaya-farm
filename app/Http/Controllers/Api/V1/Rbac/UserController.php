@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 /**
- * Staff accounts (users.manage). Owner-only rules live in UserManagementService.
+ * Staff accounts (dashboard:users:*). Owner-only rules live in UserManagementService.
  */
 class UserController extends ApiController
 {

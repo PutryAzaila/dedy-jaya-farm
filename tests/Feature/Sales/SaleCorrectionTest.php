@@ -140,7 +140,7 @@ class SaleCorrectionTest extends TestCase
     {
         $user = User::factory()->worker()->create();
         $role = Role::factory()->create();
-        $role->permissions()->sync(Permission::query()->whereIn('slug', ['sales.manage', 'bookings.manage'])->pluck('id'));
+        $role->permissions()->sync(Permission::query()->whereIn('slug', ['dashboard:sales:view', 'dashboard:sales:create', 'dashboard:bookings:view', 'dashboard:bookings:create', 'dashboard:bookings:extend', 'dashboard:bookings:cancel', 'dashboard:booking-requests:view', 'dashboard:booking-requests:confirm', 'dashboard:booking-requests:reject'])->pluck('id'));
         $user->roles()->attach($role);
         $user->flushPermissionCache();
         $sale = Animal::factory()->sold()->create()->sale;

@@ -47,7 +47,7 @@ class SalesOverviewTest extends TestCase
                 'sales_total' => 2,
                 'corrections' => 1,
                 'booking_requests_enabled' => false,
-                'can' => ['bookings' => true, 'sales' => true, 'correct' => true],
+                'can' => ['requests' => true, 'bookings' => true, 'sales' => true, 'correct' => true],
             ]]);
     }
 

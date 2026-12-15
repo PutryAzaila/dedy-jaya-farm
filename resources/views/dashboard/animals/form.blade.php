@@ -9,7 +9,10 @@
     $isEdit = $animal !== null;
     $title = $isEdit ? 'Ubah data '.$animal->display_name : 'Tambah ternak';
     $backUrl = $isEdit ? route('dashboard.animals.show', $animal) : route('dashboard.animals.index');
-    $canManageQr = auth()->user()->can('qr.manage');
+    $canManageQr = auth()->user()->canAny(['dashboard:qr:create', 'dashboard:qr:assign']);
+    $canManagePhotos = auth()->user()->can('dashboard:animal-photos:manage');
+    $canPublish = auth()->user()->can('dashboard:animals:publish');
+    $canCreateBreed = auth()->user()->can('dashboard:breeds:create');
     $config = [
         'animalId' => $animal?->id,
         'options' => $options,
@@ -99,7 +102,9 @@
                     @if ($canManageQr)
                         <x-button size="lg" icon="qr" ::href="created.admin_url + '#qr'" href="#" block>Pasang QR sekarang</x-button>
                     @endif
-                    <x-button size="lg" variant="secondary" icon="camera" ::href="created.admin_url + '#foto'" href="#" block>Tambah foto</x-button>
+                    @if ($canManagePhotos)
+                        <x-button size="lg" variant="secondary" icon="camera" ::href="created.admin_url + '#foto'" href="#" block>Tambah foto</x-button>
+                    @endif
                     <x-button size="lg" variant="secondary" icon="plus" ::href="config.createUrl + '?jenis=' + (created.species.value === 'cow' ? 'sapi' : 'kambing')" href="#" block>Tambah ternak lagi</x-button>
                     <x-button size="lg" variant="ghost" ::href="created.admin_url" href="#" block>Lihat ternak</x-button>
                 </div>
@@ -141,7 +146,7 @@
                     @foreach (['cow', 'goat'] as $speciesKey)
                         <template x-if="form.species === '{{ $speciesKey }}'">
                             <x-form.combobox name="breed_id" id="breed-{{ $speciesKey }}" label="Ras" required url="breeds" :params="['species' => $speciesKey]"
-                                :min-length="0" creatable create-text="Tambah ras baru" placeholder="Ketik atau pilih ras"
+                                :min-length="0" :creatable="$canCreateBreed" create-text="Tambah ras baru" placeholder="Ketik atau pilih ras"
                                 :value="$isEdit && $animal->species->value === $speciesKey ? $animal->breed_id : null"
                                 :value-label="$isEdit && $animal->species->value === $speciesKey ? $animal->breed?->name : null"
                                 alpine-error="errors.breed_id" x-model="form.breed_id"
@@ -175,10 +180,12 @@
                         Harga belum diisi: di website tertulis “Hubungi kami” sampai Anda mengisinya.
                     </x-alert>
 
-                    <x-form.toggle name="is_published" id="is_published" label="Tampilkan di website"
-                        description="Jika dimatikan, ternak ini tidak terlihat oleh pembeli." x-model="form.is_published" />
+                    @if ($canPublish)
+                        <x-form.toggle name="is_published" id="is_published" label="Tampilkan di website"
+                            description="Jika dimatikan, ternak ini tidak terlihat oleh pembeli." x-model="form.is_published" />
+                    @endif
 
-                    @unless ($isEdit)
+                    @if (! $isEdit && $canManagePhotos)
                         <div class="flex flex-col gap-3 border-t border-line pt-5">
                             <div class="flex flex-col gap-1">
                                 <h3 class="text-lg font-bold text-brand-900">Foto <span class="text-base font-normal text-ink-muted">(boleh kosong)</span></h3>
@@ -186,7 +193,7 @@
                             </div>
                             @include('dashboard.animals.partials.photo-picker')
                         </div>
-                    @endunless
+                    @endif
 
                     {{-- Optional details --}}
                     <div class="rounded-control ring-1 ring-cream-300">

@@ -11,7 +11,7 @@ class ArchiveAnimalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('update', $this->route('animal')) ?? false;
+        return $this->user()?->can('archive', $this->route('animal')) ?? false;
     }
 
     protected function prepareForValidation(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Records;
 
+use App\Enums\PermissionKey;
 use App\Models\Animal;
 use App\Models\HealthRecord;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -20,7 +21,7 @@ class HealthTaskOverviewApiTest extends RecordsTestCase
         $this->getJson('/api/v1/health-tasks')->assertUnauthorized();
         $this->getJson('/api/v1/health-tasks/summary')->assertUnauthorized();
 
-        $viewer = $this->viewer();
+        $viewer = $this->userWith(PermissionKey::HomeView, PermissionKey::AnimalsView);
         $this->actingAs($viewer)->getJson('/api/v1/health-tasks')->assertForbidden();
         $this->actingAs($viewer)->getJson('/api/v1/health-tasks/summary')->assertForbidden();
     }

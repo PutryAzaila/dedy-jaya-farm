@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\V1\Animals;
 
 use App\Enums\Gender;
 use App\Enums\GoatEarType;
+use App\Enums\PermissionKey;
 use App\Enums\Species;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -22,8 +23,16 @@ abstract class AnimalFormRequest extends FormRequest
 
     abstract protected function ignoredAnimalId(): ?int;
 
+    /**
+     * Showing/hiding on the website is its own permission (dashboard:animals:publish): without it
+     * the form's is_published value is ignored, so the animal keeps its current visibility.
+     */
     protected function prepareForValidation(): void
     {
+        if (! $this->user()?->can(PermissionKey::AnimalsPublish->value)) {
+            $this->getInputSource()->remove('is_published');
+        }
+
         if (is_string($this->input('tag_number'))) {
             $this->merge(['tag_number' => mb_strtoupper(trim($this->input('tag_number')))]);
         }

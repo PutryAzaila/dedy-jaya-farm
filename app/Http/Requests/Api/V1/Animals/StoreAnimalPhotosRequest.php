@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
+use App\Enums\PermissionKey;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -10,7 +11,7 @@ class StoreAnimalPhotosRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('update', $this->route('animal')) ?? false;
+        return (bool) $this->user()?->can(PermissionKey::AnimalPhotosManage->value);
     }
 
     /**

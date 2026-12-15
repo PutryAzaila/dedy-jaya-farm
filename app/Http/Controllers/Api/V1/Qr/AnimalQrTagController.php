@@ -48,6 +48,6 @@ class AnimalQrTagController extends ApiController
 
     private function overview(Request $request, Animal $animal): AnimalQrOverview
     {
-        return $this->qrTags->overviewFor($animal, (bool) $request->user()?->can(PermissionKey::QrManage->value));
+        return $this->qrTags->overviewFor($animal, (bool) $request->user()?->can(PermissionKey::QrAssign->value));
     }
 }

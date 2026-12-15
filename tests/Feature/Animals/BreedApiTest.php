@@ -3,13 +3,24 @@
 namespace Tests\Feature\Animals;
 
 use App\Models\Breed;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class BreedApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RbacSeeder::class);
+    }
 
     public function test_breeds_are_listed_per_species_in_order(): void
     {
@@ -17,7 +28,7 @@ class BreedApiTest extends TestCase
         Breed::factory()->cow()->create(['name' => 'Bali', 'sort_order' => 1]);
         Breed::factory()->goat()->create(['name' => 'Boer']);
 
-        $this->actingAs(User::factory()->worker()->create())
+        $this->actingAs($this->userWith('dashboard:animals:update'))
             ->getJson('/api/v1/breeds?species=cow')
             ->assertOk()
             ->assertJsonPath('data.*.name', ['Bali', 'Limousin'])
@@ -32,7 +43,7 @@ class BreedApiTest extends TestCase
         Breed::factory()->cow()->create(['name' => 'Peranakan Ongole', 'slug' => 'peranakan-ongole', 'aliases' => ['po'], 'sort_order' => 4]);
         Breed::factory()->goat()->create(['name' => 'Anglo Nubian', 'slug' => 'anglo-nubian']);
 
-        $worker = User::factory()->worker()->create();
+        $worker = $this->userWith('dashboard:animals:update');
 
         $this->actingAs($worker)->getJson('/api/v1/breeds?species=cow&q=ANG')
             ->assertOk()
@@ -49,7 +60,7 @@ class BreedApiTest extends TestCase
 
     public function test_species_filter_is_required(): void
     {
-        $this->actingAs(User::factory()->worker()->create())
+        $this->actingAs($this->userWith('dashboard:animals:update'))
             ->getJson('/api/v1/breeds')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('species');
@@ -59,6 +70,50 @@ class BreedApiTest extends TestCase
     {
         $this->getJson('/api/v1/breeds?species=cow')->assertUnauthorized();
         $this->actingAs(User::factory()->create())->getJson('/api/v1/breeds?species=cow')->assertForbidden();
+        $this->actingAs(User::factory()->worker()->create())->getJson('/api/v1/breeds?species=cow')->assertForbidden();
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function breedLookupPermissions(): array
+    {
+        return [
+            'breeds page' => ['dashboard:breeds:view'],
+            'new animal form' => ['dashboard:animals:create'],
+            'edit animal form' => ['dashboard:animals:update'],
+        ];
+    }
+
+    #[DataProvider('breedLookupPermissions')]
+    public function test_breed_lookup_is_open_to_the_breeds_page_and_the_animal_form(string $permission): void
+    {
+        Breed::factory()->cow()->create(['name' => 'Bali']);
+
+        $this->actingAs($this->userWith($permission))->getJson('/api/v1/breeds?species=cow')
+            ->assertOk()
+            ->assertJsonPath('data.*.name', ['Bali']);
+    }
+
+    public function test_adding_a_breed_needs_the_breed_create_permission(): void
+    {
+        $this->actingAs($this->userWith('dashboard:animals:create', 'dashboard:animals:update'))
+            ->postJson('/api/v1/breeds', ['species' => 'cow', 'name' => 'Madura'])
+            ->assertForbidden();
+
+        $this->actingAs($this->userWith('dashboard:breeds:create'))
+            ->postJson('/api/v1/breeds', ['species' => 'cow', 'name' => 'Madura'])
+            ->assertCreated();
+    }
+
+    private function userWith(string ...$slugs): User
+    {
+        $role = Role::factory()->create();
+        $role->permissions()->sync(Permission::query()->whereIn('slug', $slugs)->pluck('id'));
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+
+        return $user;
     }
 
     public function test_owner_adds_a_new_breed(): void

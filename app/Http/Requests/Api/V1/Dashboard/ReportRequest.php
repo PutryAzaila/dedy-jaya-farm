@@ -10,7 +10,7 @@ class ReportRequest extends FormRequest
     public const int FIRST_YEAR = 2000;
 
     /**
-     * Authorization is handled by the route's can:dashboard.finance middleware.
+     * Authorization is handled by the route's can:dashboard:reports:view middleware.
      */
     public function authorize(): bool
     {

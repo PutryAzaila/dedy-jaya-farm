@@ -27,7 +27,7 @@ class AnimalArchiveController extends ApiController
 
     public function destroy(Request $request, Animal $animal): AnimalResource
     {
-        Gate::authorize('update', $animal);
+        Gate::authorize('archive', $animal);
 
         $animal = $this->animals->unarchive($animal, $request->user());
 

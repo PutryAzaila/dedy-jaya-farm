@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 /**
- * Roles & permissions management (roles.manage).
+ * Roles & permissions management (dashboard:roles:*).
  * - is_system / is_owner are never set through here (new roles are always custom);
  * - the owner role is editable only by owners and always keeps every permission;
  * - an editor may only add or remove permissions they hold themselves ("grant-permission");
@@ -51,28 +51,37 @@ class RoleManagementService
     }
 
     /**
-     * Permissions grouped as in PermissionKey, each flagged with whether the actor may grant it.
+     * Permissions grouped per area and feature (PermissionKey order), with Indonesian labels;
+     * each permission is flagged with whether the actor may grant it.
      *
-     * @return list<array{group: string, permissions: list<array{slug: string, name: string, grantable: bool}>}>
+     * @return list<array{area: string, area_label: string, feature: string, group: string, permissions: list<array{slug: string, action: string, name: string, grantable: bool}>}>
      */
     public function permissionGroups(User $actor): array
     {
         $names = $this->permissions->all()->mapWithKeys(fn (Permission $permission): array => [$permission->slug => $permission->name]);
+        $gate = Gate::forUser($actor);
         $groups = [];
 
         foreach (PermissionKey::cases() as $key) {
-            $groups[$key->group()][] = [
+            $groupKey = $key->area().':'.$key->feature();
+
+            $groups[$groupKey] ??= [
+                'area' => $key->area(),
+                'area_label' => $key->areaLabel(),
+                'feature' => $key->feature(),
+                'group' => $key->group(),
+                'permissions' => [],
+            ];
+
+            $groups[$groupKey]['permissions'][] = [
                 'slug' => $key->value,
+                'action' => $key->action(),
                 'name' => $names[$key->value] ?? $key->label(),
-                'grantable' => Gate::forUser($actor)->allows('grant-permission', $key),
+                'grantable' => $gate->allows('grant-permission', $key),
             ];
         }
 
-        return array_map(
-            fn (string $group, array $permissions): array => ['group' => $group, 'permissions' => $permissions],
-            array_keys($groups),
-            array_values($groups),
-        );
+        return array_values($groups);
     }
 
     /**
@@ -141,11 +150,12 @@ class RoleManagementService
      */
     public function abilitiesFor(User $actor, Role $role): array
     {
-        $canEdit = ! $role->is_owner || Gate::forUser($actor)->allows('manage-owners');
+        $gate = Gate::forUser($actor);
+        $canEdit = ! $role->is_owner || $gate->allows('manage-owners');
 
         return [
-            'update' => $canEdit,
-            'delete' => $canEdit && $role->isDeletable(),
+            'update' => $canEdit && $gate->allows(PermissionKey::RolesUpdate->value),
+            'delete' => $canEdit && $role->isDeletable() && $gate->allows(PermissionKey::RolesDelete->value),
         ];
     }
 

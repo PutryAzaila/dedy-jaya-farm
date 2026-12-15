@@ -98,11 +98,11 @@
                                     </span>
                                 </span>
                             </a>
-                            <div class="flex flex-col gap-1 sm:shrink-0 sm:items-end" x-show="task.is_open">
+                            <div class="flex flex-col gap-1 sm:shrink-0 sm:items-end" x-show="task.is_open && $store.auth.can('dashboard:health:complete')">
                                 <x-button icon="check" block class="sm:w-auto" @click="complete(task)">Selesai</x-button>
                                 <button type="button" @click="skip(task)" class="focus-ring min-h-11 self-center rounded-control px-4 text-sm font-semibold text-ink-muted underline-offset-4 hover:text-brand-900 hover:underline">Lewati jadwal ini</button>
                             </div>
-                            <div class="flex gap-2 sm:shrink-0" x-show="!task.is_open && task.is_task">
+                            <div class="flex gap-2 sm:shrink-0" x-show="!task.is_open && task.is_task && $store.auth.can('dashboard:health:complete')">
                                 <x-button variant="ghost" size="sm" icon="undo" @click="reopen(task)">Buka lagi</x-button>
                             </div>
                         </article>

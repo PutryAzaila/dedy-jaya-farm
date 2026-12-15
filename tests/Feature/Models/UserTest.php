@@ -25,9 +25,9 @@ class UserTest extends TestCase
     {
         $user = User::factory()->worker()->create();
 
-        $this->assertTrue($user->hasPermission(PermissionKey::WeightsManage));
-        $this->assertTrue($user->hasPermission('health.manage'));
-        $this->assertFalse($user->hasPermission(PermissionKey::SalesManage));
+        $this->assertTrue($user->hasPermission(PermissionKey::WeightsCreate));
+        $this->assertTrue($user->hasPermission('dashboard:health:create'));
+        $this->assertFalse($user->hasPermission(PermissionKey::SalesCreate));
     }
 
     public function test_owner_flag_comes_from_an_owner_role(): void
@@ -51,8 +51,8 @@ class UserTest extends TestCase
         $user->hasPermission(PermissionKey::AnimalsView);
 
         DB::enableQueryLog();
-        $user->hasPermission(PermissionKey::WeightsManage);
-        $user->hasPermission(PermissionKey::SalesManage);
+        $user->hasPermission(PermissionKey::WeightsCreate);
+        $user->hasPermission(PermissionKey::SalesCreate);
         $user->isOwner();
 
         $this->assertSame([], DB::getQueryLog());
@@ -61,12 +61,12 @@ class UserTest extends TestCase
     public function test_flushing_the_permission_cache_picks_up_new_roles(): void
     {
         $user = User::factory()->create();
-        $this->assertFalse($user->hasPermission(PermissionKey::QrManage));
+        $this->assertFalse($user->hasPermission(PermissionKey::QrView));
 
         $user->roles()->attach(Role::query()->where('slug', 'pemilik')->sole());
         $user->flushPermissionCache();
 
-        $this->assertTrue($user->hasPermission(PermissionKey::QrManage));
+        $this->assertTrue($user->hasPermission(PermissionKey::QrView));
     }
 
     public function test_password_and_remember_token_are_hidden(): void

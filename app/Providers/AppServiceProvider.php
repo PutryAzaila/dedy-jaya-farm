@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * One Gate per PermissionKey (ability name = permission slug, e.g. "animals.update").
+     * One Gate per PermissionKey (ability name = permission slug, e.g. "dashboard:animals:update").
      *
      * Gate::before grants everything (except ABILITIES_WITHOUT_OWNER_BYPASS) to active members
      * of the protected owner role (roles.is_owner). It returns null otherwise, so normal gates

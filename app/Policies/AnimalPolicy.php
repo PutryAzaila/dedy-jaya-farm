@@ -19,7 +19,7 @@ class AnimalPolicy
 
     /**
      * Guests may view published, non-archived animals (sold pages stay public);
-     * staff with animals.view may view any animal.
+     * staff with dashboard:animals:view may view any animal.
      */
     public function view(?User $user, Animal $animal): bool
     {
@@ -47,7 +47,20 @@ class AnimalPolicy
 
     public function restore(User $user, Animal $animal): bool
     {
-        return $user->hasPermission(PermissionKey::AnimalsDelete);
+        return $user->hasPermission(PermissionKey::AnimalsRestore);
+    }
+
+    public function archive(User $user, Animal $animal): bool
+    {
+        return $user->hasPermission(PermissionKey::AnimalsArchive);
+    }
+
+    /**
+     * Show or hide the animal on the public website.
+     */
+    public function publish(User $user, Animal $animal): bool
+    {
+        return $user->hasPermission(PermissionKey::AnimalsPublish);
     }
 
     /**

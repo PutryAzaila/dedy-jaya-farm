@@ -15,7 +15,7 @@
     Extra attributes (x-model, @change, :checked, :disabled…) go to the <input>.
     Usage:
       <x-form.checkbox name="remember" label="Ingat saya di HP ini" :checked="true" />
-      <x-form.checkbox name="permissions[]" value="animals.view" label="Lihat ternak" card x-model="form.permissions" />
+      <x-form.checkbox name="permissions[]" value="dashboard:animals:view" label="Lihat ternak" card x-model="form.permissions" />
 --}}
 @props([
     'name' => null,

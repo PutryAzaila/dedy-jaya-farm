@@ -2,6 +2,7 @@
 
 namespace App\Services\Rbac;
 
+use App\Enums\PermissionKey;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Permission;
 use App\Models\Role;
@@ -16,10 +17,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Staff accounts management (users.manage) with anti-escalation rules:
+ * Staff accounts management (dashboard:users:*) with anti-escalation rules:
  * - only owners ("manage-owners") may give/remove the owner role or touch an owner account;
  * - a manager may only give or take away roles whose permissions they hold themselves
- *   ("grant-permission"), so users.manage alone never leads to more access;
+ *   ("grant-permission"), so user management alone never leads to more access;
  * - a manager may only edit, deactivate or reset the password of accounts whose access
  *   is within their own (otherwise they could take that account over);
  * - there is always at least one active owner;
@@ -186,11 +187,12 @@ class UserManagementService
     public function abilitiesFor(User $actor, User $target): array
     {
         $canTouch = $this->canManageAccount($actor, $target);
+        $gate = Gate::forUser($actor);
 
         return [
-            'update' => $canTouch,
-            'deactivate' => $canTouch && ! $actor->is($target),
-            'reset_password' => $canTouch,
+            'update' => $canTouch && $gate->allows(PermissionKey::UsersUpdate->value),
+            'deactivate' => $canTouch && ! $actor->is($target) && $gate->allows(PermissionKey::UsersDeactivate->value),
+            'reset_password' => $canTouch && $gate->allows(PermissionKey::UsersResetPassword->value),
         ];
     }
 

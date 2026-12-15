@@ -11,7 +11,7 @@ use App\Support\IndonesianCalendar;
 use Illuminate\Support\Carbon;
 
 /**
- * Stock, activity and (with dashboard.finance) money figures for the dashboard home.
+ * Stock, activity and (with dashboard:finance:view) money figures for the dashboard home.
  */
 class StatsService
 {
@@ -33,7 +33,7 @@ class StatsService
                 'weights_this_month' => $this->dashboard->countWeighingsBetween($monthStart, $monthEnd),
                 'health_this_month' => $this->dashboard->countHealthRecordsPerformedBetween($monthStart, $monthEnd),
             ],
-            'finance' => $user->can(PermissionKey::DashboardFinance->value) ? $this->finance() : null,
+            'finance' => $user->can(PermissionKey::FinanceView->value) ? $this->finance() : null,
         ];
     }
 

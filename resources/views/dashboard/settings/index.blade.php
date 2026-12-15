@@ -1,8 +1,9 @@
 {{--
-    /dashboard/pengaturan (shell, settings.manage). Tabs map to App\Enums\SettingsGroup; data via
+    /dashboard/pengaturan (shell, dashboard:settings:view; saving needs dashboard:settings:update). Tabs map to App\Enums\SettingsGroup; data via
     GET /api/v1/settings and PUT /api/v1/settings/{group} (resources/js/pages/dashboard/settings.js).
 --}}
 @php
+    $readOnly = ! auth()->user()->can('dashboard:settings:update');
     $tabs = collect(\App\Enums\SettingsGroup::cases())->mapWithKeys(fn ($group) => [$group->value => [
         'label' => $group->label(),
         'icon' => match ($group) {
@@ -40,13 +41,17 @@
             </x-card>
         </template>
 
+        @if ($readOnly)
+            <x-alert tone="info" title="Hanya bisa dilihat">Anda bisa melihat pengaturan, tetapi tidak bisa mengubahnya. Minta pemilik jika ada yang perlu diganti.</x-alert>
+        @endif
+
         <div x-show="!loading && !loadError" x-cloak>
             <x-tabs :tabs="$tabs" id="pengaturan" sticky>
-                <x-tab-panel name="profil" class="max-w-2xl">@include('dashboard.settings.tabs.profile')</x-tab-panel>
-                <x-tab-panel name="kontak" class="max-w-2xl">@include('dashboard.settings.tabs.contact')</x-tab-panel>
-                <x-tab-panel name="beranda" class="max-w-2xl">@include('dashboard.settings.tabs.home')</x-tab-panel>
-                <x-tab-panel name="alamat-web-qr" class="max-w-2xl">@include('dashboard.settings.tabs.public-url')</x-tab-panel>
-                <x-tab-panel name="booking" class="max-w-2xl">@include('dashboard.settings.tabs.booking')</x-tab-panel>
+                <x-tab-panel name="profil" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('dashboard.settings.tabs.profile')</fieldset></x-tab-panel>
+                <x-tab-panel name="kontak" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('dashboard.settings.tabs.contact')</fieldset></x-tab-panel>
+                <x-tab-panel name="beranda" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('dashboard.settings.tabs.home')</fieldset></x-tab-panel>
+                <x-tab-panel name="alamat-web-qr" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('dashboard.settings.tabs.public-url')</fieldset></x-tab-panel>
+                <x-tab-panel name="booking" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('dashboard.settings.tabs.booking')</fieldset></x-tab-panel>
             </x-tabs>
         </div>
     </div>

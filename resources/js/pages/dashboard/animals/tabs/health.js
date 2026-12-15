@@ -27,7 +27,7 @@ export default function init(Alpine) {
             cannotRecordReason: config.cannotRecordReason ?? null,
             records: [],
             counts: null,
-            can: { manage: false },
+            can: { create: false, update: false, delete: false, complete: false },
             loading: true,
             error: null,
             categoryIcon,
@@ -60,7 +60,7 @@ export default function init(Alpine) {
                     const response = await api.get(`animals/${this.animal.id}/health-records`, null, { silent: true });
                     this.records = response.data ?? [];
                     this.counts = response.counts ?? null;
-                    this.can = response.can ?? { manage: false };
+                    this.can = response.can ?? { create: false, update: false, delete: false, complete: false };
                 } catch (error) {
                     this.error = loadErrorMessage(error, 'Catatan kesehatan');
                 } finally {

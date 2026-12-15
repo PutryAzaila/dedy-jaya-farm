@@ -45,14 +45,14 @@
                 </div>
                 <x-slot:footer>
                     <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                        <template x-if="data.can_manage">
+                        <template x-if="$store.auth.can('dashboard:qr:print')">
                             <x-button size="lg" icon="printer" ::href="printLink([data.tag.id])" href="#">Cetak label</x-button>
                         </template>
-                        <template x-if="data.can_manage">
+                        <template x-if="$store.auth.can('dashboard:qr:print')">
                             <x-button variant="secondary" icon="download" ::href="data.tag.download_png_url" href="#" download>Simpan gambar</x-button>
                         </template>
                         <x-button variant="secondary" icon="external" ::href="data.tag.url" href="#" target="_blank" rel="noopener">Tes pindai</x-button>
-                        <template x-if="data.can_manage">
+                        <template x-if="$store.auth.can('dashboard:qr:release')">
                             <x-button variant="ghost" class="text-danger-700 hover:bg-danger-50 sm:ml-auto" icon="x" loading-when="busy" @click="release()">Lepas QR</x-button>
                         </template>
                     </div>
@@ -78,8 +78,12 @@
                     </template>
                     <template x-if="data.can_manage && data.can_attach">
                         <div class="flex w-full max-w-md flex-col gap-2">
-                            <x-button size="lg" block icon="qr" loading-when="busy" @click="createAndAttach()">Buat &amp; pasang QR</x-button>
-                            <p class="text-sm text-ink-muted">Kode baru: <b class="font-mono text-brand-900" x-text="data.next_code"></b></p>
+                            <template x-if="$store.auth.can('dashboard:qr:create')">
+                                <div class="flex flex-col gap-2">
+                                    <x-button size="lg" block icon="qr" loading-when="busy" @click="createAndAttach()">Buat &amp; pasang QR</x-button>
+                                    <p class="text-sm text-ink-muted">Kode baru: <b class="font-mono text-brand-900" x-text="data.next_code"></b></p>
+                                </div>
+                            </template>
                             <x-button variant="secondary" block icon="tag" @click="toggleFreeTags()">
                                 <span x-text="freeTags.open ? 'Tutup daftar label kosong' : 'Pakai label QR kosong yang sudah dicetak'">Pakai label QR kosong yang sudah dicetak</span>
                             </x-button>

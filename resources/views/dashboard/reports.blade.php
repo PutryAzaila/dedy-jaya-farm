@@ -1,5 +1,5 @@
 {{--
-    /dashboard/laporan (shell, dashboard.finance). Data: GET /api/v1/dashboard/reports?year=YYYY
+    /dashboard/laporan (shell, dashboard:reports:view). Data: GET /api/v1/dashboard/reports?year=YYYY
     via resources/js/pages/dashboard/reports.js. Print-friendly (browser print).
 --}}
 @extends('layouts.dashboard', [

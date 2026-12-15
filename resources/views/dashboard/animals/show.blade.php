@@ -15,11 +15,11 @@
     $user = auth()->user();
     $tabDefinitions = [
         'ringkasan' => ['view' => 'summary', 'label' => 'Ringkasan', 'icon' => 'info', 'permissions' => null],
-        'timbang' => ['view' => 'weights', 'label' => 'Timbang', 'icon' => 'scale', 'permissions' => null],
-        'kesehatan' => ['view' => 'health', 'label' => 'Kesehatan', 'icon' => 'syringe', 'permissions' => null],
-        'booking' => ['view' => 'booking', 'label' => 'Jual', 'icon' => 'cash', 'permissions' => ['bookings.manage', 'sales.manage']],
+        'timbang' => ['view' => 'weights', 'label' => 'Timbang', 'icon' => 'scale', 'permissions' => ['dashboard:weights:view']],
+        'kesehatan' => ['view' => 'health', 'label' => 'Kesehatan', 'icon' => 'syringe', 'permissions' => ['dashboard:health:view']],
+        'booking' => ['view' => 'booking', 'label' => 'Jual', 'icon' => 'cash', 'permissions' => ['dashboard:bookings:view', 'dashboard:sales:view']],
         'foto' => ['view' => 'photos', 'label' => 'Foto', 'icon' => 'image', 'permissions' => null],
-        'qr' => ['view' => 'qr', 'label' => 'QR', 'icon' => 'qr', 'permissions' => ['qr.manage']],
+        'qr' => ['view' => 'qr', 'label' => 'QR', 'icon' => 'qr', 'permissions' => ['dashboard:qr:view']],
     ];
     $tabs = collect($tabDefinitions)
         ->filter(fn (array $tab): bool => view()->exists('dashboard.animals.tabs.'.$tab['view'])
@@ -27,8 +27,8 @@
         ->all();
     $canRecord = $animal->status->value !== 'archived' && $animal->status->value !== 'sold';
     $animalQuickActions = collect([
-        ['label' => 'Catat timbang', 'icon' => 'scale', 'href' => route('dashboard.records.weigh', ['ternak' => $animal->id]), 'show' => $canRecord && $user->can('weights.manage')],
-        ['label' => 'Catat kesehatan', 'icon' => 'syringe', 'href' => route('dashboard.records.health', ['ternak' => $animal->id]), 'show' => $canRecord && $user->can('health.manage')],
+        ['label' => 'Catat timbang', 'icon' => 'scale', 'href' => route('dashboard.records.weigh', ['ternak' => $animal->id]), 'show' => $canRecord && $user->can('dashboard:weights:create')],
+        ['label' => 'Catat kesehatan', 'icon' => 'syringe', 'href' => route('dashboard.records.health', ['ternak' => $animal->id]), 'show' => $canRecord && $user->can('dashboard:health:create')],
         ['label' => 'Booking / Jual', 'icon' => 'cash', 'href' => '#booking', 'show' => isset($tabs['booking'])],
         ['label' => 'QR', 'icon' => 'qr', 'href' => '#qr', 'show' => isset($tabs['qr'])],
     ])->where('show', true)->values();

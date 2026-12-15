@@ -20,7 +20,7 @@ class UpdateSettingsRequest extends FormRequest
     public const int MAX_FEATURED = 9;
 
     /**
-     * Authorization is handled by the route's can:settings.manage middleware.
+     * Authorization is handled by the route's can:dashboard:settings:update middleware.
      */
     public function authorize(): bool
     {

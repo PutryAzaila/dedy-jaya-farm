@@ -45,7 +45,7 @@ class SaleResource extends JsonResource
             'sold_at' => $this->sold_at->toDateString(),
             'note' => $this->note,
             'created_by' => $this->whenLoaded('creator', fn (): ?string => $this->creator?->name),
-            'can_correct' => (bool) $request->user()?->can(PermissionKey::SalesCorrect->value),
+            'can_correct' => (bool) $request->user()?->can(PermissionKey::SaleCorrectionsCreate->value),
             'qr_released' => $this->releasedQrCode,
             'receipt' => $this->when(
                 $this->relationLoaded('animal') && $this->relationLoaded('buyer'),

@@ -6,11 +6,13 @@
 ])
 
 @section('content')
-    <div x-data="usersPage({ canManageRoles: @js((bool) auth()->user()?->can('roles.manage')) })" class="flex flex-col gap-5">
+    <div x-data="usersPage({ canManageRoles: @js((bool) auth()->user()?->can('dashboard:roles:view')) })" class="flex flex-col gap-5">
         <x-page-header title="Pengguna" subtitle="Siapa saja yang bisa masuk ke dashboard, dan apa perannya.">
-            <x-slot:actions>
-                <x-button icon="plus" @click="openCreate()">Tambah pengguna</x-button>
-            </x-slot:actions>
+            @can('dashboard:users:create')
+                <x-slot:actions>
+                    <x-button icon="plus" @click="openCreate()">Tambah pengguna</x-button>
+                </x-slot:actions>
+            @endcan
         </x-page-header>
 
         {{-- Search & filter --}}
@@ -76,19 +78,19 @@
                                 <p class="text-sm text-ink-muted" x-text="user.last_login_at ? 'Terakhir masuk ' + $fmt.timeAgo(user.last_login_at) : 'Belum pernah masuk'"></p>
                             </div>
                         </div>
-                        <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3" x-show="user.abilities.update">
-                            <x-button size="sm" variant="secondary" icon="edit" @click="openEdit(user)">Ubah</x-button>
+                        <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3" x-show="user.abilities.update || user.abilities.deactivate || user.abilities.reset_password">
+                            <x-button size="sm" variant="secondary" icon="edit" x-show="user.abilities.update" @click="openEdit(user)">Ubah</x-button>
                             <template x-if="user.abilities.reset_password">
                                 <x-button size="sm" variant="ghost" icon="lock" @click="openPassword(user)">Buat kata sandi baru</x-button>
                             </template>
                             <template x-if="user.abilities.deactivate && user.is_active">
                                 <x-button size="sm" variant="ghost" icon="x" class="text-danger-700 hover:bg-danger-50" @click="deactivate(user)">Nonaktifkan</x-button>
                             </template>
-                            <template x-if="user.abilities.update && !user.is_active">
+                            <template x-if="user.abilities.deactivate && !user.is_active">
                                 <x-button size="sm" variant="ghost" icon="undo" @click="activate(user)">Aktifkan lagi</x-button>
                             </template>
                         </div>
-                        <p class="mt-3 flex items-center gap-1.5 border-t border-line pt-3 text-sm text-ink-muted" x-show="!user.abilities.update">
+                        <p class="mt-3 flex items-center gap-1.5 border-t border-line pt-3 text-sm text-ink-muted" x-show="!user.abilities.update && !user.abilities.deactivate && !user.abilities.reset_password">
                             <x-icon name="lock" class="size-4" />
                             <span x-text="user.is_owner ? 'Hanya pemilik yang bisa mengubah akun pemilik.' : 'Akun ini punya hak akses lebih dari Anda. Hanya pemilik yang bisa mengubahnya.'"></span>
                         </p>
@@ -102,7 +104,7 @@
             <p class="mt-4 text-center text-sm text-ink-muted" x-show="total !== null && items.length && !hasMore" x-cloak x-text="'Menampilkan ' + items.length + ' pengguna'"></p>
         </div>
 
-        @if (auth()->user()?->can('roles.manage'))
+        @if (auth()->user()?->can('dashboard:roles:view'))
             <x-alert tone="brand" title="Ingin mengatur apa saja yang boleh dilakukan tiap peran?">
                 Buka halaman Peran & Akses untuk mencentang hak akses setiap peran.
                 <x-slot:actions><x-button size="sm" variant="secondary" icon="shield" href="{{ route('dashboard.roles.index') }}">Buka Peran & Akses</x-button></x-slot:actions>

@@ -4,10 +4,13 @@ namespace Tests\Feature\Qr;
 
 use App\Enums\ArchiveReason;
 use App\Models\Animal;
+use App\Models\Permission;
 use App\Models\QrScan;
 use App\Models\QrTag;
 use App\Models\QrTagAssignment;
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -221,11 +224,25 @@ class QrAssignmentApiTest extends TestCase
         $this->assertStringStartsWith('<svg', $response->json('data.tag.svg'));
     }
 
-    public function test_worker_can_view_the_animal_qr_tab_read_only(): void
+    public function test_worker_without_qr_access_cannot_open_the_animal_qr_tab(): void
     {
         $animal = Animal::factory()->available()->create();
 
         $this->actingAs(User::factory()->worker()->create())
+            ->getJson("/api/v1/animals/{$animal->id}/qr-tag")
+            ->assertForbidden();
+    }
+
+    public function test_qr_viewer_sees_the_animal_qr_tab_read_only(): void
+    {
+        $this->seed(RbacSeeder::class);
+        $animal = Animal::factory()->available()->create();
+        $role = Role::factory()->create();
+        $role->permissions()->sync(Permission::query()->where('slug', 'dashboard:qr:view')->pluck('id'));
+        $viewer = User::factory()->create();
+        $viewer->roles()->attach($role);
+
+        $this->actingAs($viewer)
             ->getJson("/api/v1/animals/{$animal->id}/qr-tag")
             ->assertOk()
             ->assertJsonPath('data.can_manage', false);

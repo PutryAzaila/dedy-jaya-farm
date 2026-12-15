@@ -77,13 +77,13 @@ class AccessDecisionTest extends TestCase
 
         $this->assertTrue(Gate::forUser($actor)->allows('grant-permission', PermissionKey::AnimalsView));
         $this->assertTrue(Gate::forUser($actor)->allows('grant-permission', PermissionKey::AnimalsView->value));
-        $this->assertFalse(Gate::forUser($actor)->allows('grant-permission', PermissionKey::UsersManage));
+        $this->assertFalse(Gate::forUser($actor)->allows('grant-permission', PermissionKey::UsersUpdate));
     }
 
     public function test_manage_owners_gate_is_for_owners_only(): void
     {
         $this->assertTrue(Gate::forUser($this->user([], owner: true))->allows('manage-owners'));
-        $this->assertFalse(Gate::forUser($this->user([PermissionKey::UsersManage->value]))->allows('manage-owners'));
+        $this->assertFalse(Gate::forUser($this->user([PermissionKey::UsersUpdate->value]))->allows('manage-owners'));
     }
 
     public function test_owner_role_can_only_be_assigned_by_an_owner(): void
@@ -91,7 +91,7 @@ class AccessDecisionTest extends TestCase
         $ownerRole = $this->role([], owner: true);
 
         $this->assertTrue($this->service()->canAssignRole($this->user([], owner: true), $ownerRole));
-        $this->assertFalse($this->service()->canAssignRole($this->user([PermissionKey::UsersManage->value]), $ownerRole));
+        $this->assertFalse($this->service()->canAssignRole($this->user([PermissionKey::UsersUpdate->value]), $ownerRole));
     }
 
     public function test_a_role_is_assignable_only_when_every_permission_in_it_is_held_by_the_actor(): void
@@ -99,7 +99,7 @@ class AccessDecisionTest extends TestCase
         $actor = $this->user([PermissionKey::AnimalsView->value]);
 
         $this->assertTrue($this->service()->canAssignRole($actor, $this->role([PermissionKey::AnimalsView->value])));
-        $this->assertFalse($this->service()->canAssignRole($actor, $this->role([PermissionKey::AnimalsView->value, PermissionKey::UsersManage->value])));
+        $this->assertFalse($this->service()->canAssignRole($actor, $this->role([PermissionKey::AnimalsView->value, PermissionKey::UsersUpdate->value])));
         $this->assertTrue($this->service()->canAssignRole($actor, $this->role([])));
     }
 
@@ -109,7 +109,7 @@ class AccessDecisionTest extends TestCase
         $within = $this->user([], id: 2)->setRelation('roles', new Collection([$this->role([PermissionKey::AnimalsView->value])]));
         $beyond = $this->user([], id: 3)->setRelation('roles', new Collection([
             $this->role([PermissionKey::AnimalsView->value], id: 11),
-            $this->role([PermissionKey::UsersManage->value], id: 12),
+            $this->role([PermissionKey::UsersUpdate->value], id: 12),
         ]));
 
         $this->assertTrue($this->service()->canManageAccount($actor, $within));
@@ -177,7 +177,7 @@ class AccessDecisionTest extends TestCase
 
     public function test_a_non_owner_manager_cannot_deactivate_an_owner_account(): void
     {
-        $actor = $this->user([PermissionKey::UsersManage->value], id: 1);
+        $actor = $this->user([PermissionKey::UsersUpdate->value], id: 1);
         $target = $this->user([], owner: true, id: 2)->setRelation('roles', new Collection([$this->role([], owner: true)]));
 
         $this->users->shouldReceive('loadForDisplay')->andReturn($target);
