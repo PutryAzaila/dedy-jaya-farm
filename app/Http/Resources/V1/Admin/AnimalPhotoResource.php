@@ -22,6 +22,7 @@ class AnimalPhotoResource extends JsonResource
     {
         $images = app(ImageService::class);
         $variants = $this->variants;
+        $failed = $variants === null && $this->hasFailedProcessing();
 
         return [
             'id' => $this->id,
@@ -32,9 +33,9 @@ class AnimalPhotoResource extends JsonResource
             'caption' => $this->caption,
             'sort_order' => $this->sort_order,
             'is_cover' => $this->is_cover,
-            'is_processing' => $variants === null && $this->processing_failed_at === null,
-            'is_failed' => $variants === null && $this->processing_failed_at !== null,
-            'failed_message' => $variants === null && $this->processing_failed_at !== null ? 'Gagal diproses, coba unggah ulang' : null,
+            'is_processing' => $variants === null && ! $failed,
+            'is_failed' => $failed,
+            'failed_message' => $failed ? 'Gagal diproses, coba unggah ulang' : null,
         ];
     }
 }

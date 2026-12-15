@@ -39,6 +39,15 @@ class AnimalPhoto extends Model
     }
 
     /**
+     * True when the image job gave up. Reads the raw attribute so a partially selected row
+     * (or a database that has not run the column's migration yet) never throws under strict models.
+     */
+    public function hasFailedProcessing(): bool
+    {
+        return ($this->getAttributes()['processing_failed_at'] ?? null) !== null;
+    }
+
+    /**
      * @return BelongsTo<Animal, $this>
      */
     public function animal(): BelongsTo
