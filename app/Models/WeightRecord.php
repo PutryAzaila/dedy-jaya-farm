@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Records\WeightPhotoStorage;
 use Database\Factories\WeightRecordFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +12,6 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use App\Services\Records\WeightPhotoStorage;
 
 /**
  * @property int $id
