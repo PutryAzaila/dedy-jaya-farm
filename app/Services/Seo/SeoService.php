@@ -2,7 +2,6 @@
 
 namespace App\Services\Seo;
 
-use App\Data\CatalogFilters;
 use App\Data\SeoData;
 use App\Enums\AnimalStatus;
 use App\Enums\Species;
@@ -50,30 +49,28 @@ class SeoService
     }
 
     /**
+     * /sapi and /kambing. A searched, filtered or re-sorted list is noindex with the plain species
+     * page as canonical; plain pages 2+ are canonical to themselves with prev/next links.
+     *
      * @param  LengthAwarePaginator<int, Animal>  $page
      */
-    public function catalog(?Species $species, LengthAwarePaginator $page, CatalogFilters $filters): SeoData
+    public function catalog(Species $species, LengthAwarePaginator $page, bool $narrowed = false): SeoData
     {
-        $path = $species === null ? '/katalog' : '/'.$species->urlPrefix();
-        $headingSpecies = $species ?? $filters->species;
-        $heading = $headingSpecies === null ? 'Katalog sapi & kambing' : $headingSpecies->label().' dijual';
-        $what = $headingSpecies === null ? 'sapi dan kambing' : strtolower($headingSpecies->label());
-        $base = url($path);
+        $heading = $species->label().' dijual';
+        $base = url('/'.$species->urlPrefix());
         $current = $page->currentPage();
-        $filtered = $filters->isFiltered() || ($species === null && $filters->species !== null);
-
-        $crumbs = [['label' => 'Beranda', 'url' => url('/')], ['label' => $species?->label() ?? 'Katalog', 'url' => $base]];
+        $crumbs = [['label' => 'Beranda', 'url' => url('/')], ['label' => $species->label(), 'url' => $base]];
 
         return new SeoData(
             title: $this->title($heading.($current > 1 ? ' - Halaman '.$current : '')),
             description: sprintf(
-                'Lihat %d %s siap jual di %s lengkap dengan foto, berat terbaru, umur, riwayat kesehatan, dan harga. Pesan mudah lewat WhatsApp.',
+                'Lihat %d %s siap jual di %s lengkap dengan foto, berat terbaru, umur, riwayat kesehatan, dan harga. Cari dengan kata sehari-hari dan pesan mudah lewat WhatsApp.',
                 $page->total(),
-                $what,
+                strtolower($species->label()),
                 $this->farmName(),
             ),
-            canonical: $current > 1 && ! $filtered ? $base.'?page='.$current : $base,
-            robots: $filtered || $current > max(1, $page->lastPage()) ? 'noindex, follow' : 'index, follow',
+            canonical: $current > 1 && ! $narrowed ? $base.'?page='.$current : $base,
+            robots: $narrowed || $current > max(1, $page->lastPage()) ? 'noindex, follow' : 'index, follow',
             image: $this->defaultImage(),
             siteName: $this->farmName(),
             jsonLd: [
@@ -81,8 +78,8 @@ class SeoService
                 $this->collectionPage($heading, $base, $page),
                 $this->breadcrumbList($crumbs),
             ],
-            prev: ! $filtered && $current > 1 ? ($current === 2 ? $base : $base.'?page='.($current - 1)) : null,
-            next: ! $filtered && $page->hasMorePages() ? $base.'?page='.($current + 1) : null,
+            prev: ! $narrowed && $current > 1 ? ($current === 2 ? $base : $base.'?page='.($current - 1)) : null,
+            next: ! $narrowed && $page->hasMorePages() ? $base.'?page='.($current + 1) : null,
         );
     }
 
@@ -105,6 +102,53 @@ class SeoService
                 $this->collectionPage('Ternak yang sudah terjual', $base, $page),
                 $this->breadcrumbList([['label' => 'Beranda', 'url' => url('/')], ['label' => 'Sudah terjual', 'url' => $base]]),
             ],
+        );
+    }
+
+    /**
+     * /kontak: ContactPage (about the LocalBusiness, with opening hours), FAQPage and breadcrumb.
+     *
+     * @param  list<array{question: string, answer: string}>  $faq
+     */
+    public function contact(array $faq = []): SeoData
+    {
+        $settings = $this->settings->all();
+        $base = url('/kontak');
+        $place = $settings['address'] ? ' di '.$settings['address'] : '';
+
+        return new SeoData(
+            title: $this->title('Kontak & lokasi'),
+            description: 'Alamat, peta, jam kunjung, dan kontak WhatsApp '.$this->farmName().$place.'. Lihat cara berkunjung ke peternakan dan cara membeli sapi atau kambing.',
+            canonical: $base,
+            robots: 'index, follow',
+            image: $this->defaultImage(),
+            siteName: $this->farmName(),
+            jsonLd: array_values(array_filter([
+                array_filter([
+                    ...$this->organization(),
+                    'openingHours' => $settings['opening_hours'] ?: null,
+                ], fn (mixed $value): bool => $value !== null),
+                $this->website(),
+                [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'ContactPage',
+                    'name' => 'Kontak & lokasi '.$this->farmName(),
+                    'url' => $base,
+                    'inLanguage' => 'id-ID',
+                    'isPartOf' => ['@id' => url('/').'#website'],
+                    'about' => ['@id' => $this->organizationId()],
+                ],
+                $faq === [] ? null : [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'FAQPage',
+                    'mainEntity' => array_map(fn (array $item): array => [
+                        '@type' => 'Question',
+                        'name' => $item['question'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+                    ], $faq),
+                ],
+                $this->breadcrumbList([['label' => 'Beranda', 'url' => url('/')], ['label' => 'Kontak', 'url' => $base]]),
+            ])),
         );
     }
 
@@ -204,8 +248,8 @@ class SeoService
             'name' => $this->farmName(),
             'description' => $settings['farm_tagline'] ?: null,
             'url' => url('/'),
-            'logo' => url('/icons/icon-512.png'),
-            'image' => url('/icons/icon-512.png'),
+            'logo' => $this->absoluteLogoUrl() ?? url('/icons/icon-512.png'),
+            'image' => $this->absoluteLogoUrl() ?? url('/icons/icon-512.png'),
             'telephone' => $settings['contact_phone'] ?: ($whatsapp ? '+'.$whatsapp : null),
             'email' => $settings['contact_email'] ?: null,
             'address' => $settings['address'] ? [
@@ -350,7 +394,11 @@ class SeoService
      */
     private function defaultImage(): array
     {
-        return ['url' => url('/icons/icon-512.png'), 'width' => 512, 'height' => 512, 'alt' => $this->farmName()];
+        $logo = $this->absoluteLogoUrl();
+
+        return $logo !== null
+            ? ['url' => $logo, 'alt' => $this->farmName()]
+            : ['url' => url('/icons/icon-512.png'), 'width' => 512, 'height' => 512, 'alt' => $this->farmName()];
     }
 
     private function organizationId(): string
@@ -361,5 +409,15 @@ class SeoService
     private function kg(float $value): string
     {
         return rtrim(rtrim(number_format($value, 1, ',', '.'), '0'), ',').' kg';
+    }
+
+    /**
+     * Logo as an absolute URL (share previews and JSON-LD need one), or null without a logo.
+     */
+    private function absoluteLogoUrl(): ?string
+    {
+        $logo = $this->settings->logoUrl();
+
+        return $logo !== null ? url($logo) : null;
     }
 }

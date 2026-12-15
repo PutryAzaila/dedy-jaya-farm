@@ -18,9 +18,15 @@
     <meta name="robots" content="noindex, nofollow">
 @endif
 
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+@php($logoUrl = rescue(fn () => app(\App\Services\SettingsService::class)->logoUrl(), null, false))
+@if ($logoUrl)
+    <link rel="icon" href="{{ $logoUrl }}">
+    <link rel="apple-touch-icon" href="{{ $logoUrl }}">
+@else
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+@endif
 @if (! empty($pwa))
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="mobile-web-app-capable" content="yes">

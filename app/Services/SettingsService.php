@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\Contracts\SettingRepository;
 use App\Support\WhatsappNumber;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 
 /**
@@ -13,6 +14,8 @@ use InvalidArgumentException;
  */
 class SettingsService
 {
+    public const string LOGO_DISK = 'public';
+
     public function __construct(private readonly SettingRepository $settings) {}
 
     /**
@@ -62,6 +65,16 @@ class SettingsService
     public function flush(): void
     {
         Cache::forget($this->cacheKey());
+    }
+
+    /**
+     * Public URL of the uploaded farm logo, or null when none was uploaded (the built-in mark is used then).
+     */
+    public function logoUrl(): ?string
+    {
+        $path = $this->get('logo_path');
+
+        return filled($path) ? Storage::disk(self::LOGO_DISK)->url($path) : null;
     }
 
     public function farmName(): string

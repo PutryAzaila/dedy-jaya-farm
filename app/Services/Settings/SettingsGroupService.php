@@ -23,7 +23,7 @@ use Intervention\Image\Interfaces\ImageManagerInterface;
  */
 class SettingsGroupService
 {
-    public const string LOGO_DISK = 'public';
+    public const string LOGO_DISK = SettingsService::LOGO_DISK;
 
     public const string LOGO_DIRECTORY = 'settings';
 
@@ -67,7 +67,7 @@ class SettingsGroupService
         $values = array_intersect_key($all, array_flip($group->keys()));
 
         return match ($group) {
-            SettingsGroup::Profile => [...$values, 'logo_url' => $this->logoUrl($all['logo_path'] ?? null)],
+            SettingsGroup::Profile => [...$values, 'logo_url' => $this->settings->logoUrl()],
             SettingsGroup::Contact => [
                 ...$values,
                 'whatsapp' => filled($values['whatsapp']) ? WhatsappNumber::display($values['whatsapp']) : null,
@@ -218,10 +218,5 @@ class SettingsGroupService
     {
         return $this->lookups->firstQrCode()
             ?? config('farm.qr.code_prefix', 'Q').str_pad('1', (int) config('farm.qr.code_min_digits', 3), '0', STR_PAD_LEFT);
-    }
-
-    private function logoUrl(?string $path): ?string
-    {
-        return filled($path) ? Storage::disk(self::LOGO_DISK)->url($path) : null;
     }
 }

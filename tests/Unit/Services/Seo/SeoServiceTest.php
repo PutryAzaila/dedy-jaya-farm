@@ -23,6 +23,7 @@ class SeoServiceTest extends TestCase
     {
         $settings = Mockery::mock(SettingsService::class);
         $settings->shouldReceive('farmName')->andReturn('Dedy Jaya Farm');
+        $settings->shouldReceive('logoUrl')->andReturn(null);
         $settings->shouldReceive('all')->andReturn(array_merge([
             'farm_tagline' => 'Sapi & kambing sehat',
             'hero_description' => '',
