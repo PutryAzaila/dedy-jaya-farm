@@ -1,8 +1,9 @@
 <?php
 
-use App\Enums\PermissionKey;
 use App\Http\Controllers\Web\Animals\AnimalPageController as DashboardAnimalPageController;
+use App\Http\Controllers\Web\Animals\BreedPageController;
 use App\Http\Controllers\Web\Auth\LogoutController;
+use App\Http\Controllers\Web\Dashboard\DashboardPageController;
 use App\Http\Controllers\Web\Public\AnimalPageController;
 use App\Http\Controllers\Web\Public\CatalogController;
 use App\Http\Controllers\Web\Public\ContactPageController;
@@ -12,11 +13,11 @@ use App\Http\Controllers\Web\Public\LowercasePathRedirectController;
 use App\Http\Controllers\Web\Public\SoldGalleryController;
 use App\Http\Controllers\Web\Qr\QrDashboardController;
 use App\Http\Controllers\Web\Qr\QrResolveController;
+use App\Http\Controllers\Web\Rbac\RbacPageController;
 use App\Http\Controllers\Web\Records\RecordPageController;
 use App\Http\Controllers\Web\Sales\SalesPageController;
 use App\Http\Controllers\Web\Seo\SeoFileController;
 use App\Http\Controllers\Web\Setup\SetupPageController;
-use App\Http\Middleware\AuthorizeAny;
 use App\Providers\SearchServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -67,42 +68,44 @@ Route::redirect('admin', '/dashboard/masuk');
 Route::view('dashboard/masuk', 'pages.auth.login')->middleware('guest')->name('login');
 
 /*
-| Dashboard shells (/dashboard/*). Data comes from /api/v1. Every page names the
-| permission it needs; the same keys hide menus and buttons in the views.
+| Dashboard shells (/dashboard/*). Data comes from /api/v1. Routes only require login: each
+| controller method authorizes through its policy or gate (AuthorizationServiceProvider).
 */
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function (): void {
-    Route::view('/', 'pages.dashboard.home')->can(PermissionKey::HomeView)->name('home');
-    Route::view('profil', 'pages.dashboard.profile')->can(PermissionKey::ProfileView)->name('profile');
-    Route::view('laporan', 'pages.dashboard.reports')->can(PermissionKey::ReportsView)->name('reports');
+    Route::controller(DashboardPageController::class)->group(function (): void {
+        Route::get('/', 'home')->name('home');
+        Route::get('profil', 'profile')->name('profile');
+        Route::get('laporan', 'reports')->name('reports');
+        Route::get('pengaturan', 'settings')->name('settings');
+    });
 
     Route::controller(DashboardAnimalPageController::class)->prefix('ternak')->name('animals.')->group(function (): void {
-        Route::get('/', 'index')->can(PermissionKey::AnimalsView)->name('index');
-        Route::get('baru', 'create')->can(PermissionKey::AnimalsCreate)->name('create');
-        Route::get('sampah', 'trash')->can(PermissionKey::AnimalsRestore)->name('trash');
-        Route::get('{animal}', 'show')->whereNumber('animal')->can(PermissionKey::AnimalsView)->name('show');
-        Route::get('{animal}/ubah', 'edit')->whereNumber('animal')->can(PermissionKey::AnimalsUpdate)->name('edit');
+        Route::get('/', 'index')->name('index');
+        Route::get('baru', 'create')->name('create');
+        Route::get('sampah', 'trash')->name('trash');
+        Route::get('{animal}', 'show')->whereNumber('animal')->name('show');
+        Route::get('{animal}/ubah', 'edit')->whereNumber('animal')->name('edit');
     });
 
-    Route::view('ras', 'pages.dashboard.breeds.index')->can(PermissionKey::BreedsView)->name('breeds.index');
+    Route::get('ras', BreedPageController::class)->name('breeds.index');
 
     Route::controller(RecordPageController::class)->group(function (): void {
-        Route::get('kesehatan', 'healthOverview')->can(PermissionKey::HealthView)->name('health.index');
-        Route::get('catat/timbang', 'weigh')->can(PermissionKey::WeightsCreate)->name('records.weigh');
-        Route::get('catat/kesehatan', 'health')->can(PermissionKey::HealthCreate)->name('records.health');
+        Route::get('kesehatan', 'healthOverview')->name('health.index');
+        Route::get('catat/timbang', 'weigh')->name('records.weigh');
+        Route::get('catat/kesehatan', 'health')->name('records.health');
     });
 
-    Route::get('penjualan', SalesPageController::class)
-        ->middleware(AuthorizeAny::using(...PermissionKey::salesArea()))
-        ->name('sales.index');
+    Route::get('penjualan', SalesPageController::class)->name('sales.index');
 
     Route::controller(QrDashboardController::class)->prefix('qr')->name('qr.')->group(function (): void {
-        Route::get('/', 'index')->can(PermissionKey::QrView)->name('index');
-        Route::get('cetak', 'print')->can(PermissionKey::QrPrint)->name('print');
+        Route::get('/', 'index')->name('index');
+        Route::get('cetak', 'print')->name('print');
     });
 
-    Route::view('pengaturan', 'pages.dashboard.settings.index')->can(PermissionKey::SettingsView)->name('settings');
-    Route::view('pengguna', 'pages.dashboard.rbac.users')->can(PermissionKey::UsersView)->name('users.index');
-    Route::view('peran', 'pages.dashboard.rbac.roles')->can(PermissionKey::RolesView)->name('roles.index');
+    Route::controller(RbacPageController::class)->group(function (): void {
+        Route::get('pengguna', 'users')->name('users.index');
+        Route::get('peran', 'roles')->name('roles.index');
+    });
 });
 
 Route::post('dashboard/keluar', LogoutController::class)->middleware('auth')->name('logout');
