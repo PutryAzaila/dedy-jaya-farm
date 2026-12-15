@@ -161,8 +161,8 @@ export function registerSearchBox(Alpine) {
             },
 
             /**
-             * Hero search: open /sapi?q= or /kambing?q= for the species found in the words, or ask
-             * "Cari di Sapi / Cari di Kambing" when the words name none. Falls back to /cari (the
+             * Hero search: open /sapi?q= or /kambing?q= for the species found in the words (or the only species
+             * with matches), or ask "Cari di Sapi / Cari di Kambing" when the words name none. Falls back to /cari (the
              * server picks) when the detection request fails.
              */
             async routeBySpecies() {
@@ -188,8 +188,12 @@ export function registerSearchBox(Alpine) {
                     return;
                 }
 
-                if (detected.species) {
-                    this.go(speciesUrl(detected.species, this.trimmed));
+                // The words name a species, or only one species has matches (e.g. a tag number): nothing to choose.
+                const withMatches = Object.keys(SPECIES_PATHS).filter((species) => (detected.counts?.[species] ?? 0) > 0);
+                const target = detected.species ?? (withMatches.length === 1 ? withMatches[0] : null);
+
+                if (target) {
+                    this.go(speciesUrl(target, this.trimmed));
 
                     return;
                 }
