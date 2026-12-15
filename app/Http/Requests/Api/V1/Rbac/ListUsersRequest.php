@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Api\V1\Rbac;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
-class ListUsersRequest extends FormRequest
+class ListUsersRequest extends ApiFormRequest
 {
     /**
      * @return array<string, mixed>

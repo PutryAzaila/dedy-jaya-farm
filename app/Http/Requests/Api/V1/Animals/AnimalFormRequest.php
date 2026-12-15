@@ -6,8 +6,8 @@ use App\Enums\Gender;
 use App\Enums\GoatEarType;
 use App\Enums\PermissionKey;
 use App\Enums\Species;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -15,7 +15,7 @@ use Illuminate\Validation\Validator;
  * Shared rules of the animal create/edit form. Subclasses tell which species applies
  * (from input on create, from the animal on update) and which animal to ignore for uniqueness.
  */
-abstract class AnimalFormRequest extends FormRequest
+abstract class AnimalFormRequest extends ApiFormRequest
 {
     public const int MAX_PRICE = 999_999_999_999;
 

@@ -3,14 +3,14 @@
 namespace App\Http\Requests\Api\V1\Records;
 
 use App\Enums\HealthCategory;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Record a treatment that was done (type=done, performed_at ≤ today, optional
  * next_scheduled_for) or schedule a future task (type=scheduled, scheduled_for ≥ today).
  */
-class StoreHealthRecordRequest extends FormRequest
+class StoreHealthRecordRequest extends ApiFormRequest
 {
     use HealthRecordMessages;
 

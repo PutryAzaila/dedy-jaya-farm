@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Dashboard;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class ReportRequest extends FormRequest
+class ReportRequest extends ApiFormRequest
 {
     public const int FIRST_YEAR = 2000;
 

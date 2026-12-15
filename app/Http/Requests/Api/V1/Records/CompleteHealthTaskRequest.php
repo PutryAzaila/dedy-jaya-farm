@@ -2,13 +2,13 @@
 
 namespace App\Http\Requests\Api\V1\Records;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
 /**
  * Mark a scheduled task as done (performed_at defaults to today) with optional details
  * and an optional follow-up schedule.
  */
-class CompleteHealthTaskRequest extends FormRequest
+class CompleteHealthTaskRequest extends ApiFormRequest
 {
     use HealthRecordMessages;
 

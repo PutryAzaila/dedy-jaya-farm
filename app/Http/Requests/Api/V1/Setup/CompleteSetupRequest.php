@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Api\V1\Setup;
 
 use App\Data\Setup\SetupData;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
-class CompleteSetupRequest extends FormRequest
+class CompleteSetupRequest extends ApiFormRequest
 {
     /**
      * @return array<string, mixed>

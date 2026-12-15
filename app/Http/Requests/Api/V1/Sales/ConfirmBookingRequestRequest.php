@@ -3,13 +3,13 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Confirm a public request into a booking once the down payment is received.
  */
-class ConfirmBookingRequestRequest extends FormRequest
+class ConfirmBookingRequestRequest extends ApiFormRequest
 {
     use SalesValidation;
 

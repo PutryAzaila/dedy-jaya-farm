@@ -4,14 +4,14 @@ namespace App\Http\Requests\Api\V1\Public;
 
 use App\Data\CatalogFilters;
 use App\Enums\Species;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Query of GET /api/v1/public/breeds.
  */
-class ListPublicBreedsRequest extends FormRequest
+class ListPublicBreedsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

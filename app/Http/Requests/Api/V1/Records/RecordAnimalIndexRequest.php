@@ -3,13 +3,13 @@
 namespace App\Http\Requests\Api\V1\Records;
 
 use App\Enums\Species;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Picker search: q matches tag number, name or exact QR code; optional species.
  */
-class RecordAnimalIndexRequest extends FormRequest
+class RecordAnimalIndexRequest extends ApiFormRequest
 {
     /**
      * @return array<string, array<int, mixed>>

@@ -3,14 +3,14 @@
 namespace App\Http\Requests\Api\V1\Rbac;
 
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Models\Role;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Create or update a role. is_system / is_owner / slug are never accepted.
  */
-class RoleRequest extends FormRequest
+class RoleRequest extends ApiFormRequest
 {
     /**
      * @return array<string, mixed>

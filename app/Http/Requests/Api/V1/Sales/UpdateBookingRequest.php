@@ -3,14 +3,14 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
 use App\Models\Booking;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Change the down payment, deadline (extend / remove) or note of an active booking.
  */
-class UpdateBookingRequest extends FormRequest
+class UpdateBookingRequest extends ApiFormRequest
 {
     use SalesValidation;
 

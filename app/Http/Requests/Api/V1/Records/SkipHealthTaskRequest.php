@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Api\V1\Records;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
-class SkipHealthTaskRequest extends FormRequest
+class SkipHealthTaskRequest extends ApiFormRequest
 {
     use HealthRecordMessages;
 

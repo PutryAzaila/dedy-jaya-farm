@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Settings;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class UploadLogoRequest extends FormRequest
+class UploadLogoRequest extends ApiFormRequest
 {
     public const int MAX_KILOBYTES = 2048;
 

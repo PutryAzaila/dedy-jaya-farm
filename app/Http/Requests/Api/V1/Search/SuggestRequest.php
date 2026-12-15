@@ -2,13 +2,13 @@
 
 namespace App\Http\Requests\Api\V1\Search;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * GET /api/v1/search/suggest?q= (public typeahead).
  */
-class SuggestRequest extends FormRequest
+class SuggestRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Settings;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class FeaturedAnimalSearchRequest extends FormRequest
+class FeaturedAnimalSearchRequest extends ApiFormRequest
 {
     /**
      * Authorization is handled by the route's can:dashboard:settings:update middleware.

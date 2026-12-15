@@ -4,13 +4,13 @@ namespace App\Http\Requests\Api\V1\Records;
 
 use App\Enums\HealthTaskGroup;
 use App\Enums\Species;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Filters of the health task overview: group (default overdue), species, q (tag/name).
  */
-class HealthTaskIndexRequest extends FormRequest
+class HealthTaskIndexRequest extends ApiFormRequest
 {
     /**
      * @return array<string, array<int, mixed>>

@@ -4,15 +4,15 @@ namespace App\Http\Requests\Api\V1\Records;
 
 use App\Enums\HealthCategory;
 use App\Enums\HealthTaskStatus;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Models\HealthRecord;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Edit a health record. Which date may change depends on the record: performed_at for
  * done records, scheduled_for (≥ today) for open tasks, skip_reason for skipped ones.
  */
-class UpdateHealthRecordRequest extends FormRequest
+class UpdateHealthRecordRequest extends ApiFormRequest
 {
     use HealthRecordMessages;
 

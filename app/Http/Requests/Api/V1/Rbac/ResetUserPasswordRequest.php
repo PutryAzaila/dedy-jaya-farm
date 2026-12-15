@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Rbac;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rules\Password;
 
-class ResetUserPasswordRequest extends FormRequest
+class ResetUserPasswordRequest extends ApiFormRequest
 {
     /**
      * @return array<string, mixed>

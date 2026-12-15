@@ -5,13 +5,13 @@ namespace App\Http\Requests\Api\V1\Sales;
 use App\Data\Sales\SalesListFilters;
 use App\Enums\PermissionKey;
 use App\Enums\Species;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Sales list: ?species=cow|goat&month=YYYY-MM&q=…
  */
-class IndexSalesRequest extends FormRequest
+class IndexSalesRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

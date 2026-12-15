@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\V1\Rbac;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Models\User;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -11,7 +11,7 @@ use Illuminate\Validation\Rules\Password;
  * Create (POST, password required) or update (PUT, no password) a staff account.
  * is_active / is_owner are intentionally not accepted (unknown fields fail).
  */
-class UserRequest extends FormRequest
+class UserRequest extends ApiFormRequest
 {
     /**
      * @return array<string, mixed>

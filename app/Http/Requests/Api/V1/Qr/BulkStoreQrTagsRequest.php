@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Qr;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class BulkStoreQrTagsRequest extends FormRequest
+class BulkStoreQrTagsRequest extends ApiFormRequest
 {
     public const int MAX_PER_REQUEST = 50;
 

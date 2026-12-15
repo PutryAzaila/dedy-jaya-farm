@@ -2,13 +2,13 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * qurban_override: null = automatic from age, true = always eligible, false = never.
  */
-class QurbanOverrideRequest extends FormRequest
+class QurbanOverrideRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

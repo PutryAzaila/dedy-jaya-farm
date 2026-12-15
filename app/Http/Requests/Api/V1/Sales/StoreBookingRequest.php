@@ -4,13 +4,13 @@ namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Data\Sales\BuyerData;
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Book an available animal for a buyer (POST animals/{animal}/bookings).
  */
-class StoreBookingRequest extends FormRequest
+class StoreBookingRequest extends ApiFormRequest
 {
     use SalesValidation;
 

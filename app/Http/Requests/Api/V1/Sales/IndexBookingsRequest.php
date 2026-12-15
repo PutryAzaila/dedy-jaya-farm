@@ -5,13 +5,13 @@ namespace App\Http\Requests\Api\V1\Sales;
 use App\Data\Sales\SalesListFilters;
 use App\Enums\PermissionKey;
 use App\Enums\Species;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Active bookings list: ?filter=expiring&species=cow|goat&q=…
  */
-class IndexBookingsRequest extends FormRequest
+class IndexBookingsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

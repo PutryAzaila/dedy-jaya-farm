@@ -4,16 +4,16 @@ namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Data\Sales\SaleData;
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
 use App\Models\Animal;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 
 /**
  * Mark an animal sold (POST animals/{animal}/sale). Buyer fields are optional when the
  * animal has an active booking (the booking's buyer is used), required otherwise.
  */
-class StoreSaleRequest extends FormRequest
+class StoreSaleRequest extends ApiFormRequest
 {
     use SalesValidation;
 

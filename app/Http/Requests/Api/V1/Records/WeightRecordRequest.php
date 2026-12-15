@@ -3,14 +3,14 @@
 namespace App\Http\Requests\Api\V1\Records;
 
 use App\Enums\Species;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Support\YouTube;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Shared rules for creating and correcting a weighing. The weight limit comes from the
  * animal's species (Species::maxWeightKg); "32,5" is accepted as 32.5.
  */
-abstract class WeightRecordRequest extends FormRequest
+abstract class WeightRecordRequest extends ApiFormRequest
 {
     /**
      * Species of the animal being weighed.

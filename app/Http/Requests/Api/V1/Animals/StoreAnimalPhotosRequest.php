@@ -3,11 +3,11 @@
 namespace App\Http\Requests\Api\V1\Animals;
 
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
-class StoreAnimalPhotosRequest extends FormRequest
+class StoreAnimalPhotosRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

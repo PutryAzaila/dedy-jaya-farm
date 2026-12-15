@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Auth;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rules\Password;
 
-class UpdatePasswordRequest extends FormRequest
+class UpdatePasswordRequest extends ApiFormRequest
 {
     /**
      * @return array<string, mixed>

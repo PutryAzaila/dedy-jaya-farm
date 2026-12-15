@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\V1\Qr;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateQrTagRequest extends FormRequest
+class UpdateQrTagRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

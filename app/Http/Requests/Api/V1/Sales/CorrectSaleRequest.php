@@ -3,12 +3,12 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Enums\PermissionKey;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
 /**
  * Owner-level "Koreksi penjualan": cancel a recorded sale with a reason (dashboard:sale-corrections:create).
  */
-class CorrectSaleRequest extends FormRequest
+class CorrectSaleRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

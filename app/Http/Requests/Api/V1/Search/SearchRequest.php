@@ -6,9 +6,9 @@ use App\Data\Search\SearchFilters;
 use App\Enums\CatalogSort;
 use App\Enums\Gender;
 use App\Enums\Species;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -16,7 +16,7 @@ use Illuminate\Validation\Validator;
  * GET /api/v1/search?q=&page= (public) with the optional species-catalog toolbar filters:
  * species, breed, gender, weight_min/max, price_min/max, age_min/max (months), status, qurban, sort.
  */
-class SearchRequest extends FormRequest
+class SearchRequest extends ApiFormRequest
 {
     public const int MAX_QUERY_LENGTH = 200;
 

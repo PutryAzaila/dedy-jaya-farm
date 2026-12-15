@@ -3,16 +3,16 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Data\Sales\BuyerData;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Http\Requests\Api\V1\Sales\Concerns\SalesValidation;
 use App\Services\SettingsService;
 use App\Support\WhatsappNumber;
 use Illuminate\Auth\Access\Response;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Public "Ajukan booking" form (POST booking-requests). Allowed only while booking requests are enabled.
  */
-class SubmitBookingRequestRequest extends FormRequest
+class SubmitBookingRequestRequest extends ApiFormRequest
 {
     use SalesValidation;
 

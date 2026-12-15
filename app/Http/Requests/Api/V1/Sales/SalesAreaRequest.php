@@ -3,13 +3,13 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Enums\PermissionKey;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
 /**
  * Read access to the bookings & sales area (overview, animal commerce, pickers). Each route narrows
  * this with its own can.any: list; here any bookings/sales permission is enough.
  */
-class SalesAreaRequest extends FormRequest
+class SalesAreaRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

@@ -6,16 +6,16 @@ use App\Data\CatalogFilters;
 use App\Enums\CatalogSort;
 use App\Enums\Gender;
 use App\Enums\Species;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
  * Query filters of GET /api/v1/public/animals.
  */
-class ListPublicAnimalsRequest extends FormRequest
+class ListPublicAnimalsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

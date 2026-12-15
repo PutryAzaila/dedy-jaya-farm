@@ -4,12 +4,12 @@ namespace App\Http\Requests\Api\V1\Animals;
 
 use App\Data\Animals\AdminAnimalFilters;
 use App\Enums\Species;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Models\Animal;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexAnimalsRequest extends FormRequest
+class IndexAnimalsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

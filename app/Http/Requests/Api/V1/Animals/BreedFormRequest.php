@@ -2,15 +2,15 @@
 
 namespace App\Http\Requests\Api\V1\Animals;
 
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
 
 /**
  * Shared input rules of adding and editing a breed: name, search aliases and display order.
  */
-abstract class BreedFormRequest extends FormRequest
+abstract class BreedFormRequest extends ApiFormRequest
 {
     public const int MAX_ALIASES = 10;
 

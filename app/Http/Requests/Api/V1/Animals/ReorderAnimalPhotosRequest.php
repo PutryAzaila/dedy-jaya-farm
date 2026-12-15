@@ -3,10 +3,10 @@
 namespace App\Http\Requests\Api\V1\Animals;
 
 use App\Enums\PermissionKey;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class ReorderAnimalPhotosRequest extends FormRequest
+class ReorderAnimalPhotosRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

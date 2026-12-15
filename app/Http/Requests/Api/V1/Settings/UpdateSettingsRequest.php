@@ -4,18 +4,18 @@ namespace App\Http\Requests\Api\V1\Settings;
 
 use App\Enums\AnimalStatus;
 use App\Enums\SettingsGroup;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use App\Support\PublicBaseUrl;
 use App\Support\WhatsappNumber;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Validates one settings tab; the rules depend on the {group} route parameter.
  * Fields of other groups are rejected (FormRequest::failOnUnknownFields).
  */
-class UpdateSettingsRequest extends FormRequest
+class UpdateSettingsRequest extends ApiFormRequest
 {
     public const int MAX_FEATURED = 9;
 

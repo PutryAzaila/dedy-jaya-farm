@@ -4,13 +4,13 @@ namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Enums\BookingRequestStatus;
 use App\Enums\PermissionKey;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Booking requests list: ?status=pending (default) | confirmed | rejected
  */
-class IndexBookingRequestsRequest extends FormRequest
+class IndexBookingRequestsRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {

@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Api\V1\Sales;
 
 use App\Enums\PermissionKey;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\ApiFormRequest;
 
-class CancelBookingRequest extends FormRequest
+class CancelBookingRequest extends ApiFormRequest
 {
     public function authorize(): bool
     {
