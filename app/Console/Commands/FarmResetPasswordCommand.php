@@ -45,6 +45,10 @@ class FarmResetPasswordCommand extends Command
 
         $this->info("Kata sandi untuk {$user->email} sudah diganti.");
 
+        if (! $user->is_active) {
+            $this->warn('Akun ini sedang nonaktif, jadi belum bisa masuk. Aktifkan dulu di Dashboard → Pengguna.');
+        }
+
         return self::SUCCESS;
     }
 }
