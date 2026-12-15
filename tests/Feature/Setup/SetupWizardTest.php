@@ -57,6 +57,13 @@ class SetupWizardTest extends TestCase
             ->assertSee('noindex', false);
     }
 
+    public function test_seo_files_stay_reachable_before_setup(): void
+    {
+        foreach (['/robots.txt', '/sitemap.xml', '/sitemaps/pages.xml', '/sitemaps/animals.xml', '/llms.txt', '/llms-full.txt'] as $path) {
+            $this->get($path)->assertOk();
+        }
+    }
+
     public function test_status_endpoint_reports_setup_is_needed(): void
     {
         $this->getJson('/api/v1/setup')

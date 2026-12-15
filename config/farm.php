@@ -70,7 +70,7 @@ return [
             'sanctum/csrf-cookie',
             'up',
             'build/*', 'storage/*',
-            'favicon.ico', 'robots.txt', 'manifest.webmanifest', 'sw.js',
+            'favicon.ico', 'robots.txt', 'sitemap.xml', 'sitemaps/*', 'llms.txt', 'llms-full.txt', 'manifest.webmanifest', 'sw.js',
         ],
     ],
 
