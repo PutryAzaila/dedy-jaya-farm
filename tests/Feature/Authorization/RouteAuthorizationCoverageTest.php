@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
- * Guards against new routes without a permission check: every dashboard web route and every
- * authenticated API route must declare `can:` (all) or `can.any:` (one of) route middleware,
- * unless it is a truly public or session route listed below. Every guarded route must also be
- * listed in the permission matrix with exactly the permissions it declares.
+ * Guards the authorization convention (see AuthorizationServiceProvider): route files never
+ * check permissions; every dashboard web route and every API route outside the public
+ * allow-lists below requires login and is covered by the behavioural PermissionMatrixTest,
+ * which proves the policy/gate check of each route.
  */
 class RouteAuthorizationCoverageTest extends TestCase
 {
@@ -46,17 +46,34 @@ class RouteAuthorizationCoverageTest extends TestCase
         'api.v1.me',
     ];
 
-    public function test_every_dashboard_and_api_route_checks_a_permission(): void
+    /**
+     * Permission checks live in policies and gates (FormRequest::authorize() or the first line
+     * of the controller method), never in the route files.
+     */
+    public function test_route_files_do_not_check_permissions(): void
     {
-        $unguarded = [];
+        foreach (['web.php', 'api.php'] as $file) {
+            $contents = File::get(base_path('routes/'.$file));
 
-        foreach ($this->protectedRoutes() as $route) {
-            if ($this->declaredPermissions($route) === []) {
-                $unguarded[] = $route->methods()[0].' /'.$route->uri().' ('.($route->getName() ?? 'unnamed').')';
+            foreach (['->can(', "'can:", '"can:', 'can.any', 'AuthorizeAny', 'PermissionKey'] as $needle) {
+                $this->assertStringNotContainsString($needle, $contents, "routes/{$file} contains {$needle}");
+            }
+        }
+    }
+
+    public function test_no_registered_route_uses_permission_middleware(): void
+    {
+        $offending = [];
+
+        foreach (Route::getRoutes() as $route) {
+            foreach ($route->gatherMiddleware() as $middleware) {
+                if (is_string($middleware) && (str_starts_with($middleware, 'can:') || str_starts_with($middleware, 'can.any:'))) {
+                    $offending[] = $route->uri().' ('.$middleware.')';
+                }
             }
         }
 
-        $this->assertSame([], $unguarded, "Routes without can:/can.any: middleware:\n".implode("\n", $unguarded));
+        $this->assertSame([], $offending);
     }
 
     public function test_every_api_route_outside_the_allow_list_requires_login(): void
@@ -83,7 +100,11 @@ class RouteAuthorizationCoverageTest extends TestCase
         }
     }
 
-    public function test_every_guarded_route_is_listed_in_the_permission_matrix_with_its_permissions(): void
+    /**
+     * The behavioural matrix proves each route's policy/gate check (owner, worker, exactly the
+     * needed permission, every other permission), so a new unguarded route fails here.
+     */
+    public function test_every_protected_route_is_listed_in_the_permission_matrix(): void
     {
         $matrix = PermissionMatrixTest::routePermissions();
         $missing = [];
@@ -93,26 +114,17 @@ class RouteAuthorizationCoverageTest extends TestCase
 
             if (! isset($matrix[$name])) {
                 $missing[] = $name ?: '/'.$route->uri();
-
-                continue;
             }
-
-            [, $permissions, $mode] = $matrix[$name];
-            $declared = $this->declaredPermissions($route);
-            $this->assertSame($mode, $declared['mode'] ?? null, $name);
-            $this->assertEqualsCanonicalizing($permissions, $declared['permissions'] ?? [], $name);
         }
 
         $this->assertSame([], $missing, 'Routes missing from PermissionMatrixTest: '.implode(', ', $missing));
     }
 
-    public function test_route_permissions_are_real_permission_keys(): void
+    public function test_permission_matrix_only_lists_protected_routes(): void
     {
-        foreach ($this->protectedRoutes() as $route) {
-            foreach ($this->declaredPermissions($route)['permissions'] ?? [] as $permission) {
-                $this->assertNotNull(PermissionKey::tryFrom($permission), $route->getName().': '.$permission);
-            }
-        }
+        $protected = array_map(fn (RoutingRoute $route): string => (string) $route->getName(), $this->protectedRoutes());
+
+        $this->assertSame([], array_values(array_diff(array_keys(PermissionMatrixTest::routePermissions()), $protected)));
     }
 
     /**
@@ -172,42 +184,5 @@ class RouteAuthorizationCoverageTest extends TestCase
         }
 
         return $routes;
-    }
-
-    /**
-     * @return array{mode?: string, permissions?: list<string>}
-     */
-    private function declaredPermissions(RoutingRoute $route): array
-    {
-        $all = [];
-        $any = [];
-
-        foreach ($route->gatherMiddleware() as $middleware) {
-            if (! is_string($middleware)) {
-                continue;
-            }
-
-            if (str_starts_with($middleware, 'can:')) {
-                $all[] = explode(',', substr($middleware, 4))[0];
-            }
-
-            if (str_starts_with($middleware, 'can.any:')) {
-                $any = [...$any, ...explode(',', substr($middleware, 8))];
-            }
-        }
-
-        if ($all === [] && $any === []) {
-            return [];
-        }
-
-        if ($any !== [] && $all === []) {
-            return ['mode' => PermissionMatrixTest::ANY, 'permissions' => $any];
-        }
-
-        if ($any === [] && count($all) === 1) {
-            return ['mode' => PermissionMatrixTest::ANY, 'permissions' => $all];
-        }
-
-        return ['mode' => PermissionMatrixTest::ALL, 'permissions' => [...$all, ...$any]];
     }
 }
