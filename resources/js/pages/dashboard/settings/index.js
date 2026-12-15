@@ -277,6 +277,20 @@ export default function init(Alpine) {
         },
 
         async removeLogo() {
+            const confirmed = await this.$store.confirm.ask({
+                title: 'Hapus logo?',
+                message: 'Logo hilang dari website, dasbor, dan ikon tab. Gambar bawaan dipakai lagi sampai Anda mengunggah logo baru.',
+                confirmText: 'Ya, hapus logo',
+                tone: 'danger',
+            });
+
+            if (!confirmed) {
+                // Bring the saved logo back into the picker (it hid the preview when the trash button was pressed).
+                this.values.profil = { ...this.values.profil };
+
+                return;
+            }
+
             this.uploadingLogo = true;
 
             try {

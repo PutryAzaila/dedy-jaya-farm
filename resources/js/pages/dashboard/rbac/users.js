@@ -172,6 +172,18 @@ export default function init(Alpine) {
                 return;
             }
 
+            const confirmed = await Alpine.store('confirm').ask({
+                title: `Ganti kata sandi ${this.passwordTarget.name}?`,
+                message: `Kata sandi lamanya tidak berlaku lagi dan ${this.passwordTarget.name} otomatis keluar dari semua HP. Beri tahu kata sandi barunya setelah ini.`,
+                confirmText: 'Ya, ganti kata sandi',
+                tone: 'danger',
+                details: this.details(this.passwordTarget),
+            });
+
+            if (!confirmed) {
+                return;
+            }
+
             this.saving = true;
 
             try {
