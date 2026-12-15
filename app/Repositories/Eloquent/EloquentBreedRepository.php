@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\Enums\Species;
+use App\Models\Animal;
 use App\Models\Breed;
 use App\Repositories\Contracts\BreedRepository;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,7 @@ class EloquentBreedRepository implements BreedRepository
         $term = Str::lower(trim($term));
 
         if ($term === '') {
-            return Breed::query()->ofSpecies($species)->ordered()->get();
+            return Breed::query()->ofSpecies($species)->withAnimalCount()->ordered()->get();
         }
 
         $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
@@ -27,6 +28,7 @@ class EloquentBreedRepository implements BreedRepository
 
         return Breed::query()
             ->ofSpecies($species)
+            ->withAnimalCount()
             ->where(fn (Builder $query) => $query
                 ->whereRaw("lower(name) like ? escape '!'", [$like])
                 ->orWhereRaw("lower(slug) like ? escape '!'", [$like])
@@ -46,14 +48,63 @@ class EloquentBreedRepository implements BreedRepository
             ->first();
     }
 
-    public function create(Species $species, string $name): Breed
+    /**
+     * @param  list<string>  $aliases
+     */
+    public function create(Species $species, string $name, array $aliases = [], ?int $sortOrder = null): Breed
     {
         return Breed::query()->create([
             'species' => $species,
             'name' => $name,
             'slug' => Str::slug($name),
-            'aliases' => [],
-            'sort_order' => ((int) Breed::query()->ofSpecies($species)->max('sort_order')) + 1,
+            'aliases' => $aliases,
+            'sort_order' => $sortOrder ?? ((int) Breed::query()->ofSpecies($species)->max('sort_order')) + 1,
         ]);
+    }
+
+    /**
+     * @param  list<string>  $aliases
+     */
+    public function update(Breed $breed, string $name, array $aliases, int $sortOrder): Breed
+    {
+        $breed->update([
+            'name' => $name,
+            'slug' => Str::slug($name),
+            'aliases' => $aliases,
+            'sort_order' => $sortOrder,
+        ]);
+
+        return $breed;
+    }
+
+    public function delete(Breed $breed): void
+    {
+        $breed->delete();
+    }
+
+    public function animalCount(Breed $breed): int
+    {
+        return Animal::withTrashed()->where('breed_id', $breed->id)->count();
+    }
+
+    public function findUsingAlias(Species $species, string $alias, ?int $exceptId = null): ?Breed
+    {
+        return Breed::query()
+            ->ofSpecies($species)
+            ->when($exceptId, fn (Builder $query, int $id) => $query->whereKeyNot($id))
+            ->get()
+            ->first(fn (Breed $breed): bool => Str::lower($breed->name) === $alias
+                || in_array($alias, array_map(Str::lower(...), $breed->aliases ?? []), true));
+    }
+
+    public function findDuplicate(Species $species, string $name, ?int $exceptId = null): ?Breed
+    {
+        return Breed::query()
+            ->ofSpecies($species)
+            ->when($exceptId, fn (Builder $query, int $id) => $query->whereKeyNot($id))
+            ->where(fn (Builder $query) => $query
+                ->whereRaw('lower(name) = ?', [Str::lower($name)])
+                ->when(Str::slug($name) !== '', fn (Builder $bySlug) => $bySlug->orWhere('slug', Str::slug($name))))
+            ->first();
     }
 }

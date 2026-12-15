@@ -7,6 +7,7 @@ use App\Enums\PermissionKey;
 use App\Models\Animal;
 use App\Models\AnimalPhoto;
 use App\Models\BookingRequest;
+use App\Models\Breed;
 use App\Models\HealthRecord;
 use App\Models\Permission;
 use App\Models\QrTag;
@@ -57,6 +58,7 @@ class PermissionMatrixTest extends TestCase
             'dashboard.animals.trash' => ['dashboard:animals:restore'],
             'dashboard.animals.show' => ['dashboard:animals:view'],
             'dashboard.animals.edit' => ['dashboard:animals:update'],
+            'dashboard.breeds.index' => ['dashboard:breeds:view'],
             'dashboard.health.index' => ['dashboard:health:view'],
             'dashboard.records.weigh' => ['dashboard:weights:create'],
             'dashboard.records.health' => ['dashboard:health:create'],
@@ -77,6 +79,8 @@ class PermissionMatrixTest extends TestCase
             // Animals, photos, breeds.
             'api.v1.breeds.index' => ['dashboard:breeds:view', 'dashboard:animals:create', 'dashboard:animals:update'],
             'api.v1.breeds.store' => ['dashboard:breeds:create'],
+            'api.v1.breeds.update' => ['dashboard:breeds:update'],
+            'api.v1.breeds.destroy' => ['dashboard:breeds:delete'],
             'api.v1.animals.trash' => ['dashboard:animals:restore'],
             'api.v1.animals.restore' => ['dashboard:animals:restore'],
             'api.v1.animals.index' => ['dashboard:animals:view'],
@@ -307,6 +311,7 @@ class PermissionMatrixTest extends TestCase
             'qrTag' => QrTag::factory()->create()->id,
             'user' => User::factory()->create()->id,
             'role' => Role::factory()->create()->id,
+            'breed' => Breed::factory()->cow()->create()->id,
             'group' => 'kontak',
         };
     }

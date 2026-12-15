@@ -22,6 +22,9 @@ class BreedResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'aliases' => array_values($this->aliases ?? []),
+            'sort_order' => $this->sort_order,
+            'animals_count' => $this->whenCounted('animals'),
+            'can_delete' => $this->whenCounted('animals', fn (int $count): bool => $count === 0),
         ];
     }
 }

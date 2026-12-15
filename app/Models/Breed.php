@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $slug
  * @property ?list<string> $aliases
  * @property int $sort_order
+ * @property-read ?int $animals_count only when loaded with withAnimalCount()
  */
 #[Fillable(['species', 'name', 'slug', 'aliases', 'sort_order'])]
 class Breed extends Model
@@ -51,6 +52,15 @@ class Breed extends Model
     protected function ofSpecies(Builder $query, Species|string $species): void
     {
         $query->where('species', $species instanceof Species ? $species->value : $species);
+    }
+
+    /**
+     * Adds `animals_count` (trashed animals included, they still block deleting the breed).
+     */
+    #[Scope]
+    protected function withAnimalCount(Builder $query): void
+    {
+        $query->withCount(['animals' => fn (Builder $animals) => $animals->withTrashed()]);
     }
 
     #[Scope]
