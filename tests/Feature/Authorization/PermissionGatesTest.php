@@ -7,14 +7,32 @@ use App\Models\Animal;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use Closure;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Feature\Policies\Concerns\AssertsPermissionAbilities;
 use Tests\TestCase;
 
 class PermissionGatesTest extends TestCase
 {
-    use RefreshDatabase;
+    use AssertsPermissionAbilities, RefreshDatabase;
+
+    /**
+     * Intent gate => [gate, arguments, permissions (any one opens it)].
+     *
+     * @return array<string, array{0: string, 1: Closure(): mixed, 2: list<PermissionKey>}>
+     */
+    public static function intentGates(): array
+    {
+        return [
+            'view-sales-area' => ['view-sales-area', fn (): array => [], PermissionKey::salesArea()],
+            'view-record-picker' => ['view-record-picker', fn (): array => [], [PermissionKey::WeightsCreate, PermissionKey::HealthCreate]],
+            'lookup-buyers' => ['lookup-buyers', fn (): array => [], [PermissionKey::BookingsCreate, PermissionKey::SalesCreate, PermissionKey::BookingRequestsConfirm]],
+            'lookup-sale-animals' => ['lookup-sale-animals', fn (): array => [], [PermissionKey::BookingsCreate, PermissionKey::SalesCreate]],
+        ];
+    }
 
     protected function setUp(): void
     {
@@ -28,6 +46,16 @@ class PermissionGatesTest extends TestCase
         foreach (PermissionKey::cases() as $permission) {
             $this->assertTrue(Gate::has($permission->value), $permission->value);
         }
+    }
+
+    /**
+     * @param  Closure(): mixed  $arguments
+     * @param  list<PermissionKey>  $permissions
+     */
+    #[DataProvider('intentGates')]
+    public function test_intent_gate_opens_with_any_of_its_permissions(string $gate, Closure $arguments, array $permissions): void
+    {
+        $this->assertAbilityFollowsPermissions($gate, $arguments, $permissions);
     }
 
     public function test_owner_is_allowed_every_permission(): void

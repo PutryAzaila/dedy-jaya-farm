@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Policies\SalePolicy;
 use Database\Factories\SaleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property ?int $created_by
  */
 #[Fillable(['animal_id', 'booking_id', 'buyer_id', 'sale_amount', 'sold_at', 'note', 'created_by'])]
+#[UsePolicy(SalePolicy::class)]
 class Sale extends Model
 {
     /** @use HasFactory<SaleFactory> */

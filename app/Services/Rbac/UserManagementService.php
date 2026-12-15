@@ -2,11 +2,10 @@
 
 namespace App\Services\Rbac;
 
-use App\Enums\PermissionKey;
 use App\Exceptions\BusinessRuleException;
-use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Policies\UserPolicy;
 use App\Repositories\Contracts\RoleRepository;
 use App\Repositories\Contracts\UserRepository;
 use App\Services\Auth\AuthService;
@@ -20,17 +19,20 @@ use Illuminate\Support\Facades\Gate;
  * Staff accounts management (dashboard:users:*) with anti-escalation rules:
  * - only owners ("manage-owners") may give/remove the owner role or touch an owner account;
  * - a manager may only give or take away roles whose permissions they hold themselves
- *   ("grant-permission"), so user management alone never leads to more access;
+ *   (RolePolicy::assign), so user management alone never leads to more access;
  * - a manager may only edit, deactivate or reset the password of accounts whose access
- *   is within their own (otherwise they could take that account over);
+ *   is within their own (UserPolicy::manage, otherwise they could take that account over);
  * - there is always at least one active owner;
  * - nobody deactivates their own account.
+ *
+ * The account rule is also checked by the FormRequest / controller before validation; it is
+ * repeated here so the service never acts on an account the actor may not manage.
  */
 class UserManagementService
 {
-    public const string OWNER_ONLY_MESSAGE = 'Hanya pemilik yang bisa mengubah akun atau peran pemilik.';
+    public const string OWNER_ONLY_MESSAGE = UserPolicy::OWNER_ONLY_MESSAGE;
 
-    public const string HIGHER_ACCESS_MESSAGE = 'Akun ini punya hak akses yang tidak Anda miliki. Minta pemilik untuk mengubahnya.';
+    public const string HIGHER_ACCESS_MESSAGE = UserPolicy::HIGHER_ACCESS_MESSAGE;
 
     public function __construct(
         private readonly UserRepository $users,
@@ -180,43 +182,39 @@ class UserManagementService
 
     /**
      * What the acting user may do with a listed account (drives the UI buttons).
+     * UserPolicy abilities are asked with User::class named first so the policy is found for
+     * any User instance (also subclasses such as test doubles).
      * Expects the target's roles with their permissions loaded (UserRepository::loadForDisplay).
      *
      * @return array{update: bool, deactivate: bool, reset_password: bool}
      */
     public function abilitiesFor(User $actor, User $target): array
     {
-        $canTouch = $this->canManageAccount($actor, $target);
         $gate = Gate::forUser($actor);
 
         return [
-            'update' => $canTouch && $gate->allows(PermissionKey::UsersUpdate->value),
-            'deactivate' => $canTouch && ! $actor->is($target) && $gate->allows(PermissionKey::UsersDeactivate->value),
-            'reset_password' => $canTouch && $gate->allows(PermissionKey::UsersResetPassword->value),
+            'update' => $gate->allows('update', [User::class, $target]),
+            'deactivate' => ! $actor->is($target) && $gate->allows('deactivate', [User::class, $target]),
+            'reset_password' => $gate->allows('resetPassword', [User::class, $target]),
         ];
     }
 
     /**
-     * Owner roles need "manage-owners"; any other role only bundles permissions the actor holds.
-     * Expects the role's permissions loaded.
+     * Owner roles need "manage-owners"; any other role only bundles permissions the actor holds
+     * (RolePolicy::assign).
      */
     public function canAssignRole(User $actor, Role $role): bool
     {
-        $gate = Gate::forUser($actor);
-
-        if ($role->is_owner) {
-            return $gate->allows('manage-owners');
-        }
-
-        return $role->permissions->every(fn (Permission $permission): bool => $gate->allows('grant-permission', $permission->slug));
+        return Gate::forUser($actor)->allows('assign', $role);
     }
 
     /**
-     * The actor may change an account only if it holds no access beyond the actor's own.
+     * The actor may change an account only if it holds no access beyond the actor's own
+     * (UserPolicy::manage).
      */
     public function canManageAccount(User $actor, User $target): bool
     {
-        return $target->roles->every(fn (Role $role): bool => $this->canAssignRole($actor, $role));
+        return Gate::forUser($actor)->allows('manage', [User::class, $target]);
     }
 
     public function hasOwnerRole(User $user): bool
@@ -229,9 +227,7 @@ class UserManagementService
      */
     private function authorizeAccount(User $actor, User $target): void
     {
-        if (! $this->canManageAccount($actor, $target)) {
-            throw new AuthorizationException($this->hasOwnerRole($target) ? self::OWNER_ONLY_MESSAGE : self::HIGHER_ACCESS_MESSAGE);
-        }
+        Gate::forUser($actor)->authorize('manage', [User::class, $target]);
     }
 
     /**

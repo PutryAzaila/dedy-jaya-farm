@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\HealthCategory;
 use App\Enums\HealthTaskStatus;
+use App\Policies\HealthRecordPolicy;
 use Carbon\CarbonInterface;
 use Database\Factories\HealthRecordFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,6 +46,7 @@ use Illuminate\Support\Carbon;
     'skip_reason', 'product_or_dose', 'vet_name', 'cost', 'is_public', 'youtube_url', 'created_by',
 ])]
 #[Hidden(['cost'])]
+#[UsePolicy(HealthRecordPolicy::class)]
 class HealthRecord extends Model
 {
     /** @use HasFactory<HealthRecordFactory> */

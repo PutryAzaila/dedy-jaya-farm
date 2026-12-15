@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Policies\WeightRecordPolicy;
 use App\Services\Records\WeightPhotoStorage;
 use Database\Factories\WeightRecordFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property ?int $created_by
  */
 #[Fillable(['animal_id', 'weighed_at', 'weight_kg', 'note', 'photo_path', 'youtube_url', 'created_by'])]
+#[UsePolicy(WeightRecordPolicy::class)]
 class WeightRecord extends Model
 {
     /** @use HasFactory<WeightRecordFactory> */

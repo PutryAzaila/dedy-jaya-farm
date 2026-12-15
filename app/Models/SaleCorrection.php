@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\AnimalStatus;
+use App\Policies\SaleCorrectionPolicy;
 use Database\Factories\SaleCorrectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +32,7 @@ use Illuminate\Support\Carbon;
     'sale_id', 'animal_id', 'buyer_id', 'booking_id', 'sale_amount', 'sold_at', 'sale_note', 'reason',
     'previous_status', 'corrected_by', 'corrected_at',
 ])]
+#[UsePolicy(SaleCorrectionPolicy::class)]
 class SaleCorrection extends Model
 {
     /** @use HasFactory<SaleCorrectionFactory> */

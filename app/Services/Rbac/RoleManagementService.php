@@ -7,6 +7,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Policies\RolePolicy;
 use App\Repositories\Contracts\PermissionRepository;
 use App\Repositories\Contracts\RoleRepository;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
 /**
  * Roles & permissions management (dashboard:roles:*).
  * - is_system / is_owner are never set through here (new roles are always custom);
- * - the owner role is editable only by owners and always keeps every permission;
+ * - the owner role is editable only by owners (RolePolicy::update) and always keeps every permission;
  * - an editor may only add or remove permissions they hold themselves ("grant-permission");
  * - system roles and roles still in use cannot be deleted.
  */
@@ -154,8 +155,8 @@ class RoleManagementService
         $canEdit = ! $role->is_owner || $gate->allows('manage-owners');
 
         return [
-            'update' => $canEdit && $gate->allows(PermissionKey::RolesUpdate->value),
-            'delete' => $canEdit && $role->isDeletable() && $gate->allows(PermissionKey::RolesDelete->value),
+            'update' => $gate->allows('update', $role),
+            'delete' => $canEdit && $role->isDeletable() && $gate->allows('delete', $role),
         ];
     }
 
@@ -181,12 +182,15 @@ class RoleManagementService
     }
 
     /**
+     * Same owner-role rule as RolePolicy::update, repeated so the service never edits the owner
+     * role for a non-owner.
+     *
      * @throws AuthorizationException
      */
     private function authorizeOwnerRole(User $actor): void
     {
         if (Gate::forUser($actor)->denies('manage-owners')) {
-            throw new AuthorizationException('Hanya pemilik yang bisa mengubah peran Pemilik.');
+            throw new AuthorizationException(RolePolicy::OWNER_ROLE_MESSAGE);
         }
     }
 

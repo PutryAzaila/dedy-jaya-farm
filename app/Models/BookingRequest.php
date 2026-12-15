@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\BookingRequestStatus;
+use App\Policies\BookingRequestPolicy;
 use Database\Factories\BookingRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +28,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'animal_id', 'buyer_id', 'message', 'status', 'handled_by', 'handled_at', 'rejection_reason', 'booking_id',
 ])]
+#[UsePolicy(BookingRequestPolicy::class)]
 class BookingRequest extends Model
 {
     /** @use HasFactory<BookingRequestFactory> */

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Policies\BookingPolicy;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +34,7 @@ use Illuminate\Support\Carbon;
     'animal_id', 'buyer_id', 'down_payment', 'booked_at', 'expires_at', 'cancelled_at', 'cancel_reason',
     'note', 'created_by',
 ])]
+#[UsePolicy(BookingPolicy::class)]
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */

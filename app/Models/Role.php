@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Policies\RolePolicy;
 use Database\Factories\RoleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property bool $is_owner
  */
 #[Fillable(['slug', 'name', 'description', 'is_system', 'is_owner'])]
+#[UsePolicy(RolePolicy::class)]
 class Role extends Model
 {
     /** @use HasFactory<RoleFactory> */

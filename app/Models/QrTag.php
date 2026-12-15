@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Policies\QrTagPolicy;
 use Database\Factories\QrTagFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
  * @property ?string $label_note
  */
 #[Fillable(['code', 'label_note'])]
+#[UsePolicy(QrTagPolicy::class)]
 class QrTag extends Model
 {
     /** @use HasFactory<QrTagFactory> */

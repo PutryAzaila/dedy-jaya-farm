@@ -7,8 +7,9 @@ use App\Models\Animal;
 use App\Models\User;
 
 /**
- * Authorization for animals, expressed through the permission gates.
- * Owners pass every ability via Gate::before (AppServiceProvider).
+ * Animals, their trash, archive, website visibility and photos. Each ability maps to a
+ * PermissionKey; owners pass every ability via Gate::before (AuthorizationServiceProvider).
+ * Abilities with an optional animal are also asked class-wide (Animal::class) by bulk actions.
  */
 class AnimalPolicy
 {
@@ -40,12 +41,20 @@ class AnimalPolicy
         return $user->hasPermission(PermissionKey::AnimalsUpdate);
     }
 
-    public function delete(User $user, Animal $animal): bool
+    public function delete(User $user, ?Animal $animal = null): bool
     {
         return $user->hasPermission(PermissionKey::AnimalsDelete);
     }
 
-    public function restore(User $user, Animal $animal): bool
+    /**
+     * The trash list (restoring is the only thing to do there).
+     */
+    public function viewTrash(User $user): bool
+    {
+        return $user->hasPermission(PermissionKey::AnimalsRestore);
+    }
+
+    public function restore(User $user, ?Animal $animal = null): bool
     {
         return $user->hasPermission(PermissionKey::AnimalsRestore);
     }
@@ -58,9 +67,25 @@ class AnimalPolicy
     /**
      * Show or hide the animal on the public website.
      */
-    public function publish(User $user, Animal $animal): bool
+    public function publish(User $user, ?Animal $animal = null): bool
     {
         return $user->hasPermission(PermissionKey::AnimalsPublish);
+    }
+
+    /**
+     * Upload, reorder, pick the cover of and delete photos.
+     */
+    public function managePhotos(User $user, ?Animal $animal = null): bool
+    {
+        return $user->hasPermission(PermissionKey::AnimalPhotosManage);
+    }
+
+    /**
+     * Booking / sale summary of the animal (and the buyer shown on it).
+     */
+    public function viewCommerce(User $user, ?Animal $animal = null): bool
+    {
+        return $user->hasAnyPermission(PermissionKey::BookingsView, PermissionKey::SalesView);
     }
 
     /**

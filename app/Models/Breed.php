@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\Species;
+use App\Policies\BreedPolicy;
 use Database\Factories\BreedFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read ?int $animals_count only when loaded with withAnimalCount()
  */
 #[Fillable(['species', 'name', 'slug', 'aliases', 'sort_order'])]
+#[UsePolicy(BreedPolicy::class)]
 class Breed extends Model
 {
     /** @use HasFactory<BreedFactory> */

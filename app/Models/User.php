@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\PermissionKey;
+use App\Policies\UserPolicy;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -16,7 +18,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Farm staff account. Permissions come from roles; members of an `is_owner` role
- * bypass all Gate checks (see AppServiceProvider). Inactive users have no access.
+ * bypass all Gate checks (see AuthorizationServiceProvider). Inactive users have no access.
  *
  * @property int $id
  * @property string $name
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['name', 'email', 'phone', 'password', 'is_active', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
+#[UsePolicy(UserPolicy::class)]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -87,6 +90,20 @@ class User extends Authenticatable
         $slug = $permission instanceof PermissionKey ? $permission->value : $permission;
 
         return isset($this->access()['permissions'][$slug]);
+    }
+
+    /**
+     * True when the user holds at least one of the permissions (owners are handled by Gate::before).
+     */
+    public function hasAnyPermission(PermissionKey ...$permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
