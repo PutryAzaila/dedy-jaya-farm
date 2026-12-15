@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * Audit snapshot of a cancelled (corrected) sale.
  *
  * @property int $id
+ * @property ?int $sale_id
  * @property int $animal_id
  * @property int $buyer_id
  * @property ?int $booking_id
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $corrected_at
  */
 #[Fillable([
-    'animal_id', 'buyer_id', 'booking_id', 'sale_amount', 'sold_at', 'sale_note', 'reason',
+    'sale_id', 'animal_id', 'buyer_id', 'booking_id', 'sale_amount', 'sold_at', 'sale_note', 'reason',
     'previous_status', 'corrected_by', 'corrected_at',
 ])]
 class SaleCorrection extends Model

@@ -33,4 +33,9 @@ interface SaleCorrectionRepository
     public function forAnimal(Animal $animal): Collection;
 
     public function count(): int;
+
+    /**
+     * Whether the (since deleted) sale with this id was already corrected.
+     */
+    public function existsForSale(int $saleId): bool;
 }

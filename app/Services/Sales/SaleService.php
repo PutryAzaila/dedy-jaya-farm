@@ -108,6 +108,7 @@ class SaleService
                 : AnimalStatus::Available;
 
             $correction = $this->corrections->create([
+                'sale_id' => $locked->id,
                 'animal_id' => $locked->animal_id,
                 'buyer_id' => $locked->buyer_id,
                 'booking_id' => $locked->booking_id,

@@ -46,4 +46,9 @@ class EloquentSaleCorrectionRepository implements SaleCorrectionRepository
     {
         return SaleCorrection::query()->count();
     }
+
+    public function existsForSale(int $saleId): bool
+    {
+        return SaleCorrection::query()->where('sale_id', $saleId)->exists();
+    }
 }

@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\V1\Settings\SettingsController;
 use App\Http\Controllers\Api\V1\Settings\SettingsLogoController;
 use App\Http\Controllers\Api\V1\Setup\SetupController;
 use App\Http\Middleware\AuthorizeAny;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -228,7 +229,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         Route::controller(SaleCorrectionController::class)->group(function (): void {
             Route::get('sale-corrections', 'index')->can(PermissionKey::SaleCorrectionsView)->name('sale-corrections.index');
-            Route::post('sales/{sale}/correction', 'store')->can(PermissionKey::SaleCorrectionsCreate)->name('sales.correction.store');
+            Route::post('sales/{sale}/correction', 'store')->can(PermissionKey::SaleCorrectionsCreate)->missing(fn (Request $request) => app()->call(SaleCorrectionController::class.'@saleMissing', ['request' => $request]))->name('sales.correction.store');
         });
 
         /*

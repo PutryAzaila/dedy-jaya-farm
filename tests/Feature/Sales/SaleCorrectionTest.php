@@ -136,6 +136,35 @@ class SaleCorrectionTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_correcting_an_already_corrected_sale_is_422_with_a_friendly_message(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $sale = Animal::factory()->sold()->create()->sale;
+
+        $this->actingAs($owner)->postJson("/api/v1/sales/{$sale->id}/correction", ['reason' => 'Salah pilih'])->assertOk();
+
+        $this->actingAs($owner)
+            ->postJson("/api/v1/sales/{$sale->id}/correction", ['reason' => 'Sekali lagi'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.sale.0', 'Penjualan ini sudah dikoreksi sebelumnya, jadi tidak bisa dikoreksi lagi. Lihat riwayat koreksi untuk detailnya.');
+
+        $this->assertSame(1, SaleCorrection::query()->count());
+    }
+
+    public function test_user_without_sales_correct_does_not_learn_that_a_sale_was_corrected(): void
+    {
+        $sale = Animal::factory()->sold()->create()->sale;
+        $this->actingAs(User::factory()->owner()->create())->postJson("/api/v1/sales/{$sale->id}/correction", ['reason' => 'x'])->assertOk();
+
+        $worker = User::factory()->worker()->create();
+        $role = Role::factory()->create();
+        $role->permissions()->sync(Permission::query()->whereIn('slug', ['dashboard:sales:view', 'dashboard:sales:create'])->pluck('id'));
+        $worker->roles()->attach($role);
+        $worker->flushPermissionCache();
+
+        $this->actingAs($worker)->postJson("/api/v1/sales/{$sale->id}/correction", ['reason' => 'x'])->assertNotFound();
+    }
+
     public function test_user_with_sales_manage_but_without_sales_correct_gets_403(): void
     {
         $user = User::factory()->worker()->create();

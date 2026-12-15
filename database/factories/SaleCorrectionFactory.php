@@ -21,6 +21,7 @@ class SaleCorrectionFactory extends Factory
     public function definition(): array
     {
         return [
+            'sale_id' => null,
             'animal_id' => Animal::factory(),
             'buyer_id' => Buyer::factory(),
             'booking_id' => null,
