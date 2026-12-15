@@ -58,13 +58,17 @@ class UserManagementService
         $roleIds = $this->uniqueIds($data['role_ids']);
         $this->authorizeRoleChanges($actor, $this->roles->findMany($roleIds));
 
-        return DB::transaction(fn (): User => $this->users->loadForDisplay($this->users->create([
-            'name' => trim($data['name']),
-            'email' => mb_strtolower(trim($data['email'])),
-            'phone' => AuthService::normalizePhone($data['phone'] ?? null),
-            'password' => $data['password'],
-            'is_active' => true,
-        ], $roleIds)));
+        return DB::transaction(function () use ($data, $roleIds): User {
+            $this->lockAssignableRoles($roleIds);
+
+            return $this->users->loadForDisplay($this->users->create([
+                'name' => trim($data['name']),
+                'email' => mb_strtolower(trim($data['email'])),
+                'phone' => AuthService::normalizePhone($data['phone'] ?? null),
+                'password' => $data['password'],
+                'is_active' => true,
+            ], $roleIds));
+        });
     }
 
     /**
@@ -85,6 +89,7 @@ class UserManagementService
 
         return DB::transaction(function () use ($target, $data, $roleIds, $wasOwner, $willBeOwner): User {
             $target = $this->users->lockForUpdate($target);
+            $this->lockAssignableRoles($roleIds);
 
             if ($wasOwner && ! $willBeOwner && $target->is_active && $this->users->countActiveOwnersForUpdate() <= 1) {
                 throw BusinessRuleException::withMessages([
@@ -101,6 +106,23 @@ class UserManagementService
 
             return $this->users->loadForDisplay($target);
         });
+    }
+
+    /**
+     * Lock the roles being assigned so a concurrent role delete waits (and then sees the new member)
+     * and an assignment cannot attach a role that was just deleted. Call inside a transaction.
+     *
+     * @param  list<int>  $roleIds
+     */
+    private function lockAssignableRoles(array $roleIds): void
+    {
+        if ($roleIds === []) {
+            return;
+        }
+
+        if ($this->roles->lockManyForUpdate($roleIds)->count() !== count($roleIds)) {
+            throw BusinessRuleException::withMessages(['role_ids' => 'Salah satu peran yang dipilih sudah dihapus. Muat ulang halaman lalu pilih lagi.']);
+        }
     }
 
     public function deactivate(User $actor, User $target): User

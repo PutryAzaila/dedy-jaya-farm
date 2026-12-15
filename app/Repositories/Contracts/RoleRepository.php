@@ -55,6 +55,14 @@ interface RoleRepository
 
     public function lockForUpdate(Role $role): Role;
 
+    /**
+     * Lock the given roles (ascending id, so concurrent callers cannot deadlock); roles already deleted are missing from the result.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Role>
+     */
+    public function lockManyForUpdate(array $ids): Collection;
+
     public function usersCount(Role $role): int;
 
     public function delete(Role $role): void;

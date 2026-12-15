@@ -90,6 +90,15 @@ class EloquentRoleRepository implements RoleRepository
         return Role::query()->whereKey($role->getKey())->lockForUpdate()->firstOrFail();
     }
 
+    /**
+     * @param  list<int>  $ids
+     * @return Collection<int, Role>
+     */
+    public function lockManyForUpdate(array $ids): Collection
+    {
+        return Role::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
+    }
+
     public function usersCount(Role $role): int
     {
         return $role->users()->count();
