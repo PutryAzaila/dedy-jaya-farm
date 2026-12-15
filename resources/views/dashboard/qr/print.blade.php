@@ -16,18 +16,40 @@
 ])
 
 @section('toolbar')
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Ukuran label">
-        @foreach ($sizes as $option)
-            <a href="{{ $sizeUrl($option) }}" @if ($option === $size) aria-current="true" @endif
-                class="tap inline-flex items-center rounded-full px-4 text-sm font-semibold ring-1 ring-inset focus-ring {{ $option === $size ? 'bg-brand-800 text-white ring-brand-800' : 'bg-white text-brand-800 ring-brand-200 hover:bg-brand-50' }}">
-                {{ $option->label() }}
-            </a>
-        @endforeach
+    <div class="flex w-full flex-wrap items-end gap-x-6 gap-y-3 sm:w-auto" data-print-hide>
+        <nav class="flex min-w-0 flex-col gap-1" aria-label="Ukuran label">
+            <span class="text-sm font-semibold text-brand-900">Ukuran label</span>
+            <div class="flex gap-1 rounded-control bg-cream-200 p-1">
+                @foreach ($sizes as $option)
+                    @php
+                        $dims = $option->dimensions();
+                        $cols = 2;
+                        $rows = (int) ($option->perSheet() / $cols);
+                    @endphp
+                    <a href="{{ $sizeUrl($option) }}" @if ($option === $size) aria-current="true" @endif
+                        class="focus-ring flex min-h-12 items-center gap-2.5 rounded-[calc(var(--radius-control)-0.25rem)] px-3 py-1.5 text-left text-sm font-semibold transition {{ $option === $size ? 'bg-white text-brand-900 shadow-sm' : 'text-ink-muted hover:text-brand-900' }}">
+                        <span class="grid shrink-0 gap-0.5 rounded-sm bg-cream-100 p-0.5 ring-1 ring-cream-300" style="grid-template-columns: repeat({{ $cols }}, 0.5rem)" aria-hidden="true">
+                            @for ($i = 0; $i < $option->perSheet(); $i++)<span class="h-2.5 w-2 rounded-[1px] {{ $option === $size ? 'bg-brand-700' : 'bg-ink-soft/50' }}"></span>@endfor
+                        </span>
+                        <span class="flex flex-col leading-tight">
+                            <span>{{ $dims['width'] / 10 }} × {{ $dims['height'] / 10 }} cm</span>
+                            <span class="text-xs font-normal text-ink-muted">{{ $option->perSheet() }} per kertas</span>
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </nav>
+        <form method="get" action="{{ route('dashboard.qr.print') }}" class="flex items-end gap-2" x-data @change.debounce.700ms="$el.requestSubmit()">
+            @foreach ($selectedIds as $selectedId)<input type="hidden" name="ids[]" value="{{ $selectedId }}">@endforeach
+            <input type="hidden" name="ukuran" value="{{ $size->value }}">
+            <x-form.number-stepper name="lewati" label="Lewati label pertama" :value="$skipped" :min="0" :max="$size->perSheet() - 1" :decimals="0" unit="label"
+                hint="Untuk kertas stiker yang sudah terpakai sebagian." class="w-56" />
+            <noscript><x-button type="submit" variant="secondary">Terapkan</x-button></noscript>
+        </form>
     </div>
 @endsection
-
 @section('content')
-    <div data-label-size="{{ $size->value }}">
+    <div data-label-size="{{ $size->value }}" data-skipped="{{ $skipped }}">
         @if ($labels->isEmpty())
             <div class="flex flex-col items-center gap-4 py-16 text-center">
                 <x-illustration name="empty-box" class="w-40" />
@@ -36,10 +58,14 @@
                 <x-button icon="qr" :href="route('dashboard.qr.index', ['aksi' => 'buat'])">Buat QR</x-button>
             </div>
         @else
-            <p class="mb-4 rounded-xl bg-cream-100 p-3 text-sm text-ink print:hidden" data-print-hide>
-                {{ $labels->count() }} label · {{ $sheets->count() }} lembar A4. Tekan <b>Cetak</b> di atas.
-                Pilih "Ukuran sebenarnya / 100%" di pengaturan cetak, lalu gunting di garis putus-putus. Laminating label supaya tahan hujan.
-            </p>
+            <div class="mb-4 flex flex-col gap-2 rounded-xl bg-brand-50 p-3 text-sm text-ink ring-1 ring-brand-100 print:hidden" data-print-hide>
+                <p class="font-bold text-brand-900">{{ $labels->count() }} label · {{ $sheets->count() }} lembar A4 @if ($skipped > 0)· {{ $skipped }} tempat dikosongkan di lembar pertama @endif</p>
+                <ol class="list-decimal space-y-0.5 pl-5">
+                    <li>Tekan <b>Cetak</b>, lalu pilih ukuran kertas <b>A4</b> dan skala <b>100%</b> (jangan "Sesuaikan ke halaman").</li>
+                    <li>Gunting label di garis putus-putus.</li>
+                    <li>Laminating supaya tahan hujan dan debu.</li>
+                </ol>
+            </div>
 
             @foreach ($sheets as $sheetIndex => $sheet)
                 @if (! $loop->first)
@@ -52,6 +78,10 @@
                     'break-after-page' => ! $loop->last,
                 ])>
                     @foreach ($sheet as $label)
+                        @if ($label === null)
+                            <div @class(['h-[70mm] w-[50mm]' => $isSmall, 'h-[100mm] w-[70mm]' => ! $isSmall]) aria-hidden="true" data-skipped-slot></div>
+                            @continue
+                        @endif
                         <article @class([
                             'flex flex-col items-center justify-between overflow-hidden border border-dashed border-black/40 bg-white text-center text-black break-inside-avoid',
                             'h-[70mm] w-[50mm] px-[3mm] py-[2.5mm]' => $isSmall,

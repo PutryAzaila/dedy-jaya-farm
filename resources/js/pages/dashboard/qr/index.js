@@ -46,17 +46,6 @@ export default function init(Alpine) {
             }
         },
 
-        statTiles() {
-            const s = this.stats ?? {};
-
-            return [
-                { key: 'total', label: 'Semua QR', value: s.total ?? 0, hint: 'Label yang sudah dibuat', icon: 'qr', tone: 'bg-brand-100 text-brand-800', filter: 'semua' },
-                { key: 'assigned', label: 'Terpasang', value: s.assigned ?? 0, hint: 'Sedang dipakai ternak', icon: 'check', tone: 'bg-success-100 text-success-700', filter: 'terpasang' },
-                { key: 'free', label: 'Kosong', value: s.unassigned ?? 0, hint: 'Siap dipasang', icon: 'tag', tone: 'bg-cream-200 text-ink-muted', filter: 'kosong' },
-                { key: 'scans', label: 'Dipindai', value: s.scans_last_30_days ?? 0, hint: '30 hari terakhir', icon: 'eye', tone: 'bg-info-100 text-info-700', filter: null },
-            ];
-        },
-
         countFor(value) {
             if (!this.stats) {
                 return null;
@@ -135,6 +124,16 @@ export default function init(Alpine) {
             return scanText(tag.scans_count, tag.scans_last_30_days);
         },
 
+        /** Empty (unattached) tags currently on screen, candidates for "Pilih semua QR kosong". */
+        get freeVisible() {
+            return this.items.filter((tag) => !tag.animal).length;
+        },
+
+        selectAllFree() {
+            const ids = this.items.filter((tag) => !tag.animal).map((tag) => tag.id);
+            this.selected = [...new Set([...this.selected, ...ids])];
+        },
+
         isSelected(id) {
             return this.selected.includes(id);
         },
@@ -149,18 +148,19 @@ export default function init(Alpine) {
 
         bulkPreview() {
             const next = this.stats?.next_code;
+            const count = Math.min(50, Math.max(1, Number(this.bulkCount) || 1));
 
             if (!next) {
-                return `${this.bulkCount} label baru dengan kode berurutan.`;
+                return `${count} label baru dengan kode berurutan.`;
             }
 
             const match = next.match(/^(\D*)(\d+)$/);
 
-            if (!match || this.bulkCount <= 1) {
+            if (!match || count <= 1) {
                 return `Kode yang dibuat: ${next}`;
             }
 
-            const last = String(Number(match[2]) + this.bulkCount - 1).padStart(match[2].length, '0');
+            const last = String(Number(match[2]) + count - 1).padStart(match[2].length, '0');
 
             return `Kode yang dibuat: ${next} sampai ${match[1]}${last}`;
         },

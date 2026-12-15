@@ -114,4 +114,29 @@ class QrDashboardPagesTest extends TestCase
         $this->get('/dashboard/qr/cetak?ids[]=abc&ids[]=-3')->assertOk()->assertSee('Belum ada QR untuk dicetak');
         $this->get('/dashboard/qr/cetak?ids=1')->assertOk()->assertSee('Q001');
     }
+
+    public function test_print_page_can_skip_the_first_labels_of_a_used_sticker_sheet(): void
+    {
+        QrTag::factory()->assigned()->create(['code' => 'Q001']);
+        $this->actingAs(User::factory()->owner()->create());
+
+        $this->get('/dashboard/qr/cetak?lewati=3')
+            ->assertOk()
+            ->assertSee('data-skipped="3"', false)
+            ->assertSee('Q001');
+
+        $this->get('/dashboard/qr/cetak?lewati=99')->assertOk()->assertSee('data-skipped="0"', false);
+        $this->get('/dashboard/qr/cetak?lewati=abc')->assertOk()->assertSee('data-skipped="0"', false);
+    }
+
+    public function test_qr_page_uses_custom_controls_only(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/dashboard/qr')
+            ->assertOk()
+            ->assertSee('data-form-control="number-stepper"', false)
+            ->assertDontSee('type="number"', false)
+            ->assertDontSee('accent-brand', false)
+            ->assertDontSee('overflow-x-auto', false);
+    }
 }

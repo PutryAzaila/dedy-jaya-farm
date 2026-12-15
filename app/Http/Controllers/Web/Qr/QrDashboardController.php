@@ -48,14 +48,31 @@ class QrDashboardController extends Controller
                 ];
             });
 
+        $skipped = $this->requestedSkip($request, $size);
+
         return view('dashboard.qr.print', [
             'labels' => $labels,
-            'sheets' => $labels->chunk($size->perSheet()),
+            'skipped' => $skipped,
+            'sheets' => collect(array_fill(0, $skipped, null))->concat($labels)->chunk($size->perSheet()),
             'size' => $size,
             'sizes' => QrLabelSize::cases(),
             'selectedIds' => $ids ?? [],
             'farmName' => $settings->farmName(),
         ]);
+    }
+
+    /**
+     * Number of already-used sticker slots to leave blank at the start of the first sheet.
+     */
+    private function requestedSkip(Request $request, QrLabelSize $size): int
+    {
+        $skip = $request->query('lewati');
+
+        if (! is_string($skip) || ! ctype_digit($skip)) {
+            return 0;
+        }
+
+        return (int) $skip < $size->perSheet() ? (int) $skip : 0;
     }
 
     /**
