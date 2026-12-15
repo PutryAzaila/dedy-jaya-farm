@@ -127,7 +127,7 @@ class EloquentBookingRepository implements BookingRepository
      */
     private function applySearch(Builder $query, string $search): void
     {
-        $like = '%'.$search.'%';
+        $like = '%'.addcslashes($search, '\\%_').'%';
         $digits = ltrim(preg_replace('/\D+/', '', $search) ?? '', '0');
 
         $query->where(function (Builder $where) use ($like, $digits): void {

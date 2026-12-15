@@ -186,8 +186,8 @@ class EloquentQrTagRepository implements QrTagRepository
             ->withStatus(AnimalStatus::Available)
             ->with(['breed', 'qrTag'])
             ->when(filled($search), fn (Builder $query) => $query->where(fn (Builder $inner) => $inner
-                ->where('name', 'like', '%'.$search.'%')
-                ->orWhere('tag_number', 'like', '%'.$search.'%')))
+                ->where('name', 'like', self::containsPattern((string) $search))
+                ->orWhere('tag_number', 'like', self::containsPattern((string) $search))))
             ->when($withoutTagOnly, fn (Builder $query) => $query->whereDoesntHave(
                 'qrTagAssignments',
                 fn (Builder $assignments) => $assignments->whereNull('released_at'),
@@ -250,12 +250,20 @@ class EloquentQrTagRepository implements QrTagRepository
         $code = QrCodeSequence::normalize($term);
 
         $query->where(fn (Builder $inner) => $inner
-            ->where('code', 'like', '%'.$code.'%')
-            ->orWhere('label_note', 'like', '%'.$term.'%')
+            ->where('code', 'like', self::containsPattern($code))
+            ->orWhere('label_note', 'like', self::containsPattern($term))
             ->orWhereHas('assignments', fn (Builder $assignments) => $assignments
                 ->whereNull('released_at')
                 ->whereHas('animal', fn (Builder $animal) => $animal->where(fn (Builder $match) => $match
-                    ->where('name', 'like', '%'.$term.'%')
-                    ->orWhere('tag_number', 'like', '%'.$term.'%')))));
+                    ->where('name', 'like', self::containsPattern($term))
+                    ->orWhere('tag_number', 'like', self::containsPattern($term))))));
+    }
+
+    /**
+     * LIKE pattern matching the text anywhere, with % and _ taken literally.
+     */
+    private static function containsPattern(string $value): string
+    {
+        return '%'.addcslashes($value, '\\%_').'%';
     }
 }
