@@ -11,12 +11,14 @@ use App\Models\AnimalArchive;
 use App\Models\Booking;
 use App\Models\Cow;
 use App\Models\Goat;
+use App\Models\QrTag;
 use App\Models\QrTagAssignment;
 use App\Models\User;
 use App\Models\WeightRecord;
 use App\Repositories\Contracts\AdminAnimalRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 class EloquentAdminAnimalRepository implements AdminAnimalRepository
 {
@@ -165,6 +167,42 @@ class EloquentAdminAnimalRepository implements AdminAnimalRepository
             ->update(['released_at' => now()]);
 
         $animal->unsetRelation('qrTag');
+    }
+
+    public function reattachQrTagReleasedByTrash(Animal $animal, Carbon $deletedAt): ?string
+    {
+        if ($animal->status !== AnimalStatus::Available) {
+            return null;
+        }
+
+        $released = QrTagAssignment::query()
+            ->where('animal_id', $animal->id)
+            ->whereNotNull('released_at')
+            ->where('released_at', '>=', $deletedAt->copy()->subMinute())
+            ->latest('released_at')
+            ->latest('id')
+            ->first();
+
+        if ($released === null) {
+            return null;
+        }
+
+        $tag = QrTag::query()->lockForUpdate()->find($released->qr_tag_id);
+
+        if ($tag === null
+            || QrTagAssignment::query()->where('qr_tag_id', $tag->id)->whereNull('released_at')->exists()
+            || QrTagAssignment::query()->where('animal_id', $animal->id)->whereNull('released_at')->exists()) {
+            return null;
+        }
+
+        QrTagAssignment::query()->create([
+            'qr_tag_id' => $tag->id,
+            'animal_id' => $animal->id,
+            'assigned_at' => now(),
+            'assigned_by' => $released->assigned_by,
+        ]);
+
+        return $tag->code;
     }
 
     public function cancelActiveBooking(Animal $animal, string $reason): bool

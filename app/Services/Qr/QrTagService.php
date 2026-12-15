@@ -157,7 +157,7 @@ class QrTagService
     }
 
     /**
-     * Only tags that were never attached may be deleted (printed tags are reused instead).
+     * Only tags that were never attached nor scanned may be deleted (printed tags are reused instead).
      */
     public function delete(QrTag $tag): void
     {
@@ -166,12 +166,23 @@ class QrTagService
 
             if ($this->tags->hasEverBeenAssigned($locked)) {
                 throw BusinessRuleException::withMessages([
-                    'qr_tag' => "QR {$locked->code} sudah pernah dipasang, jadi tidak bisa dihapus. Lepas saja dari ternak dan pakai lagi.",
+                    'qr_tag' => "QR {$locked->code} sudah pernah dipasang, jadi tidak bisa dihapus. Lepas saja dari ternak, biarkan sebagai QR kosong, lalu pakai lagi.",
+                ]);
+            }
+
+            if ($this->scans->existsForTag($locked->id)) {
+                throw BusinessRuleException::withMessages([
+                    'qr_tag' => "QR {$locked->code} sudah pernah dipindai, jadi tidak bisa dihapus. Biarkan saja sebagai QR kosong dan pakai lagi.",
                 ]);
             }
 
             $this->tags->delete($locked);
         });
+    }
+
+    public function findAnimal(int $animalId): Animal
+    {
+        return $this->tags->findAnimal($animalId);
     }
 
     public function assign(QrTag $tag, Animal $animal, ?int $assignedBy = null, bool $move = false): QrAssignmentResult

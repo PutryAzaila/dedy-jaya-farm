@@ -8,6 +8,11 @@ use Illuminate\Support\Carbon;
 
 class EloquentQrScanRepository implements QrScanRepository
 {
+    public function existsForTag(int $tagId): bool
+    {
+        return QrScan::query()->where('qr_tag_id', $tagId)->exists();
+    }
+
     public function record(int $tagId, ?int $animalId, Carbon $scannedAt): void
     {
         QrScan::query()->create([

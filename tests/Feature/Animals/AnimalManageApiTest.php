@@ -6,6 +6,7 @@ use App\Enums\AnimalStatus;
 use App\Models\Animal;
 use App\Models\AnimalPhoto;
 use App\Models\Breed;
+use App\Models\QrTag;
 use App\Models\QrTagAssignment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -256,6 +257,41 @@ class AnimalManageApiTest extends TestCase
             ->assertJsonPath('message', "{$animal->display_name} sudah dipulihkan dari Sampah.");
 
         $this->assertNotSoftDeleted($animal);
+    }
+
+    public function test_restore_reattaches_the_qr_tag_released_by_the_trash_when_still_free(): void
+    {
+        $animal = Animal::factory()->cow()->withTag('Q010')->create();
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)->deleteJson("/api/v1/animals/{$animal->id}")->assertOk();
+        $tag = QrTag::query()->where('code', 'Q010')->firstOrFail();
+        $this->assertDatabaseMissing('qr_tag_assignments', ['qr_tag_id' => $tag->id, 'released_at' => null]);
+
+        $this->postJson("/api/v1/animals/{$animal->id}/restore")
+            ->assertOk()
+            ->assertJsonPath('qr_code_reattached', 'Q010')
+            ->assertJsonPath('message', "{$animal->display_name} sudah dipulihkan dari Sampah. QR Q010 dipasang kembali.");
+
+        $this->assertDatabaseHas('qr_tag_assignments', ['qr_tag_id' => $tag->id, 'animal_id' => $animal->id, 'released_at' => null]);
+    }
+
+    public function test_restore_does_not_reattach_a_qr_tag_that_was_taken_meanwhile(): void
+    {
+        $animal = Animal::factory()->cow()->withTag('Q011')->create();
+        $other = Animal::factory()->cow()->create();
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)->deleteJson("/api/v1/animals/{$animal->id}")->assertOk();
+        $tag = QrTag::query()->where('code', 'Q011')->firstOrFail();
+        QrTagAssignment::factory()->create(['qr_tag_id' => $tag->id, 'animal_id' => $other->id, 'released_at' => null]);
+
+        $this->postJson("/api/v1/animals/{$animal->id}/restore")
+            ->assertOk()
+            ->assertJsonPath('qr_code_reattached', null)
+            ->assertJsonPath('message', "{$animal->display_name} sudah dipulihkan dari Sampah.");
+
+        $this->assertDatabaseMissing('qr_tag_assignments', ['animal_id' => $animal->id, 'released_at' => null]);
     }
 
     public function test_restore_of_active_animal_is_404(): void

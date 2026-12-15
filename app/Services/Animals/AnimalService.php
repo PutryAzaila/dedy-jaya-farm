@@ -116,18 +116,25 @@ class AnimalService
         });
     }
 
-    public function restore(Animal $animal): Animal
+    /**
+     * Restore from "Sampah". The QR tag released by the trash action is re-attached when it is still free.
+     *
+     * @return array{animal: Animal, qr_code: ?string}
+     */
+    public function restore(Animal $animal): array
     {
-        return DB::transaction(function () use ($animal): Animal {
+        return DB::transaction(function () use ($animal): array {
             $locked = $this->animals->lockForUpdate($animal, withTrashed: true);
 
             if (! $locked->trashed()) {
                 abort(404);
             }
 
+            $deletedAt = $locked->deleted_at;
             $this->animals->restore($locked);
+            $qrCode = $this->animals->reattachQrTagReleasedByTrash($locked, $deletedAt);
 
-            return $this->animals->loadDetail($locked);
+            return ['animal' => $this->animals->loadDetail($locked), 'qr_code' => $qrCode];
         });
     }
 

@@ -103,6 +103,11 @@ class EloquentQrTagRepository implements QrTagRepository
         return QrTag::query()->lockForUpdate()->findOrFail($tagId);
     }
 
+    public function findAnimal(int $animalId): Animal
+    {
+        return Animal::query()->findOrFail($animalId);
+    }
+
     public function lockAnimal(int $animalId): Animal
     {
         return Animal::query()->lockForUpdate()->findOrFail($animalId);

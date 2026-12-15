@@ -52,6 +52,8 @@ interface QrTagRepository
 
     public function hasEverBeenAssigned(QrTag $tag): bool;
 
+    public function findAnimal(int $animalId): Animal;
+
     public function lockTag(int $tagId): QrTag;
 
     public function lockAnimal(int $animalId): Animal;

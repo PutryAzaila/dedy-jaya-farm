@@ -301,11 +301,24 @@ class QrTagApiTest extends TestCase
 
         $this->deleteJson("/api/v1/qr-tags/{$assigned->id}")
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['qr_tag' => 'QR Q001 sudah pernah dipasang, jadi tidak bisa dihapus. Lepas saja dari ternak dan pakai lagi.']);
+            ->assertJsonValidationErrors(['qr_tag' => 'QR Q001 sudah pernah dipasang, jadi tidak bisa dihapus. Lepas saja dari ternak, biarkan sebagai QR kosong, lalu pakai lagi.']);
         $this->deleteJson("/api/v1/qr-tags/{$used->id}")->assertUnprocessable();
 
         $this->assertModelExists($assigned);
         $this->assertModelExists($used);
+    }
+
+    public function test_tag_with_scan_history_cannot_be_deleted(): void
+    {
+        $tag = QrTag::factory()->create(['code' => 'Q005']);
+        QrScan::query()->create(['qr_tag_id' => $tag->id, 'animal_id' => null, 'scanned_at' => now()]);
+
+        $this->actingAs($this->owner())
+            ->deleteJson("/api/v1/qr-tags/{$tag->id}")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['qr_tag' => 'QR Q005 sudah pernah dipindai, jadi tidak bisa dihapus. Biarkan saja sebagai QR kosong dan pakai lagi.']);
+
+        $this->assertModelExists($tag);
     }
 
     public function test_worker_cannot_open_edit_or_release_a_single_tag(): void

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Repositories\Eloquent\EloquentAdminAnimalRepository;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 
 /**
  * Dashboard-side persistence and querying of animals (supertype + Cow/Goat subtype rows).
@@ -69,6 +70,12 @@ interface AdminAnimalRepository
      * Close the open QR tag assignment of the animal, if any (tag becomes free).
      */
     public function releaseQrTag(Animal $animal): void;
+
+    /**
+     * Give a just-restored animal back the tag that the trash action released, when that tag is still free.
+     * Call after restore(), passing the animal's former deleted_at. Returns the tag code, or null when nothing was re-attached.
+     */
+    public function reattachQrTagReleasedByTrash(Animal $animal, Carbon $deletedAt): ?string;
 
     /**
      * Cancel the active booking of the animal, if any; returns whether one was cancelled.

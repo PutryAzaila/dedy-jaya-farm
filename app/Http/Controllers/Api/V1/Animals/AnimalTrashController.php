@@ -27,9 +27,15 @@ class AnimalTrashController extends ApiController
     {
         Gate::authorize('restore', $animal);
 
-        $animal = $this->animals->restore($animal);
+        ['animal' => $animal, 'qr_code' => $qrCode] = $this->animals->restore($animal);
+
+        $message = "{$animal->display_name} sudah dipulihkan dari Sampah.";
+
+        if ($qrCode !== null) {
+            $message .= " QR {$qrCode} dipasang kembali.";
+        }
 
         return AnimalResource::make($animal)
-            ->additional(['message' => "{$animal->display_name} sudah dipulihkan dari Sampah."]);
+            ->additional(['message' => $message, 'qr_code_reattached' => $qrCode]);
     }
 }

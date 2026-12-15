@@ -12,6 +12,8 @@ use Illuminate\Support\Carbon;
 #[Bind(EloquentQrScanRepository::class)]
 interface QrScanRepository
 {
+    public function existsForTag(int $tagId): bool;
+
     public function record(int $tagId, ?int $animalId, Carbon $scannedAt): void;
 
     /**

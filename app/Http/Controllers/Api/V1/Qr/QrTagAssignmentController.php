@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1\Qr;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\V1\Qr\AssignQrTagRequest;
 use App\Http\Resources\V1\Qr\QrTagResource;
-use App\Models\Animal;
 use App\Models\QrTag;
 use App\Services\Qr\QrTagService;
 
@@ -17,7 +16,7 @@ class QrTagAssignmentController extends ApiController
     {
         $result = $this->qrTags->assign(
             $qrTag,
-            Animal::query()->findOrFail($request->integer('animal_id')),
+            $this->qrTags->findAnimal($request->integer('animal_id')),
             $request->user()?->id,
             $request->boolean('move'),
         );
