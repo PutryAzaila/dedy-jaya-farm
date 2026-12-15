@@ -39,7 +39,8 @@
         <x-layout.page-header title="Ternak" subtitle="Semua sapi dan kambing di peternakan Anda.">
             <x-slot:actions>
                 @if ($canCreate)
-                    <x-ui.button icon="plus" :href="route('dashboard.animals.create')" class="hidden sm:inline-flex"><span>Tambah ternak</span></x-ui.button>
+                    {{-- Full width on phones; the bottom-nav "Catat" sheet also offers it, so no floating duplicate. --}}
+                    <x-ui.button icon="plus" :href="route('dashboard.animals.create')"><span>Tambah ternak</span></x-ui.button>
                 @endif
             </x-slot:actions>
         </x-layout.page-header>
@@ -227,13 +228,6 @@
 
         @if ($canRestore)
             <p class="text-center"><a href="{{ route('dashboard.animals.trash') }}" class="focus-ring inline-flex min-h-12 items-center gap-2 rounded-control px-4 text-sm font-semibold text-ink-muted hover:bg-cream-200"><x-ui.icon name="trash" class="size-5" />Lihat sampah (ternak yang dihapus)</a></p>
-        @endif
-
-        @if ($canCreate)
-            {{-- Sticky primary action on mobile --}}
-            <div class="pointer-events-none fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 sm:hidden" x-show="!selectedIds.length">
-                <x-ui.button icon="plus" size="lg" :href="route('dashboard.animals.create')" class="pointer-events-auto shadow-lift">Tambah ternak</x-ui.button>
-            </div>
         @endif
 
         @if ($canBulk)

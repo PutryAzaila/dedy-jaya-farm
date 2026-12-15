@@ -24,7 +24,8 @@
     x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
     {{ $attributes->class(['fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 px-3 lg:top-2.5 lg:bottom-auto lg:left-72 lg:px-8']) }} data-print-hide>
     <div class="mx-auto flex max-w-4xl flex-wrap items-center gap-2 rounded-sheet bg-brand-900 p-2.5 pl-4 text-white shadow-lift">
-        <p class="flex min-h-11 min-w-0 flex-1 items-center gap-2 font-semibold" aria-live="polite">
+        {{-- min-w-max: the label keeps its width and the buttons wrap to the next row instead of covering it. --}}
+        <p class="flex min-h-11 min-w-max flex-1 items-center gap-2 font-semibold" aria-live="polite">
             <x-ui.icon name="check-circle" class="size-5 shrink-0 text-accent-300" />
             <span><span class="nums" x-text="{{ $count }}"></span>{{ $noun !== '' ? ' '.$noun : '' }} dipilih</span>
         </p>
