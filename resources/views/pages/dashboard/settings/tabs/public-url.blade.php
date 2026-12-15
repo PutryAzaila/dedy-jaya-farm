@@ -1,15 +1,15 @@
-<form @submit.prevent="savePublicUrl()" class="flex flex-col gap-5" novalidate>
+<form @submit.prevent="savePublicUrl()" class="flex flex-col gap-2" novalidate>
     <x-ui.alert tone="warn" title="Hati-hati, ini memengaruhi QR yang sudah dicetak">
         Setiap QR di kandang berisi alamat website ini. Jika alamat diganti, QR lama akan membuka alamat yang baru.
         Pastikan alamat baru sudah benar-benar bisa dibuka sebelum menyimpan.
     </x-ui.alert>
 
-    <x-ui.card>
+    <x-settings.section title="Alamat website" description="Alamat ini dipakai di semua QR dan tautan yang dibagikan. Tulis alamat saja, tanpa /halaman di belakangnya.">
         <div class="flex flex-col gap-5">
             <x-form.input name="public_url" id="set-public-url" type="url" inputmode="url" label="Alamat website" required icon="external"
                 placeholder="https://dedyjayafarm.com" autocomplete="url" x-model="forms['alamat-web-qr'].public_url"
                 alpine-error="errors['alamat-web-qr']?.public_url ?? errors['alamat-web-qr']?.confirm_change"
-                hint="Tulis alamat saja, tanpa /halaman di belakangnya." />
+                hint="Contoh: https://dedyjayafarm.com" />
 
             <div x-show="publicUrlChanged" x-cloak x-transition class="flex flex-col gap-3 rounded-2xl bg-warn-50 p-4 ring-1 ring-warn-200">
                 <p class="font-semibold text-warn-800">Alamat diganti. Untuk memastikan tidak salah ketik, tulis ulang alamat barunya.</p>
@@ -29,7 +29,7 @@
                 <p class="text-sm text-ink-muted">Tombol “Tes QR” membuka alamat yang sudah tersimpan.</p>
             </div>
         </div>
-    </x-ui.card>
+    </x-settings.section>
 
     @include('pages.dashboard.settings.partials.save-bar', ['group' => 'alamat-web-qr'])
 </form>

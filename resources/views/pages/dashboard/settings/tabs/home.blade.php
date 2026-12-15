@@ -7,12 +7,11 @@
         'home_show_contact' => ['Kontak & peta', 'Alamat, WhatsApp, dan peta lokasi.'],
     ];
 @endphp
-<form @submit.prevent="save('beranda')" class="flex flex-col gap-5" novalidate>
-    <x-ui.card>
-        <x-slot:header>
-            <span>Tulisan di bagian atas</span>
-            <a href="{{ url('/') }}" target="_blank" class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-lg text-sm font-semibold text-brand-700">Lihat website <x-ui.icon name="external" class="size-4" /></a>
-        </x-slot:header>
+<form @submit.prevent="save('beranda')" class="flex flex-col" novalidate>
+    <x-settings.section title="Tulisan di bagian atas" description="Judul dan penjelasan yang pertama dilihat pembeli di halaman depan.">
+        <x-slot:aside>
+            <a href="{{ url('/') }}" target="_blank" rel="noopener" class="focus-ring inline-flex min-h-11 items-center gap-1 rounded-lg font-semibold text-brand-700 hover:text-brand-900">Lihat website <x-ui.icon name="external" class="size-4" /></a>
+        </x-slot:aside>
         <div class="flex flex-col gap-5">
             <x-form.input name="hero_eyebrow" id="set-hero-eyebrow" label="Tulisan kecil di atas judul" required maxlength="100"
                 x-model="forms.beranda.hero_eyebrow" alpine-error="errors.beranda?.hero_eyebrow" />
@@ -21,22 +20,20 @@
             <x-form.textarea name="hero_description" id="set-hero-description" label="Kalimat penjelasan" required rows="3" maxlength="500"
                 x-model="forms.beranda.hero_description" alpine-error="errors.beranda?.hero_description" />
         </div>
-    </x-ui.card>
+    </x-settings.section>
 
-    <x-ui.card>
-        <x-slot:header>Bagian yang tampil di halaman depan</x-slot:header>
+    <x-settings.section title="Bagian halaman depan" description="Nyalakan atau matikan bagian yang tampil di halaman depan website.">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             @foreach ($sections as $key => [$label, $description])
                 <x-form.toggle :name="$key" :id="'set-'.$key" :label="$label" :description="$description" x-model="forms.beranda.{{ $key }}" />
             @endforeach
         </div>
-    </x-ui.card>
+    </x-settings.section>
 
-    <x-ui.card>
-        <x-slot:header>
-            <span>Ternak unggulan</span>
-            <span class="nums text-sm font-semibold text-ink-muted" x-text="`${forms.beranda.home_featured_animal_ids?.length ?? 0} dari {{ \App\Http\Requests\Api\V1\Settings\UpdateSettingsRequest::MAX_FEATURED }}`"></span>
-        </x-slot:header>
+    <x-settings.section title="Ternak unggulan" description="Ternak pilihan yang ditonjolkan di halaman depan.">
+        <x-slot:aside>
+            <span class="nums text-sm font-semibold text-ink-muted" x-text="`${forms.beranda.home_featured_animal_ids?.length ?? 0} dari {{ \App\Http\Requests\Api\V1\Settings\UpdateSettingsRequest::MAX_FEATURED }} dipilih`"></span>
+        </x-slot:aside>
         <div class="flex flex-col gap-4">
             <p class="text-ink-muted">Pilih sampai {{ \App\Http\Requests\Api\V1\Settings\UpdateSettingsRequest::MAX_FEATURED }} ternak yang ingin ditonjolkan. Jika kosong, website menampilkan ternak terbaru.</p>
             <p class="text-sm font-semibold text-danger-700" x-show="featuredError" x-text="featuredError" role="alert" x-cloak></p>
@@ -71,7 +68,7 @@
                     x-model="featuredPick" @change="addFeaturedFromPick($event.detail.option)" />
             </div>
         </div>
-    </x-ui.card>
+    </x-settings.section>
 
     @include('pages.dashboard.settings.partials.save-bar', ['group' => 'beranda'])
 </form>

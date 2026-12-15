@@ -47,11 +47,11 @@
 
         <div x-show="!loading && !loadError" x-cloak>
             <x-ui.tabs :tabs="$tabs" id="pengaturan" sticky>
-                <x-ui.tab-panel name="profil" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.profile')</fieldset></x-ui.tab-panel>
-                <x-ui.tab-panel name="kontak" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.contact')</fieldset></x-ui.tab-panel>
-                <x-ui.tab-panel name="beranda" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.home')</fieldset></x-ui.tab-panel>
-                <x-ui.tab-panel name="alamat-web-qr" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.public-url')</fieldset></x-ui.tab-panel>
-                <x-ui.tab-panel name="booking" class="max-w-2xl"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.booking')</fieldset></x-ui.tab-panel>
+                <x-ui.tab-panel name="profil"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.profile')</fieldset></x-ui.tab-panel>
+                <x-ui.tab-panel name="kontak"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.contact')</fieldset></x-ui.tab-panel>
+                <x-ui.tab-panel name="beranda"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.home')</fieldset></x-ui.tab-panel>
+                <x-ui.tab-panel name="alamat-web-qr"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.public-url')</fieldset></x-ui.tab-panel>
+                <x-ui.tab-panel name="booking"><fieldset class="min-w-0" @disabled($readOnly)>@include('pages.dashboard.settings.tabs.booking')</fieldset></x-ui.tab-panel>
             </x-ui.tabs>
         </div>
     </div>

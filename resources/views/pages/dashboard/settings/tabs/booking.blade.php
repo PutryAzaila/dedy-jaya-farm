@@ -1,5 +1,5 @@
-<form @submit.prevent="save('booking')" class="flex flex-col gap-5" novalidate>
-    <x-ui.card>
+<form @submit.prevent="save('booking')" class="flex flex-col" novalidate>
+    <x-settings.section title="Booking dari website" description="Atur apakah pembeli bisa mengajukan booking sendiri lewat halaman ternak.">
         <div class="flex flex-col gap-4">
             <x-form.toggle name="booking_requests_enabled" id="set-booking-enabled" label="Terima permintaan booking dari website"
                 description="Pembeli bisa mengisi formulir “Ajukan booking” di halaman ternak. Anda tetap yang memutuskan terima atau tolak."
@@ -13,7 +13,7 @@
                 <span x-text="`${values.booking?.pending_requests_count} permintaan menunggu jawaban`"></span><x-ui.icon name="chevron-right" class="size-4" />
             </a>
         </div>
-    </x-ui.card>
+    </x-settings.section>
 
     @include('pages.dashboard.settings.partials.save-bar', ['group' => 'booking'])
 </form>
