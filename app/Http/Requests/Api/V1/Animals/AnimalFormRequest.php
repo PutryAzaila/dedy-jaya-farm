@@ -31,6 +31,8 @@ abstract class AnimalFormRequest extends FormRequest
     {
         if (! $this->user()?->can(PermissionKey::AnimalsPublish->value)) {
             $this->getInputSource()->remove('is_published');
+            $this->request->remove('is_published');
+            $this->query->remove('is_published');
         }
 
         if (is_string($this->input('tag_number'))) {
