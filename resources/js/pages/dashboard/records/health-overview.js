@@ -33,7 +33,6 @@ export default function init(Alpine) {
         next: null,
         total: null,
         fetcher: latest(),
-        debounce: null,
         categoryIcon,
 
         async init() {
@@ -89,9 +88,9 @@ export default function init(Alpine) {
             this.refresh();
         },
 
+        /** Called by <x-form.search> @search, which already debounces and skips repeated queries. */
         onSearch() {
-            clearTimeout(this.debounce);
-            this.debounce = setTimeout(() => this.refresh(), 350);
+            this.refresh();
         },
 
         refresh() {

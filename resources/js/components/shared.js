@@ -1,6 +1,7 @@
 import { api, latest } from '../lib/api';
 import { notify } from '../lib/notify';
 import * as fmt from '../lib/format';
+import { SEARCH_DELAY, createSearch, normalizeTerm } from '../lib/debounce';
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -213,80 +214,96 @@ export function registerComponents(Alpine) {
     }));
 
     /**
-     * Debounced live search against the API (aborts stale requests).
+     * Debounced live search against the API (shared helper: 300 ms pause, aborts stale requests, min length,
+     * repeated queries are not re-sent).
      * x-data="debouncedSearch({ url: 'search/suggest', param: 'q', minLength: 2, syncUrl: true })"
      * <input x-model="q" @input="onInput()"> → results, meta, loading, error, hasSearched
      * Also dispatches 'search-results' with {q, response}.
      */
-    Alpine.data('debouncedSearch', ({ url, param = 'q', delay = 350, minLength = 1, params = {}, syncUrl = false, initial = '' } = {}) => ({
-        q: initial || (syncUrl ? new URL(window.location.href).searchParams.get(param) ?? '' : ''),
-        results: [],
-        meta: null,
-        loading: false,
-        error: null,
-        hasSearched: false,
-        timer: null,
-        fetcher: latest(),
+    Alpine.data('debouncedSearch', ({ url, param = 'q', delay = SEARCH_DELAY, minLength = 1, params = {}, syncUrl = false, initial = '' } = {}) => {
+        let component = null;
+        const search = createSearch({
+            delay,
+            minLength,
+            request: (term, signal) => api.get(url, { ...params, [param]: term }, { signal, silent: true }),
+            onPendingChange: (busy) => component && (component.loading = busy),
+        });
 
-        init() {
-            if (this.q.length >= minLength) {
+        return {
+            q: initial || (syncUrl ? new URL(window.location.href).searchParams.get(param) ?? '' : ''),
+            results: [],
+            meta: null,
+            loading: false,
+            error: null,
+            hasSearched: false,
+
+            init() {
+                component = this;
+
+                if (normalizeTerm(this.q).length >= minLength) {
+                    this.run({ immediate: true });
+                }
+            },
+
+            destroy() {
+                search.cancel();
+            },
+
+            onInput() {
                 this.run();
-            }
-        },
+            },
 
-        onInput() {
-            clearTimeout(this.timer);
-            this.timer = setTimeout(() => this.run(), delay);
-        },
-
-        clear() {
-            this.q = '';
-            this.results = [];
-            this.meta = null;
-            this.hasSearched = false;
-            this.syncToUrl();
-        },
-
-        syncToUrl() {
-            if (!syncUrl) {
-                return;
-            }
-
-            const current = new URL(window.location.href);
-            this.q ? current.searchParams.set(param, this.q) : current.searchParams.delete(param);
-            window.history.replaceState({}, '', current);
-        },
-
-        async run() {
-            const term = this.q.trim();
-            this.syncToUrl();
-
-            if (term.length < minLength) {
+            clear() {
+                search.cancel();
+                this.q = '';
                 this.results = [];
                 this.meta = null;
                 this.hasSearched = false;
+                this.syncToUrl();
+            },
 
-                return;
-            }
-
-            this.loading = true;
-            this.error = null;
-
-            try {
-                const response = await this.fetcher(url, { ...params, [param]: term }, { silent: true });
-                this.results = response?.data ?? response ?? [];
-                this.meta = response?.meta ?? null;
-                this.hasSearched = true;
-                this.$dispatch('search-results', { q: term, response });
-            } catch (error) {
-                if (!error.isAbort) {
-                    this.error = 'Pencarian gagal. Periksa koneksi lalu coba lagi.';
+            syncToUrl() {
+                if (!syncUrl) {
+                    return;
                 }
-            } finally {
-                this.loading = false;
-            }
-        },
-    }));
+
+                const current = new URL(window.location.href);
+                this.q ? current.searchParams.set(param, this.q) : current.searchParams.delete(param);
+                window.history.replaceState({}, '', current);
+            },
+
+            async run({ immediate = false } = {}) {
+                this.syncToUrl();
+                this.error = null;
+
+                try {
+                    const result = await search.run(this.q, { immediate });
+
+                    if (!result || result.duplicate) {
+                        return;
+                    }
+
+                    if (result.short) {
+                        this.results = [];
+                        this.meta = null;
+                        this.hasSearched = false;
+
+                        return;
+                    }
+
+                    const response = result.data;
+                    this.results = response?.data ?? response ?? [];
+                    this.meta = response?.meta ?? null;
+                    this.hasSearched = true;
+                    this.$dispatch('search-results', { q: result.term, response });
+                } catch (error) {
+                    if (!error?.isAbort) {
+                        this.error = 'Pencarian gagal. Periksa koneksi lalu coba lagi.';
+                    }
+                }
+            },
+        };
+    });
 
     /**
      * Paginated list with skeleton / empty / error states and "Muat lagi".

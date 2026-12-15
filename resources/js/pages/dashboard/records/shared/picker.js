@@ -19,7 +19,6 @@ export function extractQrCode(text) {
  */
 export function pickerPart({ preselectId = null } = {}) {
     const fetcher = latest();
-    let debounce = null;
     let requestId = 0;
     let stream = null;
     let loop = null;
@@ -51,11 +50,6 @@ export function pickerPart({ preselectId = null } = {}) {
             }
 
             await this.pickerLoad();
-        },
-
-        pickerInput() {
-            clearTimeout(debounce);
-            debounce = setTimeout(() => this.pickerLoad(), 300);
         },
 
         pickerSetSpecies(species) {

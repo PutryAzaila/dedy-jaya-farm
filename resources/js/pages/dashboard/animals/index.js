@@ -24,7 +24,6 @@ export default function init(Alpine) {
         loadingMore: false,
         error: null,
         fetcher: latest(),
-        searchTimer: null,
         requestId: 0,
 
         init() {
@@ -84,11 +83,6 @@ export default function init(Alpine) {
             window.history.replaceState(window.history.state, '', url);
         },
 
-        onSearchInput() {
-            clearTimeout(this.searchTimer);
-            this.searchTimer = setTimeout(() => this.load(), 350);
-        },
-
         clearSearch() {
             this.q = '';
             this.load();
@@ -114,7 +108,6 @@ export default function init(Alpine) {
         },
 
         async load() {
-            clearTimeout(this.searchTimer);
             this.syncUrl();
             this.initialLoading = true;
             this.error = null;

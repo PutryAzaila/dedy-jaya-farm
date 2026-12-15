@@ -1,4 +1,5 @@
-import { latest } from '../lib/api';
+import { api } from '../lib/api';
+import { SEARCH_DELAY, createSearch } from '../lib/debounce';
 
 /**
  * Smart search typeahead (SEARCH module).
@@ -17,7 +18,6 @@ import { latest } from '../lib/api';
 
 const RECENT_KEY = 'djf-recent-searches';
 const RECENT_LIMIT = 5;
-const DEBOUNCE_MS = 250;
 const MIN_LENGTH = 2;
 const DEFAULT_EXAMPLES = ['kambing PE jantan', 'sapi qurban di bawah 25jt', 'sapi limousin', 'kambing 3 jutaan'];
 
@@ -70,183 +70,188 @@ export function registerSearchBox(Alpine) {
 
     registered = true;
 
-    Alpine.data('searchBox', ({ initial = '', examples = DEFAULT_EXAMPLES, panelId = 'saran-pencarian' } = {}) => ({
-        q: initial,
-        panelId,
-        examples,
-        open: false,
-        loading: false,
-        failed: false,
-        active: -1,
-        completions: [],
-        animals: [],
-        suggestion: null,
-        recent: readRecent(),
-        timer: null,
-        fetcher: latest(),
-        lastFetched: null,
+    Alpine.data('searchBox', ({ initial = '', examples = DEFAULT_EXAMPLES, panelId = 'saran-pencarian' } = {}) => {
+        let component = null;
+        const suggestions = createSearch({
+            delay: SEARCH_DELAY,
+            minLength: MIN_LENGTH,
+            request: (term, signal) => api.get('search/suggest', { q: term }, { signal, silent: true }),
+            onPendingChange: (busy) => component && (component.loading = busy),
+        });
 
-        get trimmed() {
-            return this.q.trim();
-        },
+        return {
+            q: initial,
+            panelId,
+            examples,
+            open: false,
+            loading: false,
+            failed: false,
+            active: -1,
+            completions: [],
+            animals: [],
+            suggestion: null,
+            recent: readRecent(),
 
-        get isShort() {
-            return this.trimmed.length < MIN_LENGTH;
-        },
+            init() {
+                component = this;
+            },
 
-        /** Keyboard-navigable options, in on-screen order. */
-        get options() {
-            if (this.isShort) {
-                return this.recent.map((query) => ({ label: query, url: searchUrl(query) }));
-            }
+            destroy() {
+                suggestions.cancel();
+            },
 
-            return [
-                ...(this.suggestion ? [{ label: this.suggestion, url: searchUrl(this.suggestion) }] : []),
-                ...this.completions.map((item) => ({ label: item.label, url: item.url })),
-                ...this.animals.map((animal) => ({ label: animal.display_name, url: animal.url })),
-                { label: this.trimmed, url: searchUrl(this.trimmed) },
-            ];
-        },
+            get trimmed() {
+                return this.q.trim();
+            },
 
-        get panelVisible() {
-            if (!this.open) {
-                return false;
-            }
+            get isShort() {
+                return this.trimmed.length < MIN_LENGTH;
+            },
 
-            return this.isShort ? this.recent.length > 0 || this.examples.length > 0 : true;
-        },
+            /** Keyboard-navigable options, in on-screen order. */
+            get options() {
+                if (this.isShort) {
+                    return this.recent.map((query) => ({ label: query, url: searchUrl(query) }));
+                }
 
-        get hasResults() {
-            return this.completions.length > 0 || this.animals.length > 0 || Boolean(this.suggestion);
-        },
+                return [
+                    ...(this.suggestion ? [{ label: this.suggestion, url: searchUrl(this.suggestion) }] : []),
+                    ...this.completions.map((item) => ({ label: item.label, url: item.url })),
+                    ...this.animals.map((animal) => ({ label: animal.display_name, url: animal.url })),
+                    { label: this.trimmed, url: searchUrl(this.trimmed) },
+                ];
+            },
 
-        optionId(index) {
-            return `${this.panelId}-opsi-${index}`;
-        },
+            get panelVisible() {
+                if (!this.open) {
+                    return false;
+                }
 
-        indexOf(kind, position) {
-            const offsets = {
-                suggestion: 0,
-                completion: this.suggestion ? 1 : 0,
-                animal: (this.suggestion ? 1 : 0) + this.completions.length,
-                all: (this.suggestion ? 1 : 0) + this.completions.length + this.animals.length,
-                recent: 0,
-            };
+                return this.isShort ? this.recent.length > 0 || this.examples.length > 0 : true;
+            },
 
-            return offsets[kind] + position;
-        },
+            get hasResults() {
+                return this.completions.length > 0 || this.animals.length > 0 || Boolean(this.suggestion);
+            },
 
-        onFocus() {
-            this.recent = readRecent();
-            this.open = true;
-        },
+            optionId(index) {
+                return `${this.panelId}-opsi-${index}`;
+            },
 
-        onInput() {
-            this.open = true;
-            this.active = -1;
-            clearTimeout(this.timer);
+            indexOf(kind, position) {
+                const offsets = {
+                    suggestion: 0,
+                    completion: this.suggestion ? 1 : 0,
+                    animal: (this.suggestion ? 1 : 0) + this.completions.length,
+                    all: (this.suggestion ? 1 : 0) + this.completions.length + this.animals.length,
+                    recent: 0,
+                };
 
-            if (this.isShort) {
-                this.completions = [];
-                this.animals = [];
-                this.suggestion = null;
-                this.loading = false;
+                return offsets[kind] + position;
+            },
 
-                return;
-            }
+            onFocus() {
+                this.recent = readRecent();
+                this.open = true;
+            },
 
-            this.loading = true;
-            this.timer = setTimeout(() => this.fetchSuggestions(), DEBOUNCE_MS);
-        },
+            onInput() {
+                this.open = true;
+                this.active = -1;
 
-        async fetchSuggestions() {
-            const query = this.trimmed;
+                if (this.isShort) {
+                    suggestions.cancel();
+                    this.completions = [];
+                    this.animals = [];
+                    this.suggestion = null;
 
-            if (query === this.lastFetched) {
-                this.loading = false;
-
-                return;
-            }
-
-            this.failed = false;
-
-            try {
-                const response = await this.fetcher('search/suggest', { q: query }, { silent: true });
-                const data = response?.data ?? {};
-                this.completions = data.completions ?? [];
-                this.animals = data.animals ?? [];
-                this.suggestion = data.suggestion && data.suggestion !== query.toLowerCase() ? data.suggestion : null;
-                this.lastFetched = query;
-                this.loading = false;
-            } catch (error) {
-                if (error?.isAbort) {
                     return;
                 }
 
-                this.failed = true;
-                this.loading = false;
-            }
-        },
+                this.fetchSuggestions();
+            },
 
-        move(step) {
-            if (!this.panelVisible) {
-                this.open = true;
+            async fetchSuggestions() {
+                this.failed = false;
 
-                return;
-            }
+                try {
+                    const result = await suggestions.run(this.q);
 
-            const total = this.options.length;
+                    if (!result || result.short || result.duplicate) {
+                        return;
+                    }
 
-            if (total === 0) {
-                return;
-            }
+                    const data = result.data?.data ?? {};
+                    this.completions = data.completions ?? [];
+                    this.animals = data.animals ?? [];
+                    this.suggestion = data.suggestion && data.suggestion !== result.term.toLowerCase() ? data.suggestion : null;
+                } catch (error) {
+                    if (!error?.isAbort) {
+                        this.failed = true;
+                    }
+                }
+            },
 
-            this.active = (this.active + step + total) % total;
-            this.$nextTick(() => document.getElementById(this.optionId(this.active))?.scrollIntoView({ block: 'nearest' }));
-        },
+            move(step) {
+                if (!this.panelVisible) {
+                    this.open = true;
 
-        go(url, query = null) {
-            rememberSearch(query ?? this.trimmed);
-            this.open = false;
-            window.location.assign(url);
-        },
+                    return;
+                }
 
-        useQuery(query) {
-            this.q = query;
-            this.go(searchUrl(query), query);
-        },
+                const total = this.options.length;
 
-        onSubmit(event) {
-            const option = this.active >= 0 ? this.options[this.active] : null;
+                if (total === 0) {
+                    return;
+                }
 
-            if (option) {
-                event.preventDefault();
-                this.go(option.url, this.isShort ? option.label : this.trimmed);
+                this.active = (this.active + step + total) % total;
+                this.$nextTick(() => document.getElementById(this.optionId(this.active))?.scrollIntoView({ block: 'nearest' }));
+            },
 
-                return;
-            }
+            go(url, query = null) {
+                rememberSearch(query ?? this.trimmed);
+                this.open = false;
+                window.location.assign(url);
+            },
 
-            if (this.trimmed === '') {
-                event.preventDefault();
+            useQuery(query) {
+                this.q = query;
+                this.go(searchUrl(query), query);
+            },
+
+            onSubmit(event) {
+                const option = this.active >= 0 ? this.options[this.active] : null;
+
+                if (option) {
+                    event.preventDefault();
+                    this.go(option.url, this.isShort ? option.label : this.trimmed);
+
+                    return;
+                }
+
+                if (this.trimmed === '') {
+                    event.preventDefault();
+                    this.$refs.input?.focus();
+
+                    return;
+                }
+
+                rememberSearch(this.trimmed);
+            },
+
+            clearRecent() {
+                writeRecent([]);
+                this.recent = [];
                 this.$refs.input?.focus();
+            },
 
-                return;
-            }
-
-            rememberSearch(this.trimmed);
-        },
-
-        clearRecent() {
-            writeRecent([]);
-            this.recent = [];
-            this.$refs.input?.focus();
-        },
-
-        close() {
-            this.open = false;
-            this.active = -1;
-        },
-    }));
+            close() {
+                this.open = false;
+                this.active = -1;
+            },
+        };
+    });
 }
 
 /** Suggestion panel markup (Alpine directives, evaluated inside the searchBox scope). */

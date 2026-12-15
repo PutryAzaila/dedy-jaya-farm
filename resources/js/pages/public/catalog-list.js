@@ -1,5 +1,6 @@
 import { latest } from '../../lib/api';
 import * as fmt from '../../lib/format';
+import { debounce } from '../../lib/debounce';
 
 const PER_PAGE = 12;
 const GENDERS = { jantan: 'Jantan', betina: 'Betina' };
@@ -62,14 +63,14 @@ export function registerCatalogList(Alpine) {
         fetcher: latest(),
 
         previewTotal: null,
-        previewTimer: null,
         previewFetcher: latest(),
 
         init() {
             this.applied = clean(this.form);
 
             // Live count on the filter sheet's apply button ("Tampilkan 12 ternak").
-            this.$watch('form', () => this.schedulePreview());
+            const schedulePreview = debounce(() => this.loadPreview());
+            this.$watch('form', () => schedulePreview());
         },
 
         get breedChoices() {
@@ -86,11 +87,6 @@ export function registerCatalogList(Alpine) {
             }
 
             return this.previewTotal === 0 ? 'Belum ada yang cocok' : `Tampilkan ${fmt.number(this.previewTotal)} ${this.noun}`;
-        },
-
-        schedulePreview() {
-            clearTimeout(this.previewTimer);
-            this.previewTimer = setTimeout(() => this.loadPreview(), 350);
         },
 
         async loadPreview() {

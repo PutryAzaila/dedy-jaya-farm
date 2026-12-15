@@ -1,4 +1,5 @@
-import { latest } from '../lib/api';
+import { api } from '../lib/api';
+import { SEARCH_DELAY, createSearch, debounce, normalizeTerm } from '../lib/debounce';
 import * as fmt from '../lib/format';
 
 /**
@@ -400,325 +401,336 @@ export function registerFormControls(Alpine) {
             createText = 'Tambah',
             freeText = false,
             disabled = false,
-        } = {}) => ({
-            ...popover(),
-            value,
-            disabled,
-            options: normalizeOptions(options),
-            remote: [],
-            query: label || '',
-            selectedLabel: label || '',
-            created: null,
-            loading: false,
-            error: null,
-            active: -1,
-            listId: nextId('combo'),
-            timer: null,
-            fetcher: latest(),
+        } = {}) => {
+            let component = null;
+            const search = url
+                ? createSearch({
+                      minLength,
+                      request: (term, signal) => api.get(url, { ...params, [param]: term, per_page: limit }, { signal, silent: true }),
+                      onPendingChange: (busy) => component && (component.loading = busy),
+                  })
+                : null;
 
-            init() {
-                if (!this.query && this.value !== null && this.value !== '') {
-                    const match = this.options.find((option) => same(option.value, this.value));
-                    this.query = this.selectedLabel = match?.label ?? (freeText ? String(this.value) : '');
-                }
+            return {
+                ...popover(),
+                value,
+                disabled,
+                options: normalizeOptions(options),
+                remote: [],
+                query: label || '',
+                selectedLabel: label || '',
+                created: null,
+                loading: false,
+                error: null,
+                active: -1,
+                listId: nextId('combo'),
 
-                this.$watch('value', (next) => {
-                    if (freeText) {
-                        if (next !== this.query) {
-                            this.query = next ?? '';
-                        }
+                init() {
+                    component = this;
 
-                        return;
+                    if (!this.query && this.value !== null && this.value !== '') {
+                        const match = this.options.find((option) => same(option.value, this.value));
+                        this.query = this.selectedLabel = match?.label ?? (freeText ? String(this.value) : '');
                     }
 
-                    const match = this.allItems.find((option) => same(option.value, next));
-
-                    if (match) {
-                        this.query = this.selectedLabel = match.label;
-                    } else if (next === null || next === '') {
-                        if (!this.open) {
-                            this.query = this.selectedLabel = this.created ?? '';
-                        }
-                    }
-                });
-            },
-
-            get allItems() {
-                return url ? this.remote : this.options;
-            },
-
-            get items() {
-                const source = url ? this.remote : this.options;
-                const term = fold(this.query);
-
-                if (!term || term === fold(this.selectedLabel)) {
-                    return source.slice(0, limit);
-                }
-
-                return source.filter((option) => searchText(option).includes(term)).slice(0, limit);
-            },
-
-            /** True while a typed remote search has not come back yet (debounce or request in flight). */
-            get pending() {
-                return Boolean(url) && (this.loading || this.timer !== null);
-            },
-
-            get showCreate() {
-                const term = fold(this.query);
-
-                return creatable && term.length > 0 && !this.pending && !this.allItems.some((option) => fold(option.label) === term);
-            },
-
-            /** Index of the row to highlight after typing: an exact name match, else the first row. */
-            bestRow() {
-                const term = fold(this.query);
-                const exact = this.items.findIndex((option) => fold(option.label) === term);
-
-                return exact >= 0 ? exact : this.rows.length ? 0 : -1;
-            },
-
-            /** Options + the virtual “create” row, for keyboard navigation. */
-            get rows() {
-                return this.showCreate ? [...this.items, { create: true, label: this.query.trim() }] : this.items;
-            },
-
-            get activeId() {
-                return this.open && this.active >= 0 ? `${this.listId}-${this.active}` : null;
-            },
-
-            get createLabel() {
-                return `${createText} “${this.query.trim()}”`;
-            },
-
-            mapRemote(row) {
-                return {
-                    ...row,
-                    value: row[valueKey] ?? row.value,
-                    label: String(row[labelKey] ?? row.label ?? ''),
-                    description: descriptionKey ? (row[descriptionKey] ?? null) : (row.description ?? null),
-                };
-            },
-
-            async fetchRemote() {
-                const term = this.query.trim();
-
-                if (term.length < minLength && minLength > 0) {
-                    this.remote = [];
-                    this.loading = false;
-
-                    return;
-                }
-
-                this.loading = true;
-                this.error = null;
-
-                try {
-                    const response = await this.fetcher(url, { ...params, [param]: term, per_page: limit }, { silent: true });
-                    const rows = response?.data ?? response ?? [];
-                    this.remote = (Array.isArray(rows) ? rows : []).map((row) => this.mapRemote(row));
-                    this.active = this.bestRow();
-                } catch (error) {
-                    if (!error.isAbort) {
-                        this.error = 'Gagal memuat pilihan. Coba lagi.';
-                    }
-                } finally {
-                    this.loading = false;
-                }
-            },
-
-            afterOpen() {
-                if (this.sheet) {
-                    this.$refs.sheetInput?.focus({ preventScroll: true });
-                }
-            },
-
-            onFocus() {
-                if (url && !this.remote.length && minLength === 0) {
-                    this.fetchRemote();
-                }
-            },
-
-            onInput() {
-                this.created = null;
-
-                if (freeText) {
-                    this.value = this.query;
-                    this.$dispatch('change', { value: this.value, option: null });
-                } else if (this.value !== null && this.value !== '' && this.query !== this.selectedLabel) {
-                    this.value = null;
-                    this.$dispatch('change', { value: null, option: null });
-                }
-
-                this.openPanel();
-                this.active = this.bestRow();
-
-                if (url) {
-                    clearTimeout(this.timer);
-                    this.timer = setTimeout(() => {
-                        this.timer = null;
-                        this.fetchRemote();
-                    }, 250);
-                }
-            },
-
-            /** Run a waiting remote search now (Enter pressed before the debounce fired). */
-            async flushSearch() {
-                if (this.timer !== null) {
-                    clearTimeout(this.timer);
-                    this.timer = null;
-                    await this.fetchRemote();
-                } else if (this.loading) {
-                    await new Promise((resolve) => {
-                        const stop = this.$watch('loading', (busy) => busy || (stop?.(), resolve()));
-                    });
-                }
-            },
-
-            toggle() {
-                if (this.open) {
-                    this.closePanel();
-
-                    return;
-                }
-
-                this.$refs.trigger?.focus();
-                this.show();
-            },
-
-            show() {
-                this.openPanel();
-                const index = this.items.findIndex((option) => same(option.value, this.value));
-                this.active = index >= 0 ? index : this.rows.length ? 0 : -1;
-                this.scrollActiveIntoView();
-
-                if (url && !this.remote.length) {
-                    this.fetchRemote();
-                }
-            },
-
-            isSelected(option) {
-                return same(option.value, this.value);
-            },
-
-            choose(row) {
-                if (!row || row.disabled) {
-                    return;
-                }
-
-                if (row.create) {
-                    this.create();
-
-                    return;
-                }
-
-                this.value = row.value;
-                this.query = this.selectedLabel = row.label;
-                this.created = null;
-                this.closePanel(true);
-                this.$dispatch('change', { value: this.value, option: row });
-            },
-
-            create() {
-                const term = this.query.trim();
-
-                if (!term) {
-                    return;
-                }
-
-                this.created = term;
-                this.selectedLabel = term;
-                this.value = freeText ? term : null;
-                this.closePanel(true);
-                this.$dispatch('create', { query: term });
-                this.$dispatch('change', { value: this.value, option: null, created: term });
-            },
-
-            clear() {
-                this.query = this.selectedLabel = '';
-                this.created = null;
-                this.value = freeText ? '' : null;
-                this.$dispatch('change', { value: this.value, option: null });
-                this.$refs.trigger?.focus();
-            },
-
-            /** Leaving the field without picking restores the last valid label (unless free text / created). */
-            onCommitBlur() {
-                if (freeText || this.created) {
-                    return;
-                }
-
-                if (this.value === null || this.value === '') {
-                    if (this.query.trim() === '') {
-                        this.selectedLabel = '';
-                    } else {
-                        this.query = this.selectedLabel;
-                    }
-                } else {
-                    this.query = this.selectedLabel;
-                }
-            },
-
-            onKeydown(event) {
-                const rows = this.rows;
-
-                switch (event.key) {
-                    case 'ArrowDown':
-                        event.preventDefault();
-
-                        if (!this.open) {
-                            this.show();
+                    this.$watch('value', (next) => {
+                        if (freeText) {
+                            if (next !== this.query) {
+                                this.query = next ?? '';
+                            }
 
                             return;
                         }
 
-                        this.active = step(rows, this.active, 1);
-                        this.scrollActiveIntoView();
-                        break;
-                    case 'ArrowUp':
-                        event.preventDefault();
+                        const match = this.allItems.find((option) => same(option.value, next));
 
-                        if (this.open) {
-                            this.active = step(rows, this.active, -1);
+                        if (match) {
+                            this.query = this.selectedLabel = match.label;
+                        } else if (next === null || next === '') {
+                            if (!this.open) {
+                                this.query = this.selectedLabel = this.created ?? '';
+                            }
+                        }
+                    });
+                },
+
+                get allItems() {
+                    return url ? this.remote : this.options;
+                },
+
+                get items() {
+                    const source = url ? this.remote : this.options;
+                    const term = fold(this.query);
+
+                    if (!term || term === fold(this.selectedLabel)) {
+                        return source.slice(0, limit);
+                    }
+
+                    return source.filter((option) => searchText(option).includes(term)).slice(0, limit);
+                },
+
+                /** True while a typed remote search has not come back yet (debounce or request in flight). */
+                get pending() {
+                    return Boolean(url) && this.loading;
+                },
+
+                get showCreate() {
+                    const term = fold(this.query);
+
+                    return creatable && term.length > 0 && !this.pending && !this.allItems.some((option) => fold(option.label) === term);
+                },
+
+                /** Index of the row to highlight after typing: an exact name match, else the first row. */
+                bestRow() {
+                    const term = fold(this.query);
+                    const exact = this.items.findIndex((option) => fold(option.label) === term);
+
+                    return exact >= 0 ? exact : this.rows.length ? 0 : -1;
+                },
+
+                /** Options + the virtual “create” row, for keyboard navigation. */
+                get rows() {
+                    return this.showCreate ? [...this.items, { create: true, label: this.query.trim() }] : this.items;
+                },
+
+                get activeId() {
+                    return this.open && this.active >= 0 ? `${this.listId}-${this.active}` : null;
+                },
+
+                get createLabel() {
+                    return `${createText} “${this.query.trim()}”`;
+                },
+
+                mapRemote(row) {
+                    return {
+                        ...row,
+                        value: row[valueKey] ?? row.value,
+                        label: String(row[labelKey] ?? row.label ?? ''),
+                        description: descriptionKey ? (row[descriptionKey] ?? null) : (row.description ?? null),
+                    };
+                },
+
+                /** Remote search through the shared helper (300 ms pause, abort, min length, no repeated queries). */
+                async fetchRemote({ immediate = false, force = false } = {}) {
+                    this.error = null;
+
+                    try {
+                        this.applyRemote(await search.run(this.query, { immediate, force }));
+                    } catch (error) {
+                        if (!error?.isAbort) {
+                            this.error = 'Gagal memuat pilihan. Coba lagi.';
+                        }
+                    }
+                },
+
+                applyRemote(result) {
+                    if (!result) {
+                        return;
+                    }
+
+                    if (result.short) {
+                        this.remote = [];
+
+                        return;
+                    }
+
+                    const rows = result.data?.data ?? result.data ?? [];
+                    this.remote = (Array.isArray(rows) ? rows : []).map((row) => this.mapRemote(row));
+                    this.active = this.bestRow();
+                },
+
+                destroy() {
+                    search?.cancel();
+                },
+
+                afterOpen() {
+                    if (this.sheet) {
+                        this.$refs.sheetInput?.focus({ preventScroll: true });
+                    }
+                },
+
+                onFocus() {
+                    if (url && !this.remote.length && minLength === 0) {
+                        this.fetchRemote({ immediate: true });
+                    }
+                },
+
+                onInput() {
+                    this.created = null;
+
+                    if (freeText) {
+                        this.value = this.query;
+                        this.$dispatch('change', { value: this.value, option: null });
+                    } else if (this.value !== null && this.value !== '' && this.query !== this.selectedLabel) {
+                        this.value = null;
+                        this.$dispatch('change', { value: null, option: null });
+                    }
+
+                    this.openPanel();
+                    this.active = this.bestRow();
+
+                    if (url) {
+                        this.fetchRemote();
+                    }
+                },
+
+                /** Run a waiting remote search now (Enter pressed before the debounce fired). */
+                async flushSearch() {
+                    try {
+                        this.applyRemote(await search?.flush());
+                    } catch (error) {
+                        if (!error?.isAbort) {
+                            this.error = 'Gagal memuat pilihan. Coba lagi.';
+                        }
+                    }
+                },
+
+                toggle() {
+                    if (this.open) {
+                        this.closePanel();
+
+                        return;
+                    }
+
+                    this.$refs.trigger?.focus();
+                    this.show();
+                },
+
+                show() {
+                    this.openPanel();
+                    const index = this.items.findIndex((option) => same(option.value, this.value));
+                    this.active = index >= 0 ? index : this.rows.length ? 0 : -1;
+                    this.scrollActiveIntoView();
+
+                    if (url && !this.remote.length) {
+                        this.fetchRemote({ immediate: true });
+                    }
+                },
+
+                isSelected(option) {
+                    return same(option.value, this.value);
+                },
+
+                choose(row) {
+                    if (!row || row.disabled) {
+                        return;
+                    }
+
+                    if (row.create) {
+                        this.create();
+
+                        return;
+                    }
+
+                    this.value = row.value;
+                    this.query = this.selectedLabel = row.label;
+                    this.created = null;
+                    this.closePanel(true);
+                    this.$dispatch('change', { value: this.value, option: row });
+                },
+
+                create() {
+                    const term = this.query.trim();
+
+                    if (!term) {
+                        return;
+                    }
+
+                    this.created = term;
+                    this.selectedLabel = term;
+                    this.value = freeText ? term : null;
+                    this.closePanel(true);
+                    this.$dispatch('create', { query: term });
+                    this.$dispatch('change', { value: this.value, option: null, created: term });
+                },
+
+                clear() {
+                    this.query = this.selectedLabel = '';
+                    this.created = null;
+                    this.value = freeText ? '' : null;
+                    this.$dispatch('change', { value: this.value, option: null });
+                    this.$refs.trigger?.focus();
+                },
+
+                /** Leaving the field without picking restores the last valid label (unless free text / created). */
+                onCommitBlur() {
+                    if (freeText || this.created) {
+                        return;
+                    }
+
+                    if (this.value === null || this.value === '') {
+                        if (this.query.trim() === '') {
+                            this.selectedLabel = '';
+                        } else {
+                            this.query = this.selectedLabel;
+                        }
+                    } else {
+                        this.query = this.selectedLabel;
+                    }
+                },
+
+                onKeydown(event) {
+                    const rows = this.rows;
+
+                    switch (event.key) {
+                        case 'ArrowDown':
+                            event.preventDefault();
+
+                            if (!this.open) {
+                                this.show();
+
+                                return;
+                            }
+
+                            this.active = step(rows, this.active, 1);
                             this.scrollActiveIntoView();
-                        }
-
-                        break;
-                    case 'Enter':
-                        if (this.open && this.pending) {
+                            break;
+                        case 'ArrowUp':
                             event.preventDefault();
-                            this.flushSearch().then(() => {
-                                this.active = this.bestRow();
-                                this.rows[this.active] ? this.choose(this.rows[this.active]) : this.showCreate && this.create();
-                            });
-                        } else if (this.open && this.active >= 0) {
-                            event.preventDefault();
-                            this.choose(rows[this.active]);
-                        } else if (this.open && this.showCreate) {
-                            event.preventDefault();
-                            this.create();
-                        }
 
-                        break;
-                    case 'Escape':
-                        if (this.open) {
-                            this.onEscape(event);
-                        } else if (this.query) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            this.clear();
-                        }
+                            if (this.open) {
+                                this.active = step(rows, this.active, -1);
+                                this.scrollActiveIntoView();
+                            }
 
-                        break;
-                    case 'Tab':
-                        if (this.open) {
-                            this.closePanel();
-                            this.onCommitBlur();
-                        }
+                            break;
+                        case 'Enter':
+                            if (this.open && this.pending) {
+                                event.preventDefault();
+                                this.flushSearch().then(() => {
+                                    this.active = this.bestRow();
+                                    this.rows[this.active] ? this.choose(this.rows[this.active]) : this.showCreate && this.create();
+                                });
+                            } else if (this.open && this.active >= 0) {
+                                event.preventDefault();
+                                this.choose(rows[this.active]);
+                            } else if (this.open && this.showCreate) {
+                                event.preventDefault();
+                                this.create();
+                            }
 
-                        break;
-                }
-            },
-        }),
+                            break;
+                        case 'Escape':
+                            if (this.open) {
+                                this.onEscape(event);
+                            } else if (this.query) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                this.clear();
+                            }
+
+                            break;
+                        case 'Tab':
+                            if (this.open) {
+                                this.closePanel();
+                                this.onCommitBlur();
+                            }
+
+                            break;
+                    }
+                },
+            };
+        },
     );
 
     /**
@@ -1271,133 +1283,167 @@ export function registerFormControls(Alpine) {
 
     /**
      * Search field: custom clear button, loading spinner, debounced `search` event, optional suggestion listbox.
+     * Debounce (300 ms), aborting, min length and duplicate suppression come from lib/debounce.js:
+     * the `search` event fires once per pause and never twice in a row for the same text (Enter and clear always fire).
      * x-data="uiSearch({ value, url, param, params, minLength, delay, labelKey, descriptionKey })" x-modelable="q"
-     * Events: search {q} (debounced, also on clear), select {item} (suggestion picked; navigates to item.url when present).
+     * Events: search {q, submit?} (debounced, also on clear), select {item} (suggestion picked; navigates to item.url when present).
      */
     Alpine.data(
         'uiSearch',
-        ({ value = '', url = null, param = 'q', params = {}, minLength = 2, delay = 300, labelKey = 'name', descriptionKey = null, limit = 6 } = {}) => ({
-            q: value ?? '',
-            results: [],
-            loading: false,
-            open: false,
-            active: -1,
-            listId: nextId('saran'),
-            timer: null,
-            fetcher: latest(),
+        ({ value = '', url = null, param = 'q', params = {}, minLength = 2, delay = SEARCH_DELAY, labelKey = 'name', descriptionKey = null, limit = 6 } = {}) => {
+            let component = null;
+            let lastEmitted = normalizeTerm(value);
+            const emitLater = debounce(() => component?.emit(), delay);
+            const suggestions = url
+                ? createSearch({
+                      delay,
+                      minLength,
+                      request: (term, signal) => api.get(url, { ...params, [param]: term, per_page: limit }, { signal, silent: true }),
+                      onPendingChange: (busy) => component && (component.loading = busy),
+                  })
+                : null;
 
-            get hasSuggestions() {
-                return Boolean(url);
-            },
-            get activeId() {
-                return this.open && this.active >= 0 ? `${this.listId}-${this.active}` : null;
-            },
+            return {
+                q: value ?? '',
+                results: [],
+                loading: false,
+                open: false,
+                active: -1,
+                listId: nextId('saran'),
 
-            labelOf(item) {
-                return item?.[labelKey] ?? item?.label ?? '';
-            },
-            descriptionOf(item) {
-                return descriptionKey ? (item?.[descriptionKey] ?? '') : (item?.description ?? '');
-            },
+                init() {
+                    component = this;
+                },
 
-            onInput() {
-                clearTimeout(this.timer);
-                this.timer = setTimeout(() => this.run(), delay);
-            },
+                destroy() {
+                    emitLater.cancel();
+                    suggestions?.cancel();
+                },
 
-            async run() {
-                const term = this.q.trim();
-                this.$dispatch('search', { q: term });
+                get hasSuggestions() {
+                    return Boolean(url);
+                },
+                get activeId() {
+                    return this.open && this.active >= 0 ? `${this.listId}-${this.active}` : null;
+                },
 
-                if (!url) {
-                    return;
-                }
+                labelOf(item) {
+                    return item?.[labelKey] ?? item?.label ?? '';
+                },
+                descriptionOf(item) {
+                    return descriptionKey ? (item?.[descriptionKey] ?? '') : (item?.description ?? '');
+                },
 
-                if (term.length < minLength) {
+                onInput() {
+                    emitLater();
+                    this.suggest();
+                },
+
+                /** Fire `search` unless the text did not change since the last one (submit/clear always fire). */
+                emit({ submit = false, force = false } = {}) {
+                    const term = normalizeTerm(this.q);
+
+                    if (!submit && !force && term === lastEmitted) {
+                        return;
+                    }
+
+                    lastEmitted = term;
+                    this.$dispatch('search', submit ? { q: term, submit: true } : { q: term });
+                },
+
+                async suggest() {
+                    if (!suggestions) {
+                        return;
+                    }
+
+                    try {
+                        const result = await suggestions.run(this.q);
+
+                        if (!result) {
+                            return;
+                        }
+
+                        if (result.short) {
+                            this.results = [];
+                            this.open = false;
+
+                            return;
+                        }
+
+                        const rows = result.data?.data ?? result.data ?? [];
+                        this.results = (Array.isArray(rows) ? rows : []).slice(0, limit);
+                        this.open = document.activeElement === this.$refs.input;
+                        this.active = -1;
+                    } catch (error) {
+                        if (!error?.isAbort) {
+                            this.results = [];
+                        }
+                    }
+                },
+
+                clear() {
+                    this.q = '';
                     this.results = [];
                     this.open = false;
+                    emitLater.cancel();
+                    suggestions?.cancel();
+                    this.emit({ force: true });
+                    this.$refs.input?.focus();
+                },
 
-                    return;
-                }
+                pick(item) {
+                    this.open = false;
+                    this.$dispatch('select', { item });
 
-                this.loading = true;
-
-                try {
-                    const response = await this.fetcher(url, { ...params, [param]: term, per_page: limit }, { silent: true });
-                    const rows = response?.data ?? response ?? [];
-                    this.results = (Array.isArray(rows) ? rows : []).slice(0, limit);
-                    this.open = document.activeElement === this.$refs.input;
-                    this.active = -1;
-                } catch (error) {
-                    if (!error.isAbort) {
-                        this.results = [];
+                    if (item?.url) {
+                        window.location.assign(item.url);
                     }
-                } finally {
-                    this.loading = false;
-                }
-            },
+                },
 
-            clear() {
-                this.q = '';
-                this.results = [];
-                this.open = false;
-                clearTimeout(this.timer);
-                this.$dispatch('search', { q: '' });
-                this.$refs.input?.focus();
-            },
+                onKeydown(event) {
+                    switch (event.key) {
+                        case 'ArrowDown':
+                            if (this.results.length) {
+                                event.preventDefault();
+                                this.open = true;
+                                this.active = Math.min(this.results.length - 1, this.active + 1);
+                            }
 
-            pick(item) {
-                this.open = false;
-                this.$dispatch('select', { item });
+                            break;
+                        case 'ArrowUp':
+                            if (this.open) {
+                                event.preventDefault();
+                                this.active = Math.max(-1, this.active - 1);
+                            }
 
-                if (item?.url) {
-                    window.location.assign(item.url);
-                }
-            },
+                            break;
+                        case 'Enter':
+                            if (this.open && this.active >= 0) {
+                                event.preventDefault();
+                                this.pick(this.results[this.active]);
+                            } else {
+                                emitLater.cancel();
+                                this.open = false;
+                                this.emit({ submit: true });
+                            }
 
-            onKeydown(event) {
-                switch (event.key) {
-                    case 'ArrowDown':
-                        if (this.results.length) {
-                            event.preventDefault();
-                            this.open = true;
-                            this.active = Math.min(this.results.length - 1, this.active + 1);
-                        }
+                            break;
+                        case 'Escape':
+                            if (this.open) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                this.open = false;
+                            } else if (this.q) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                this.clear();
+                            }
 
-                        break;
-                    case 'ArrowUp':
-                        if (this.open) {
-                            event.preventDefault();
-                            this.active = Math.max(-1, this.active - 1);
-                        }
-
-                        break;
-                    case 'Enter':
-                        if (this.open && this.active >= 0) {
-                            event.preventDefault();
-                            this.pick(this.results[this.active]);
-                        } else {
-                            clearTimeout(this.timer);
-                            this.open = false;
-                            this.$dispatch('search', { q: this.q.trim(), submit: true });
-                        }
-
-                        break;
-                    case 'Escape':
-                        if (this.open) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            this.open = false;
-                        } else if (this.q) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            this.clear();
-                        }
-
-                        break;
-                }
-            },
-        }),
+                            break;
+                    }
+                },
+            };
+        },
     );
 
     /**
